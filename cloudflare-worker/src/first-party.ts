@@ -37,8 +37,15 @@ export function officialClients(domain: string) {
       scopes: profile },
     { id: 'gothwad-drive', name: 'Bansify Drive', package: 'com.gothwad.drive',
       redirects: [`https://drive.${domain}/oauth/callback`, 'com.gothwad.drive:/oauth/callback'], scopes: [...profile, 'drive', 'drive.read'] },
-    { id: 'kiwi-store', name: 'Kiwi Store', package: 'com.gothwad.store',
+    // Legacy Kiwi Store client — kept so builds released before the rename can
+    // still sign in. Nothing new should target it.
+    { id: 'kiwi-store', name: 'Kiwi Store (legacy)', package: 'com.gothwad.store',
       redirects: ['kiwistore://oauth/callback', `https://kiwistore.${domain}/oauth/callback`, 'com.gothwad.store:/oauth/callback'], scopes: profile },
+    // Bansify Store — the renamed Android client (com.bansify.store) and the
+    // store.bansify.com web storefront. Custom scheme plus the package scheme
+    // and the https fallback, matching the other first-party apps.
+    { id: 'bansify-store', name: 'Bansify Store', package: 'com.bansify.store',
+      redirects: ['bansifystore://oauth/callback', `https://store.${domain}/oauth/callback`, 'com.bansify.store:/oauth/callback'], scopes: profile },
     { id: 'gothwad-tube', name: 'Bansify Tube', package: 'com.gothwad.tube',
       redirects: [`https://tube.${domain}/oauth/callback`, 'com.gothwad.tube:/oauth/callback'], scopes: profile },
     { id: 'gothwad-files', name: 'Bansify Files', package: 'com.bansify.files',
@@ -50,7 +57,7 @@ export function firstPartySeeds(db: D1Database, domain: string) {
   return [...officialClients(domain).map(app => db.prepare(`INSERT INTO ecosystem_apps
     (id, client_id, name, first_party, android_package, redirect_uris, allowed_scopes, is_verified)
     SELECT ?, ?, ?, 1, ?, ?, ?, 1
-    WHERE NOT EXISTS (SELECT 1 FROM auth_schema_versions WHERE version = '14_first_party_native')
+    WHERE NOT EXISTS (SELECT 1 FROM auth_schema_versions WHERE version = '15_bansify_store_client')
     ON CONFLICT(id) DO UPDATE SET first_party = 1, client_id = excluded.client_id, secret_hash = NULL, android_package = excluded.android_package,
       name = excluded.name, allowed_scopes = excluded.allowed_scopes,
       redirect_uris = (SELECT json_group_array(value) FROM (
@@ -63,7 +70,7 @@ export function firstPartySeeds(db: D1Database, domain: string) {
         UNION SELECT value FROM json_each(?)))
       WHERE id = ? AND json_valid(redirect_uris) = 1 AND redirect_uris != '[]'`)
       .bind(app.name, JSON.stringify(app.redirects), app.id)),
-    db.prepare("INSERT OR IGNORE INTO auth_schema_versions(version) VALUES ('14_first_party_native')")];
+    db.prepare("INSERT OR IGNORE INTO auth_schema_versions(version) VALUES ('15_bansify_store_client')")];
 }
 export function firstPartyAllowed(client: Record<string, any> | null): client is Record<string, any> {
   return !!client && Number(client.first_party) === 1 && Number(client.active) === 1;
