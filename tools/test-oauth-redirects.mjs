@@ -10,8 +10,8 @@ import { runInNewContext } from 'node:vm';
 import { createLocalD1 } from './local-d1.mjs';
 import worker, { hashPassword, issueSessionAccessToken } from '../cloudflare-worker/src/index.ts';
 
-const nativeCallback = 'gothwadstore://oauth/callback';
-const webCallbacks = ['kiwistore', 'kiwiconsole', 'kiwiadmin', 'kiwiapp']
+const nativeCallback = 'bansifystore://oauth/callback';
+const webCallbacks = ['store', 'storeconsole', 'storeadmin', 'storeapp']
   .map((host) => `https://${host}.example.com/auth/callback`);
 
 async function makeEnv(callbacks) {
@@ -37,7 +37,7 @@ async function makeEnv(callbacks) {
     .run();
   await db
     .prepare('UPDATE ecosystem_apps SET redirect_uris = ? WHERE id = ?')
-    .bind(JSON.stringify(callbacks), 'kiwi-store')
+    .bind(JSON.stringify(callbacks), 'bansify-store')
     .run();
 
   await db.prepare("INSERT INTO user_sessions (id, user_id) VALUES ('redirect-session', 'test-user')").run();
@@ -52,7 +52,7 @@ async function makeEnv(callbacks) {
 function authorize(env, callback, { pkce = true } = {}) {
   const url = new URL('/api/oauth/authorize', env.AUTH_HUB_URL);
   url.search = new URLSearchParams({
-    client_id: 'kiwi-store',
+    client_id: 'bansify-store',
     redirect_uri: callback,
     response_type: 'code',
     scope: 'profile email offline_access',
@@ -94,10 +94,10 @@ test('registration does not allow near matches or arbitrary destinations', async
   for (const callback of [
     `${nativeCallback}/`,
     `${nativeCallback}?next=https://untrusted.example`,
-    'gothwadstore://other/callback',
+    'bansifyother://other/callback',
     'anotherapp://oauth/callback',
     'https://untrusted.example/auth/callback',
-    'https://kiwistore.example.com/other',
+    'https://store.example.com/other',
     'http://localhost:3000/auth/callback',
   ]) {
     const res = await authorize(env, callback);
@@ -125,7 +125,7 @@ test('consent decision also requires exact registration and preserves native sta
           Cookie: `gothwad_at=${sessionJwt}`,
         },
         body: JSON.stringify({
-          client_id: 'kiwi-store',
+          client_id: 'bansify-store',
           redirect_uri: callback,
           approved: false,
           state: 'a/b & c',

@@ -37,10 +37,6 @@ export function officialClients(domain: string) {
       scopes: profile },
     { id: 'gothwad-drive', name: 'Bansify Drive', package: 'com.gothwad.drive',
       redirects: [`https://drive.${domain}/oauth/callback`, 'com.gothwad.drive:/oauth/callback'], scopes: [...profile, 'drive', 'drive.read'] },
-    // Previous-build client — kept so APKs released before the rename can still
-    // sign in. Nothing new should target it.
-    { id: 'kiwi-store', name: 'Bansify Store (previous build)', package: 'com.gothwad.store',
-      redirects: ['kiwistore://oauth/callback', `https://kiwistore.${domain}/oauth/callback`, 'com.gothwad.store:/oauth/callback'], scopes: profile },
     // Bansify Store — the renamed Android client (com.bansify.store) and the
     // store.bansify.com web storefront. Custom scheme plus the package scheme
     // and the https fallback, matching the other first-party apps.
@@ -88,7 +84,6 @@ export function firstPartySeeds(db: D1Database, domain: string) {
       .bind('bansify-store', 'bansify-store', 'Bansify Store', 'com.bansify.store',
         JSON.stringify(officialClients(domain).find(a => a.id === 'bansify-store')?.redirects ?? []),
         JSON.stringify(['profile', 'email', 'offline_access'])),
-    db.prepare("UPDATE ecosystem_apps SET name = 'Bansify Store (previous build)' WHERE id = 'kiwi-store' AND name LIKE 'Kiwi%'"),
     db.prepare("INSERT OR IGNORE INTO auth_schema_versions(version) VALUES ('15_bansify_store_client')")];
 }
 export function firstPartyAllowed(client: Record<string, any> | null): client is Record<string, any> {

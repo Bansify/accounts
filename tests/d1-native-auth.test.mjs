@@ -54,7 +54,7 @@ test('all numbered D1 SQL files (01 -> 05) execute cleanly twice with zero error
     '01_core_schema.sql',
     '02_account_activity.sql',
     '03_avatars_storage.sql',
-    '04_kiwi_store_oauth_migration.sql',
+    '04_bansify_store_oauth_migration.sql',
     '05_store_android_oauth.sql',
   ];
   for (let pass = 1; pass <= 2; pass++) {

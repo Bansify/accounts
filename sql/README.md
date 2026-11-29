@@ -21,8 +21,8 @@ All database tables live inside the dedicated **Cloudflare D1** database (`accou
 | 1 | `01_core_schema.sql` | `users` (pure username + PBKDF2-SHA256 hash), `profiles`, `user_sessions`, `auth_refresh_tokens`, `password_reset_tokens`, `ecosystem_apps`, `app_authorizations`, `oauth_auth_codes`, `oauth_refresh_tokens` |
 | 2 | `02_account_activity.sql` | `account_activity` (Google-style Security & Recent Activity feed, auto-trimmed to latest 100 entries per user) |
 | 3 | `03_avatars_storage.sql` | `user_avatars` (256×256 profile photo storage in D1 + Cloudflare Edge CDN cache; optional R2 drop-in support) |
-| 4 | `04_kiwi_store_oauth_migration.sql` | Registers `kiwi-store` web + Android OAuth callbacks and migrates legacy grants |
-| 5 | `05_store_android_oauth.sql` | Ensures native Android callbacks (`gothwadstore://oauth/callback`, `kiwistore://oauth/callback`) stay registered without dropping web URLs |
+| 4 | `04_bansify_store_oauth_migration.sql` | Registers `bansify-store` web + Android OAuth callbacks and migrates legacy grants |
+| 5 | `05_bansify_store_android_oauth.sql` | Ensures native Android callbacks (`bansifystore://oauth/callback`) stay registered without dropping web URLs |
 
 | 6 | `06_auth_rate_limits.sql` | Persistent bounded authentication rate limits |
 | 7 | `07_verified_recovery_changes.sql` | Verified recovery-address changes |

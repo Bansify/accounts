@@ -153,7 +153,7 @@ CREATE TABLE IF NOT EXISTS ecosystem_apps (
 INSERT INTO ecosystem_apps (id, client_id, name, description, icon, is_verified, is_core) VALUES
   ('gothwad-meet',     'gothwad-meet',     'Bansify Meet',              'Video meetings for your Bansify Account', 'video',          1, 1),
   ('gothwad-mail',     'gothwad-mail',     'Bansify Mail',              'username inbox for your Bansify Account', 'mail',           1, 1),
-  ('kiwi-store',       'kiwi-store',       'Kiwi Store',                'Apps and add-ons for Kiwi Store',         'store',          1, 1),
+  ('bansify-store',       'bansify-store',       'Bansify Store',                'Apps and add-ons for Bansify Store',         'store',          1, 1),
   ('gothwad-drive',    'gothwad-drive',    'Bansify Drive',             'Files and folders on your account',       'hard-drive',     1, 1),
   ('gothwad-notes',    'gothwad-notes',    'Bansify Notes',             'Notes and lists, synced',                 'file-text',      1, 1),
   ('gothwad-calendar', 'gothwad-calendar', 'Bansify Calendar',          'Events and reminders',                    'calendar',       1, 1),

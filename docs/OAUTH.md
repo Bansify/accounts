@@ -7,7 +7,7 @@
 > client-registration guidance below. No self-service registration or APK secrets.
 
 
-> **Full OAuth 2.0 + S256 PKCE Provider:** First-party native apps (`Kiwi Store Android`) and operator-approved web/mobile apps (`GrixChat`, `PlusTube`, `Indogram`, etc.) integrate via standard Authorization Code + PKCE S256 flows. *(Note: First-party `.APP_DOMAIN` web apps such as `Mail` and `Kiwi Store Web` use silent `.APP_DOMAIN` `HttpOnly` cookie SSO instead of OAuth consent screens.)*
+> **Full OAuth 2.0 + S256 PKCE Provider:** First-party native apps (`Bansify Store Android`) and operator-approved web/mobile apps (`GrixChat`, `PlusTube`, `Indogram`, etc.) integrate via standard Authorization Code + PKCE S256 flows. *(Note: First-party `.APP_DOMAIN` web apps such as `Mail` and `Bansify Store Web` use silent `.APP_DOMAIN` `HttpOnly` cookie SSO instead of OAuth consent screens.)*
 
 ---
 
@@ -165,7 +165,7 @@ Always request only the minimal scopes your application requires (principle of l
 
 ## 🏢 Client Registration (Cloudflare D1 `ecosystem_apps`)
 
-**Store Android & Web:** See [STORE_OAUTH.md](STORE_OAUTH.md) and `sql/05_store_android_oauth.sql`. Native Android uses custom URI callbacks (`gothwadstore://oauth/callback`, `kiwistore://oauth/callback`).
+**Store Android & Web:** See [STORE_OAUTH.md](STORE_OAUTH.md) and `sql/05_store_android_oauth.sql`. Native Android uses custom URI callbacks (`gothwadstore://oauth/callback`, `store://oauth/callback`).
 
 Run in **Cloudflare Dashboard → D1 → `accounts` → Console**:
 
@@ -185,16 +185,16 @@ WHERE id = 'gothwad-chat';
 
 ---
 
-## 🥝 Kiwi Store Client Migration Notes
+## 🥝 Bansify Store Client Migration Notes
 
-`sql/04_kiwi_store_oauth_migration.sql` registers `id = client_id = 'kiwi-store'`, preserves prior user grants, clears stale legacy authorization codes, and revokes old refresh tokens idempotently:
+`sql/04_bansify_store_oauth_migration.sql` registers `id = client_id = 'bansify-store'`, preserves prior user grants, clears stale legacy authorization codes, and revokes old refresh tokens idempotently:
 
-- `https://kiwistore.bansify.com/auth/callback`
-- `https://kiwiconsole.bansify.com/auth/callback`
-- `https://kiwiadmin.bansify.com/auth/callback`
+- `https://store.bansify.com/auth/callback`
+- `https://storeconsole.bansify.com/auth/callback`
+- `https://storeadmin.bansify.com/auth/callback`
 - `http://localhost:3000/auth/callback`
 - `gothwadstore://oauth/callback` (Android APK)
-- `kiwistore://oauth/callback` (Android APK transition scheme)
+- `store://oauth/callback` (Android APK transition scheme)
 
 ---
 

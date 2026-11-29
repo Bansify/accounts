@@ -14,18 +14,18 @@ test('migration 14 preserves old registrations/grants/disabled status, defaults 
   try {
     await db.exec(readFileSync('sql/01_core_schema.sql', 'utf8'));
     await db.exec(readFileSync('sql/10_oauth_credential_bindings.sql', 'utf8'));
-    await db.prepare("UPDATE ecosystem_apps SET secret_hash = 'legacy-server-only', redirect_uris = '[\"https://legacy.example/cb\"]' WHERE id = 'kiwi-store'").run();
+    await db.prepare("UPDATE ecosystem_apps SET secret_hash = 'legacy-server-only', redirect_uris = '[\"https://legacy.example/cb\"]' WHERE id = 'bansify-store'").run();
     await db.exec(generateFirstPartySql('example.com'));
-    const row = await db.prepare("SELECT * FROM ecosystem_apps WHERE id = 'kiwi-store'").first();
+    const row = await db.prepare("SELECT * FROM ecosystem_apps WHERE id = 'bansify-store'").first();
     assert.equal(row.secret_hash, null);
     assert.ok(JSON.parse(row.redirect_uris).includes('https://legacy.example/cb'));
-    assert.ok(JSON.parse(row.redirect_uris).includes('https://kiwistore.example.com/oauth/callback'));
+    assert.ok(JSON.parse(row.redirect_uris).includes('https://store.example.com/oauth/callback'));
     assert.equal(row.android_cert_sha256, '[]');
     assert.equal((await db.prepare('SELECT COUNT(*) AS n FROM ecosystem_apps WHERE first_party = 1').first()).n, officialClients('example.com').length);
     assert.equal((await db.prepare("SELECT first_party FROM ecosystem_apps WHERE id = 'gothwad-chat'").first()).first_party, 0);
-    await db.prepare("UPDATE ecosystem_apps SET first_party = 0, active = 0, android_cert_sha256 = ? WHERE id = 'kiwi-store'").bind(JSON.stringify(['a'.repeat(64)])).run();
+    await db.prepare("UPDATE ecosystem_apps SET first_party = 0, active = 0, android_cert_sha256 = ? WHERE id = 'bansify-store'").bind(JSON.stringify(['a'.repeat(64)])).run();
     await getNativeDb(makeEnv({ DB: db, APP_DOMAIN: 'example.com' }));
-    const updated = await db.prepare("SELECT * FROM ecosystem_apps WHERE id = 'kiwi-store'").first();
+    const updated = await db.prepare("SELECT * FROM ecosystem_apps WHERE id = 'bansify-store'").first();
     assert.equal(updated.first_party, 0, 'runtime must not undo operator deapproval');
     assert.equal(updated.active, 0);
     assert.equal(updated.android_cert_sha256, JSON.stringify(['a'.repeat(64)]));

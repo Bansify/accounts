@@ -44,7 +44,7 @@ test('unmigrated production-shaped DB keeps identifier discovery, password login
 test('unmigrated native/OAuth routes fail closed without poisoning subsequent browser login', async () => {
   const f = await legacyFixture();
   try {
-    for (const path of ['/oauth/authorize?client_id=kiwi-store', '/api/mobile/sessions', '/api/apps/trusted', '/.well-known/assetlinks.json']) {
+    for (const path of ['/oauth/authorize?client_id=bansify-store', '/api/mobile/sessions', '/api/apps/trusted', '/.well-known/assetlinks.json']) {
       const r = await worker.fetch(new Request('https://api.bansify.com' + path), f.env);
       assert.equal(r.status, 503, path);
       assert.equal((await r.json()).error, 'migration_required', path);
@@ -70,7 +70,7 @@ test('native migration can recover in the same isolate after an initial missing-
     await assert.rejects(getNativeDb(f.env), /migration 14/);
     await f.db.exec(readFileSync('migrations/0014_first_party_native.sql', 'utf8'));
     const ready = await getNativeDb(f.env);
-    assert.equal((await ready.prepare('SELECT COUNT(*) AS n FROM ecosystem_apps WHERE first_party = 1').first()).n, 10);
+    assert.equal((await ready.prepare('SELECT COUNT(*) AS n FROM ecosystem_apps WHERE first_party = 1').first()).n, 9);
     const info = await f.jar.fetch(f.env, '/oauth/app-info?client_id=gothwad-accounts-android');
     assert.equal(info.status, 200);
     assert.equal((await f.jar.fetch(f.env, '/api/auth/check-identifier?identifier=legacyowner')).status, 200);
@@ -97,11 +97,11 @@ test('native setup persistence failure is not misreported as migration-required 
     await f.db.exec(readFileSync('migrations/0014_first_party_native.sql', 'utf8'));
     const batch = f.db.batch.bind(f.db);
     f.db.batch = async () => { throw new Error('synthetic native persistence outage'); };
-    const native = await f.jar.fetch(f.env, '/oauth/app-info?client_id=kiwi-store');
+    const native = await f.jar.fetch(f.env, '/oauth/app-info?client_id=bansify-store');
     assert.equal(native.status, 503);
     assert.equal((await native.json()).error, 'temporarily_unavailable');
     f.db.batch = batch;
     assert.equal((await f.jar.fetch(f.env, '/api/auth/check-identifier?identifier=legacyowner')).status, 200);
-    assert.equal((await f.jar.fetch(f.env, '/oauth/app-info?client_id=kiwi-store')).status, 200);
+    assert.equal((await f.jar.fetch(f.env, '/oauth/app-info?client_id=bansify-store')).status, 200);
   } finally { f.db.close(); }
 });

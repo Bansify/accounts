@@ -9,14 +9,14 @@ import test from 'node:test';
 import { createLocalD1 } from './local-d1.mjs';
 import worker, { hashPassword, issueSessionAccessToken } from '../cloudflare-worker/src/index.ts';
 
-const native = 'gothwadstore://oauth/callback';
+const native = 'bansifystore://oauth/callback';
 const verifier = 'v'.repeat(43);
 const sha256 = (value) => createHash('sha256').update(value).digest('hex');
 const challengeFor = (value) => createHash('sha256').update(value).digest('base64url');
 const challenge = challengeFor(verifier);
 
 const params = {
-  client_id: 'kiwi-store',
+  client_id: 'bansify-store',
   redirect_uri: native,
   response_type: 'code',
   scope: 'profile email offline_access',
@@ -264,7 +264,7 @@ test('consent state cannot close the script tag, and still round-trips unchanged
 
 for (const approved of [true, false]) {
   test(`callback preserves registered query values on ${approved ? 'approval' : 'denial'}`, async () => {
-    const callback = 'https://kiwistore.example.com/auth/callback?source=web&code=old&error=old&state=old';
+    const callback = 'https://store.example.com/auth/callback?source=web&code=old&error=old&state=old';
     const { decision } = await createFixture({ callback });
     const state = 'a/b & c + d';
     const res = await decision({ redirect_uri: callback, state, approved });
@@ -281,8 +281,8 @@ for (const approved of [true, false]) {
 for (const callback of [
   '/relative',
   'javascript:alert(1)',
-  'https://kiwistore.example.com/auth/callback#fragment',
-  'https://user:password@kiwistore.example.com/auth/callback',
+  'https://store.example.com/auth/callback#fragment',
+  'https://user:password@store.example.com/auth/callback',
 ]) {
   test(`unsafe callback is rejected even if mistakenly registered: ${callback}`, async () => {
     const { authorize } = await createFixture({ callback });
@@ -317,7 +317,7 @@ test('registry D1 error returns 503 temporarily_unavailable, not unknown-client'
 
 test('a genuinely missing client returns 400 unauthorized_client, not 503', async () => {
   const { rawDb, authorize } = await createFixture();
-  await rawDb.prepare("DELETE FROM ecosystem_apps WHERE id = 'kiwi-store'").run();
+  await rawDb.prepare("DELETE FROM ecosystem_apps WHERE id = 'bansify-store'").run();
   const res = await authorize();
   assert.equal(res.status, 400);
   assert.equal((await res.json()).error, 'unauthorized_client');

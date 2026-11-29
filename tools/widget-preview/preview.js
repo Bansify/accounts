@@ -26,7 +26,7 @@ function openMenu() {
     ecosystemName: 'Bansify',
     anchorEl: anchor,
     badges: host === 'mail' ? { studio: 8, work: 2 } : {},
-    extraActions: host === 'store' ? [{ label: 'Kiwi Console', onClick: () => notify('Preview: Kiwi Console selected.') }] : [],
+    extraActions: host === 'store' ? [{ label: 'Bansify Console', onClick: () => notify('Preview: Bansify Console selected.') }] : [],
     accountHref: (account) => `#account-${account.id}`,
     onSwitchAccount: (account) => { activeId = account.id; notify(`Preview: switched to ${account.email}.`); openMenu(); },
     onSignOutAccount: (slotId) => {

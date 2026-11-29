@@ -1,7 +1,7 @@
 /** Explicit browser redirect destinations; keep aligned with the Worker SSO policy. */
 import { GOTHWAD_CONFIG } from './config.js';
 const services = ['', 'accounts', 'api', 'mail', 'meet', 'drive', 'notes', 'calendar',
-  'contacts', 'kiwistore', 'kiwiconsole', 'kiwiadmin', 'kiwiapp'];
+  'contacts', 'store', 'storeconsole', 'storeadmin', 'storeapp'];
 export function trustedRedirectOrigin(url) {
   if (url.username || url.password) return false;
   if (url.origin === location.origin) return true;

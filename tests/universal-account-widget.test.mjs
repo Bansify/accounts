@@ -19,9 +19,9 @@ test('Cross-subdomain CORS preflight allows X-Gothwad-Authuser with credentials 
   const browser = new BrowserJar();
 
   for (const origin of [
-    'https://kiwistore.bansify.com',
-    'https://kiwiconsole.bansify.com',
-    'https://kiwiadmin.bansify.com',
+    'https://store.bansify.com',
+    'https://storeconsole.bansify.com',
+    'https://storeadmin.bansify.com',
     'https://mail.bansify.com',
     'https://notes.bansify.com',
   ]) {
@@ -72,10 +72,10 @@ test('Multi-account D1 summaries return real avatarUrl + avatar_url + name for A
     body: { identifier: 'gtstudio', password: u3.password, add: true },
   });
 
-  // Switch back to slot `a` (`pawangothwad`) directly from Kiwi Store subdomain
+  // Switch back to slot `a` (`pawangothwad`) directly from Bansify Store subdomain
   const swRes = await browser.fetch(env, '/api/auth/switch', {
     method: 'POST',
-    origin: 'https://kiwistore.bansify.com',
+    origin: 'https://store.bansify.com',
     body: { id: 'a' },
   });
   assert.equal(swRes.status, 200);
@@ -99,7 +99,7 @@ test('Multi-account D1 summaries return real avatarUrl + avatar_url + name for A
     },
     {
       accountsWebOrigin: 'https://accounts.bansify.com',
-      nextUrl: 'https://kiwistore.bansify.com/apps',
+      nextUrl: 'https://store.bansify.com/apps',
       badges: { gtstudio: 5 },
     },
   );
@@ -156,11 +156,11 @@ test('Universal Account Widget supports zero-hardcode rebrand & cross-origin Pag
     {
       accountsWebOrigin: 'https://accounts.bansify.com',
       extraActions: [
-        { id: 'console', label: 'Kiwi Console', href: 'https://kiwiconsole.bansify.com' },
+        { id: 'console', label: 'Bansify Console', href: 'https://storeconsole.bansify.com' },
         { id: 'settings', label: 'Settings', onClick: () => {} },
       ],
     },
   );
-  assert.match(extraActionsHtml, /<a href="https:\/\/kiwiconsole\.bansify\.com" class="gw-row" data-gw-extra="0">/);
+  assert.match(extraActionsHtml, /<a href="https:\/\/storeconsole\.bansify\.com" class="gw-row" data-gw-extra="0">/);
   assert.match(extraActionsHtml, /<button type="button" class="gw-row" data-gw-extra="1">/);
 });

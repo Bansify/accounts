@@ -76,15 +76,6 @@ ON CONFLICT(id) DO UPDATE SET first_party = 1, client_id = excluded.client_id, s
 
 INSERT INTO ecosystem_apps
   (id, client_id, name, first_party, android_package, redirect_uris, allowed_scopes, is_verified)
-VALUES ('kiwi-store', 'kiwi-store', 'Bansify Store (previous build)', 1, 'com.gothwad.store', '["kiwistore://oauth/callback","https://kiwistore.bansify.com/oauth/callback","com.gothwad.store:/oauth/callback"]', '["profile","email","offline_access"]', 1)
-ON CONFLICT(id) DO UPDATE SET first_party = 1, client_id = excluded.client_id, secret_hash = NULL, android_package = excluded.android_package,
-  allowed_scopes = excluded.allowed_scopes,
-  redirect_uris = (SELECT json_group_array(value) FROM (
-    SELECT value FROM json_each(ecosystem_apps.redirect_uris)
-    UNION SELECT value FROM json_each(excluded.redirect_uris)));
-
-INSERT INTO ecosystem_apps
-  (id, client_id, name, first_party, android_package, redirect_uris, allowed_scopes, is_verified)
 VALUES ('bansify-store', 'bansify-store', 'Bansify Store', 1, 'com.bansify.store', '["bansifystore://oauth/callback","https://store.bansify.com/auth/callback","https://store.bansify.com/oauth/callback","com.bansify.store:/oauth/callback"]', '["profile","email","offline_access"]', 1)
 ON CONFLICT(id) DO UPDATE SET first_party = 1, client_id = excluded.client_id, secret_hash = NULL, android_package = excluded.android_package,
   allowed_scopes = excluded.allowed_scopes,

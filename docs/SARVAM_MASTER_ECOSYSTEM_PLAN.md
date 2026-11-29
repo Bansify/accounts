@@ -16,7 +16,7 @@ Copy and paste this document (or instruct **Sarvam / Indus AI** to read `docs/SA
   - `https://ai.bansify.com` (`Bansify/ai` Pages UI + `ai.bansify.com/api/*` Worker route)
   - `https://meet.bansify.com` (`Bansify/meet` Pages UI + `meet.bansify.com/api/*` signaling Worker route)
   - `https://drive.bansify.com` (`Bansify/drive` Pages UI + `drive.bansify.com/api/*` Worker route)
-  - `https://kiwistore.bansify.com`, `https://kiwiconsole.bansify.com`, `https://kiwiadmin.bansify.com` (`Bansify/store`)
+  - `https://store.bansify.com`, `https://storeconsole.bansify.com`, `https://storeadmin.bansify.com` (`Bansify/store`)
   - `https://pay.bansify.com` (`Bansify/pay`), `https://files.bansify.com` (`Bansify/files`), `https://gitplus.bansify.com` (`Bansify/gitplus`), `https://grixchat.bansify.com` (`Bansify/grixchat`), `https://remotedesktop.bansify.com` (`Bansify/remotedesk`), `https://docs.bansify.com` (`Bansify/docs`), `https://notes.bansify.com` (`Bansify/notes`), `https://photos.bansify.com` (`Bansify/photos`).
 
 ### B. The Bansify Five-Card Shell UI Standard
@@ -124,10 +124,10 @@ Every Bansify web application must share the exact visual geometry established i
 
 ---
 
-## Phase 6: `Bansify/store` (Bansify Store / Kiwi Store Web + Worker + Five-Card Shell)
+## Phase 6: `Bansify/store` (Bansify Store / Bansify Store Web + Worker + Five-Card Shell)
 
-1. Replace the 175 leftover `Gothwad` UI/code references across `src/`, `shared/`, `worker/`, and `docs/` with `Bansify` (keeping OAuth `client_id = "kiwi-store"` and wire cookie names compatible with `Bansify/accounts`).
-2. Wrap the Store (`kiwistore.bansify.com`), Console (`kiwiconsole.bansify.com`), and Admin (`kiwiadmin.bansify.com`) surfaces in the **Bansify Five-Card Shell** (`4px` nav row gap, top search pill, main content card, bottom-left social card, right-hand `APP_DOCK`, shared `account-menu.js` sheet, and startup splash screen).
+1. Replace the 175 leftover `Gothwad` UI/code references across `src/`, `shared/`, `worker/`, and `docs/` with `Bansify` (keeping OAuth `client_id = "bansify-store"` and wire cookie names compatible with `Bansify/accounts`).
+2. Wrap the Store (`store.bansify.com`), Console (`storeconsole.bansify.com`), and Admin (`storeadmin.bansify.com`) surfaces in the **Bansify Five-Card Shell** (`4px` nav row gap, top search pill, main content card, bottom-left social card, right-hand `APP_DOCK`, shared `account-menu.js` sheet, and startup splash screen).
 3. Run `npm test && npm run build` and deploy Worker + Pages.
 
 ---
