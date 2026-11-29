@@ -58,7 +58,7 @@ export function firstPartySeeds(db: D1Database, domain: string) {
   return [...officialClients(domain).map(app => db.prepare(`INSERT INTO ecosystem_apps
     (id, client_id, name, first_party, android_package, redirect_uris, allowed_scopes, is_verified)
     SELECT ?, ?, ?, 1, ?, ?, ?, 1
-    WHERE NOT EXISTS (SELECT 1 FROM auth_schema_versions WHERE version = '15_bansify_store_client')
+    WHERE NOT EXISTS (SELECT 1 FROM auth_schema_versions WHERE version = '14_first_party_native')
     ON CONFLICT(id) DO UPDATE SET first_party = 1, client_id = excluded.client_id, secret_hash = NULL, android_package = excluded.android_package,
       name = excluded.name, allowed_scopes = excluded.allowed_scopes,
       redirect_uris = (SELECT json_group_array(value) FROM (
@@ -71,6 +71,24 @@ export function firstPartySeeds(db: D1Database, domain: string) {
         UNION SELECT value FROM json_each(?)))
       WHERE id = ? AND json_valid(redirect_uris) = 1 AND redirect_uris != '[]'`)
       .bind(app.name, JSON.stringify(app.redirects), app.id)),
+    db.prepare("INSERT OR IGNORE INTO auth_schema_versions(version) VALUES ('14_first_party_native')"),
+    // Narrow follow-up seed: adds the renamed store client without touching any
+    // other row's first_party/active flags, so operator de-approvals survive.
+    db.prepare(`INSERT INTO ecosystem_apps
+      (id, client_id, name, first_party, android_package, redirect_uris, allowed_scopes, is_verified)
+      SELECT ?, ?, ?, 1, ?, ?, ?, 1
+      WHERE NOT EXISTS (SELECT 1 FROM auth_schema_versions WHERE version = '15_bansify_store_client')
+      ON CONFLICT(id) DO UPDATE SET
+        name = excluded.name,
+        android_package = excluded.android_package,
+        allowed_scopes = excluded.allowed_scopes,
+        redirect_uris = (SELECT json_group_array(value) FROM (
+          SELECT value FROM json_each(ecosystem_apps.redirect_uris)
+          UNION SELECT value FROM json_each(excluded.redirect_uris)))`)
+      .bind('bansify-store', 'bansify-store', 'Bansify Store', 'com.bansify.store',
+        JSON.stringify(officialClients(domain).find(a => a.id === 'bansify-store')?.redirects ?? []),
+        JSON.stringify(['profile', 'email', 'offline_access'])),
+    db.prepare("UPDATE ecosystem_apps SET name = 'Bansify Store (previous build)' WHERE id = 'kiwi-store' AND name LIKE 'Kiwi%'"),
     db.prepare("INSERT OR IGNORE INTO auth_schema_versions(version) VALUES ('15_bansify_store_client')")];
 }
 export function firstPartyAllowed(client: Record<string, any> | null): client is Record<string, any> {
