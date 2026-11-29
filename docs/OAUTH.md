@@ -165,7 +165,7 @@ Always request only the minimal scopes your application requires (principle of l
 
 ## 🏢 Client Registration (Cloudflare D1 `ecosystem_apps`)
 
-**Store Android & Web:** See [STORE_OAUTH.md](STORE_OAUTH.md) and `sql/05_store_android_oauth.sql`. Native Android uses custom URI callbacks (`gothwadstore://oauth/callback`, `store://oauth/callback`).
+**Store Android & Web:** See [STORE_OAUTH.md](STORE_OAUTH.md) and `sql/05_bansify_store_android_oauth.sql`. Native Android uses custom URI callbacks (`gothwadstore://oauth/callback`, `store://oauth/callback`).
 
 Run in **Cloudflare Dashboard → D1 → `accounts` → Console**:
 

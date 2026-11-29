@@ -21,7 +21,7 @@ export function generateStoreOAuthSql(domain) {
     throw new Error('APP_DOMAIN must be a lowercase hostname, not a URL, wildcard or SQL fragment');
   }
 
-  const nativeSql = read('../sql/05_store_android_oauth.sql');
+  const nativeSql = read('../sql/05_bansify_store_android_oauth.sql');
   const guide = read('../docs/STORE_OAUTH.md');
   const template = guide.match(/```sql\n([\s\S]*?)\n```/)?.[1];
   const placeholder = 'YOUR_APP_DOMAIN';

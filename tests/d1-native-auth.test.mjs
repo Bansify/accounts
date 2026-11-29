@@ -55,7 +55,7 @@ test('all numbered D1 SQL files (01 -> 05) execute cleanly twice with zero error
     '02_account_activity.sql',
     '03_avatars_storage.sql',
     '04_bansify_store_oauth_migration.sql',
-    '05_store_android_oauth.sql',
+    '05_bansify_store_android_oauth.sql',
   ];
   for (let pass = 1; pass <= 2; pass++) {
     for (const f of files) {
