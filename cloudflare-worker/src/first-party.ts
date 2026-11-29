@@ -37,15 +37,16 @@ export function officialClients(domain: string) {
       scopes: profile },
     { id: 'gothwad-drive', name: 'Bansify Drive', package: 'com.gothwad.drive',
       redirects: [`https://drive.${domain}/oauth/callback`, 'com.gothwad.drive:/oauth/callback'], scopes: [...profile, 'drive', 'drive.read'] },
-    // Legacy Kiwi Store client — kept so builds released before the rename can
-    // still sign in. Nothing new should target it.
-    { id: 'kiwi-store', name: 'Kiwi Store (legacy)', package: 'com.gothwad.store',
+    // Previous-build client — kept so APKs released before the rename can still
+    // sign in. Nothing new should target it.
+    { id: 'kiwi-store', name: 'Bansify Store (previous build)', package: 'com.gothwad.store',
       redirects: ['kiwistore://oauth/callback', `https://kiwistore.${domain}/oauth/callback`, 'com.gothwad.store:/oauth/callback'], scopes: profile },
     // Bansify Store — the renamed Android client (com.bansify.store) and the
     // store.bansify.com web storefront. Custom scheme plus the package scheme
     // and the https fallback, matching the other first-party apps.
     { id: 'bansify-store', name: 'Bansify Store', package: 'com.bansify.store',
-      redirects: ['bansifystore://oauth/callback', `https://store.${domain}/oauth/callback`, 'com.bansify.store:/oauth/callback'], scopes: profile },
+      redirects: ['bansifystore://oauth/callback', `https://store.${domain}/auth/callback`,
+        `https://store.${domain}/oauth/callback`, 'com.bansify.store:/oauth/callback'], scopes: profile },
     { id: 'gothwad-tube', name: 'Bansify Tube', package: 'com.gothwad.tube',
       redirects: [`https://tube.${domain}/oauth/callback`, 'com.gothwad.tube:/oauth/callback'], scopes: profile },
     { id: 'gothwad-files', name: 'Bansify Files', package: 'com.bansify.files',
