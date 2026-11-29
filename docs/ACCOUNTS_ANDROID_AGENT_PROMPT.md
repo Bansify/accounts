@@ -19,7 +19,7 @@ An incomplete open PR (`#6`) in `Bansify/accountsapp` only touched `strings.xml`
 To preserve backward compatibility with installed apps, Android Keystore storage, cross-app ContentProvider discovery, and `Bansify/accounts` D1 `ecosystem_apps` registrations:
 1. **Android `applicationId` and namespaces are now `com.bansify.accounts`** (sample apps `com.bansify.accounts.sample.alpha`, `com.bansify.accounts.sample.beta`). Keep them at these values; the Accounts Worker's first-party client seeds, D1 `ecosystem_apps.android_package` rows and `web/.well-known/assetlinks.json` are aligned with them.
 2. **Keep Kotlin `package` declarations and public SDK class/object/method names unchanged:** `package com.gothwad.accounts.*`, `GothwadAccounts`, `GothwadConfig`, `GothwadAccount`, `KnownGothwadApps`, etc.
-3. **Keep OAuth `client_id` slugs unchanged:** `"gothwad-accounts-android"`, `"gothwad-mail"`, `"gothwad-drive"`, `"kiwi-store"`, `"gothwad-tube"`, etc.
+3. **Keep OAuth `client_id` slugs unchanged:** `"gothwad-accounts-android"`, `"gothwad-mail"`, `"gothwad-drive"`, `"bansify-store"`, `"gothwad-tube"`, etc.
 4. **ContentProvider authority is `${applicationId}.bansify.account.directory`** and the custom-scheme URI is `com.bansify.accounts:/oauth/callback`. Legacy `com.gothwad.*` redirect URIs stay registered server-side so existing installs keep working.
 5. **Keep `ui/src/main/res/values/strings.xml` and `ui/src/main/res/values-hi/strings.xml` resource `@string/gothwad_*` key names identical** across both files (`tools/check_android_scaffold.py` enforces `strings[0] == strings[1]`). Only update the string *values* inside the tags.
 
@@ -55,10 +55,10 @@ To preserve backward compatibility with installed apps, Android Keystore storage
 3. **`ui/src/main/res/values/strings.xml` and `ui/src/main/res/values-hi/strings.xml`**:
    - Keep all `name="gothwad_..."` attribute keys unchanged, and replace `Gothwad Accounts` -> `Bansify Accounts`, `Gothwad Account` -> `Bansify Account`, `Gothwad User` -> `Bansify User`, and `Gothwad` -> `Bansify` in the text values of both files.
 4. **`ui/src/main/java/com/gothwad/accounts/ui/model/AccountDashboardModels.kt`**:
-   - Update `GothwadEcosystemCatalog` entries so all names, descriptions, and URLs use `Bansify` and `bansify.com` (keep the `id` slugs like `"gothwad-meet"`, `"gothwad-mail"`, `"kiwi-store"`, etc. unchanged):
+   - Update `GothwadEcosystemCatalog` entries so all names, descriptions, and URLs use `Bansify` and `bansify.com` (keep the `id` slugs like `"gothwad-meet"`, `"gothwad-mail"`, `"bansify-store"`, etc. unchanged):
      - `"gothwad-meet"` -> `"Bansify Meet"`, `"Video meetings for your Bansify Account"`, `"https://meet.bansify.com"`
      - `"gothwad-mail"` -> `"Bansify Mail"`, `"Account address at bansify.com; mailbox availability is managed by Mail"`, `"https://mail.bansify.com"`
-     - `"kiwi-store"` -> `"Kiwi Store"`, `"Apps and add-ons for Kiwi Store"`, `"https://kiwistore.bansify.com"`
+     - `"bansify-store"` -> `"Bansify Store"`, `"Apps and add-ons for Bansify Store"`, `"https://store.bansify.com"`
      - `"gothwad-drive"` -> `"Bansify Drive"`, `"Files and folders on your account"`, `"https://drive.bansify.com"`
      - `"gothwad-notes"` -> `"Bansify Notes"`, `"Notes and lists, synced"`, `"https://notes.bansify.com"`
      - `"gothwad-calendar"` -> `"Bansify Calendar"`, `"Events and reminders"`, `"https://calendar.bansify.com"`

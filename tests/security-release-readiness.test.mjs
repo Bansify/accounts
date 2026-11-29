@@ -28,7 +28,7 @@ test('security migrations 06 through 10 are additive and repeatable alongside ru
     for (const statement of [...PASSKEY_SCHEMA, ...OAUTH_STATE_SCHEMA]) await env.DB.prepare(statement).run();
     await env.DB.exec(readFileSync(new URL('../sql/00_d1_console_bootstrap.sql', import.meta.url), 'utf8'));
     await env.DB.exec(readFileSync(new URL('../sql/00_d1_console_bootstrap.sql', import.meta.url), 'utf8'));
-    assert.equal((await env.DB.prepare("SELECT COUNT(*) AS n FROM ecosystem_apps WHERE id = 'kiwi-store'").first()).n, 1);
+    assert.equal((await env.DB.prepare("SELECT COUNT(*) AS n FROM ecosystem_apps WHERE id = 'bansify-store'").first()).n, 1);
   } finally { env.DB.close(); }
 });
 test('synthetic SQLite backup restores encrypted MFA data, consumed recovery flags, passkeys, and revoked OAuth state', async () => {
@@ -45,7 +45,7 @@ test('synthetic SQLite backup restores encrypted MFA data, consumed recovery fla
       .bind(f.owner.data.user.id, new Uint8Array([1, 2, 3]), new Date().toISOString()).run();
     await f.env.DB.prepare(`INSERT INTO oauth_refresh_tokens
       (id, token_hash, user_id, client_id, scopes, expires_at, revoked)
-      VALUES ('revoked-restore-token', 'synthetic-revoked-hash', ?, 'kiwi-store', '[]', '2099-01-01', 1)`)
+      VALUES ('revoked-restore-token', 'synthetic-revoked-hash', ?, 'bansify-store', '[]', '2099-01-01', 1)`)
       .bind(f.owner.data.user.id).run();
     const file = path.join(directory, 'synthetic-backup.sqlite');
     await f.env.DB.exec(`VACUUM INTO '${file.replace(/'/g, "''")}'`);

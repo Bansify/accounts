@@ -17,7 +17,7 @@ export const RESERVED_USERNAMES = new Set([
 ]);
 
 export const CORE_GOTHWAD_SERVICES = new Set([
-  'gothwad-meet', 'gothwad-mail', 'kiwi-store', 'gothwad-drive',
+  'gothwad-meet', 'gothwad-mail', 'bansify-store', 'bansify-store', 'gothwad-drive',
   'gothwad-notes', 'gothwad-calendar', 'gothwad-contacts',
 ]);
 

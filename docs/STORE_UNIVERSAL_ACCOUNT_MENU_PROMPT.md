@@ -16,7 +16,7 @@ You are an autonomous Principal Full-Stack & Cloudflare Edge Architect working i
      2. **Live `Bansify/accounts` (`main` branch)** (`gh api` / `git clone --depth=1`): specifically **`web/widget/account-menu.js`**, **`web/widget/account-menu-styles.js`**, **`cloudflare-worker/src/http.ts`**, and **`cloudflare-worker/src/browser-slots.ts`**.
      3. **Live `Bansify/storeapp`** (`StoreApi.kt`, `StoreModels.kt`): confirm Android native app OAuth PKCE + `Authorization: Bearer <token>` routes stay **100% untouched & compatible**!
 2. **Full Engineering Autonomy — Give Your 100% Best Effort:**
-   - Think critically! If you discover additional reasons why auto-login failed, edge cases across the 4 web surfaces (`kiwistore`, `kiwiconsole`, `kiwiadmin`, `kiwiapp`), CORS issues, or UX rough edges — **fix all of them cleanly and implement whatever is genuinely best**.
+   - Think critically! If you discover additional reasons why auto-login failed, edge cases across the 4 web surfaces (`store`, `storeconsole`, `storeadmin`, `storeapp`), CORS issues, or UX rough edges — **fix all of them cleanly and implement whatever is genuinely best**.
 3. **Hard Ecosystem Rules (Never Violate):**
    - **ZERO Credit Card / ZERO R2 / ZERO Supabase / ZERO ImgBB** — keep live Cloudflare D1 (`database_name = "store"`, `database_id = "a3dc3e71-cf89-4e0a-89d1-693fcf6f227a"`) + `store_images` D1 `BLOB` + `caches.default` + `Bansify/storefiles` 100% intact!
    - **Domain-agnostic (`shared/brand.ts` / `APP_DOMAIN` — never hardcode domains outside config defaults).**
@@ -29,16 +29,16 @@ You are an autonomous Principal Full-Stack & Cloudflare Edge Architect working i
 ## 🔥 1. TWO EXACT PRODUCTION PROBLEMS WE ARE SOLVING RIGHT NOW
 
 ### Problem #1 — User Had to Click `"Sign in with Bansify"` Instead of Automatic Silent Login!
-On Google (`Play Store`, `Google Play Console`, `Gmail`, `Notes`, `Firebase Console`), if a user is ALREADY signed in on `.google.com`, opening Play Store or Play Console **logs them in AUTOMATICALLY on page load with ZERO clicks**, and if signed out, shows a simple first-party **`Sign in`** button that goes straight to `accounts.<domain>/signin?next=<current_url>` — **NEVER a third-party OAuth consent screen (`"Allow Kiwi Store to access your account"`)!**
+On Google (`Play Store`, `Google Play Console`, `Gmail`, `Notes`, `Firebase Console`), if a user is ALREADY signed in on `.google.com`, opening Play Store or Play Console **logs them in AUTOMATICALLY on page load with ZERO clicks**, and if signed out, shows a simple first-party **`Sign in`** button that goes straight to `accounts.<domain>/signin?next=<current_url>` — **NEVER a third-party OAuth consent screen (`"Allow Bansify Store to access your account"`)!**
 
 **Why `Bansify/store` failed to auto-sign-in & showed `"Sign in with..."`:**
 1. **`worker/wrangler.toml` Missing Active `routes = [...]` Declaration:**
-   - In `worker/wrangler.toml`, the 4 production custom domain `/api/*` routes (`kiwistore.bansify.com/api/*`, `kiwiconsole.bansify.com/api/*`, `kiwiadmin.bansify.com/api/*`, `kiwiapp.bansify.com/api/*`) were only written inside `#` comments! Without `routes = [...]` in `worker/wrangler.toml`, `wrangler deploy` only deploys to `*.workers.dev`, causing `/api/me` on `kiwistore.bansify.com` to hit Cloudflare Pages SPA `index.html` (`200 text/html`), fail JSON parsing silently, and treat every logged-in user as signed out!
-   - **Fix in `worker/wrangler.toml`:** Add explicit `routes = [` binding all 4 hosts (`kiwistore.<domain>/api/*`, `kiwiconsole.<domain>/api/*`, `kiwiadmin.<domain>/api/*`, `kiwiapp.<domain>/api/*` with `zone_name = "bansify.com"`) so `wrangler deploy` automatically attaches all 4 routes with ZERO manual Cloudflare Dashboard steps!
+   - In `worker/wrangler.toml`, the 4 production custom domain `/api/*` routes (`store.bansify.com/api/*`, `storeconsole.bansify.com/api/*`, `storeadmin.bansify.com/api/*`, `storeapp.bansify.com/api/*`) were only written inside `#` comments! Without `routes = [...]` in `worker/wrangler.toml`, `wrangler deploy` only deploys to `*.workers.dev`, causing `/api/me` on `store.bansify.com` to hit Cloudflare Pages SPA `index.html` (`200 text/html`), fail JSON parsing silently, and treat every logged-in user as signed out!
+   - **Fix in `worker/wrangler.toml`:** Add explicit `routes = [` binding all 4 hosts (`store.<domain>/api/*`, `storeconsole.<domain>/api/*`, `storeadmin.<domain>/api/*`, `storeapp.<domain>/api/*` with `zone_name = "bansify.com"`) so `wrangler deploy` automatically attaches all 4 routes with ZERO manual Cloudflare Dashboard steps!
 2. **Direct First-Party Browser Silent SSO Fallback (`https://api.<domain>/api/auth/me`):**
    - `https://api.<domain>/api/auth/me` (and `https://accounts.<domain>/api/auth/me`) ALREADY allow `credentials: 'include'` + `X-Gothwad-Authuser` CORS requests from **every `https://*.<domain>` subdomain directly from the browser in ~15ms**!
    - Update web session hydration (`src/lib/api.ts` / `src/lib/auth.ts` / `src/lib/AppContext.tsx`) so:
-     - Even if `/api/me` is still booting or unreachable, direct browser `fetch(`${AUTH_BASE}/api/auth/me`, { credentials: 'include', headers: authHeaders() })` ** IMMEDIATELY resolves `{ user, activeId, authuser, accounts }` silently on page load across ALL 4 websites (`kiwistore`, `kiwiconsole`, `kiwiadmin`, `kiwiapp`) with ZERO clicks!**
+     - Even if `/api/me` is still booting or unreachable, direct browser `fetch(`${AUTH_BASE}/api/auth/me`, { credentials: 'include', headers: authHeaders() })` ** IMMEDIATELY resolves `{ user, activeId, authuser, accounts }` silently on page load across ALL 4 websites (`store`, `storeconsole`, `storeadmin`, `storeapp`) with ZERO clicks!**
      - `/api/me` still enriches `isAdmin` / `developer` profile cleanly whenever the Store Worker responds.
 3. **Remove ALL Web `"Sign in with Bansify"` OAuth Flows — Use Pure First-Party Sign-In (`Sign in`):**
    - Across **ALL web surfaces** (`StoreApp.tsx`, `ConsoleShell.tsx`, `ConsoleApp.tsx`, `AdminApp.tsx`, `StoreAppLanding.tsx`, `auth.ts`), change button copy from `"Sign in with Bansify"` to clean Google-style **`Sign in`**, and navigate directly to:
@@ -70,7 +70,7 @@ Instead, load **`${AUTH_SIGNIN_URL}/widget/account-menu.js`** (`window.GothwadAc
 ## 🧪 2. VERIFICATION & DOCUMENTATION CHECKLIST
 
 1. Write/update automated tests covering:
-   - `worker/wrangler.toml` defines active `routes` for all 4 domains (`kiwistore`, `kiwiconsole`, `kiwiadmin`, `kiwiapp`) + D1 `store` (`a3dc3e71-cf89-4e0a-89d1-693fcf6f227a`).
+   - `worker/wrangler.toml` defines active `routes` for all 4 domains (`store`, `storeconsole`, `storeadmin`, `storeapp`) + D1 `store` (`a3dc3e71-cf89-4e0a-89d1-693fcf6f227a`).
    - Direct silent SSO boot (`${AUTH_BASE}/api/auth/me` + `/api/me`), `< 16ms` multi-account switch, per-slot/all sign-out, first-party `Sign in` URL (`${AUTH_SIGNIN_URL}/signin?next=...` — NEVER `/oauth/authorize` on web!), AND preserved Android `Bearer` + `/api/auth/exchange` support!
    - Repo-wide `<= 500` lines check on EVERY file + clean `npm test` & `npm run build`!
 2. Maintain clean, accurate documentation across **`README.md`**, **`TASK.md`**, **`HANDOVER.md`**, and **`PLAN.md`** explaining the silent `.bansify.com` SSO + central `account-menu.js` architecture clearly!

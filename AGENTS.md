@@ -51,7 +51,7 @@
    - Every Worker cookie matches `^gothwad_[a-z_]+=` with slot cookies `^gothwad_sess_[a-z]$` (`a`..`f`), emitted via individual `Set-Cookie` headers.
 5. **Cloudflare Workers PBKDF2 Ceiling (`RULE #5`):** Never raise `PBKDF2_ITERATIONS` above `100_000` (Workers WebCrypto runtime limit).
 6. **Core Frontend Routes + Preserved CSS Cascade (`RULE #6`):** Core routes remain `/signin`, `/signup`, `/me` (+ `/privacy`, `/terms`, `/widget/account-menu.js`). Never reorder stylesheet links in `web/css/*.css` or `web/css/legacy/*.css`.
-7. **Idempotent SQLite/D1 Migrations (`RULE #7`):** Keep `sql/00_d1_console_bootstrap.sql` through `sql/05_store_android_oauth.sql` 100% idempotent, with **zero `PRAGMA` statements** in `sql/00_d1_console_bootstrap.sql` or Worker runtime SQL.
+7. **Idempotent SQLite/D1 Migrations (`RULE #7`):** Keep `sql/00_d1_console_bootstrap.sql` through `sql/05_bansify_store_android_oauth.sql` 100% idempotent, with **zero `PRAGMA` statements** in `sql/00_d1_console_bootstrap.sql` or Worker runtime SQL.
 8. **File Size `<= 500` Lines (`RULE #8`):** Every file across the repo stays strictly `<= 500` lines.
 
 ---

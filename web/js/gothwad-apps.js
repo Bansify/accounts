@@ -22,11 +22,11 @@ export const GOTHWAD_SERVICES = [
     description: `Your account address at ${domain}; mailbox availability is managed by Mail`,
   },
   {
-    id: 'kiwi-store',
-    name: 'Kiwi Store',
-    url: `https://kiwistore.${domain}`,
+    id: 'bansify-store',
+    name: 'Bansify Store',
+    url: `https://store.${domain}`,
     icon: 'store',
-    description: 'Apps and add-ons for Kiwi Store',
+    description: 'Apps and add-ons for Bansify Store',
   },
   {
     id: 'gothwad-drive',

@@ -48,7 +48,7 @@ APP_DOMAIN = "bansify.com"
 # Frontend public URL (OAuth consent redirect + password reset link + avatars)
 AUTH_HUB_URL = "https://accounts.bansify.com"
 
-# Server-to-server Worker Custom Domain (Mail Worker & Kiwi Store Worker calls)
+# Server-to-server Worker Custom Domain (Mail Worker & Bansify Store Worker calls)
 API_DOMAIN = "api.bansify.com"
 
 # Owner-selected outbound sender; verify noreply.<APP_DOMAIN> in Resend before use.

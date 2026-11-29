@@ -17,7 +17,7 @@ export async function nativeFixture() {
 export function callback(client) {
   return client === accountsClient ? 'com.bansify.accounts:/oauth/callback' :
     client === 'gothwad-mail' ? 'com.gothwad.mail:/oauth/callback' :
-    client === 'kiwi-store' ? 'com.gothwad.store:/oauth/callback' : `com.gothwad.accounts.sample.${client.endsWith('beta') ? 'beta' : 'alpha'}:/oauth/callback`;
+    client === 'bansify-store' ? 'com.bansify.store:/oauth/callback' : `com.gothwad.accounts.sample.${client.endsWith('beta') ? 'beta' : 'alpha'}:/oauth/callback`;
 }
 export const decisionBody = (client = accountsClient, scope = fullScope) => ({
   approved: true, client_id: client, redirect_uri: callback(client), response_type: 'code', scope,

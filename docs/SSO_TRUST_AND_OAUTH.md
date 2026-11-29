@@ -27,8 +27,8 @@ Credentialed browser access and redirects trust only:
 
 - Exact `AUTH_HUB_URL` origin.
 - Explicit HTTPS hosts derived from `APP_DOMAIN`: apex, `accounts`, `api`, `mail`,
-  `meet`, `drive`, `notes`, `calendar`, `contacts`, `kiwistore`, `kiwiconsole`,
-  `kiwiadmin`, and `kiwiapp`.
+  `meet`, `drive`, `notes`, `calendar`, `contacts`, `store`, `storeconsole`,
+  `storeadmin`, and `storeapp`.
 - Exact additional HTTPS origins listed in Worker `ALLOWED_ORIGINS`. No wildcard
   sibling/preview matching. Configure frontend `SSO_REDIRECT_ORIGINS` for any
   additional destination that the account UI should redirect to.

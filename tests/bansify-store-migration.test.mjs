@@ -7,12 +7,12 @@ import { createLocalD1 } from '../tools/local-d1.mjs';
 import { buildCorsHeaders, cookieDomain } from '../cloudflare-worker/src/index.ts';
 
 const coreSchema = await readFile(new URL('../sql/01_core_schema.sql', import.meta.url), 'utf8');
-const migration = await readFile(new URL('../sql/04_kiwi_store_oauth_migration.sql', import.meta.url), 'utf8');
+const migration = await readFile(new URL('../sql/04_bansify_store_oauth_migration.sql', import.meta.url), 'utf8');
 const appCatalog = await readFile(new URL('../web/js/gothwad-apps.js', import.meta.url), 'utf8');
 
 const env = { DB: createLocalD1(':memory:'), APP_DOMAIN: 'bansify.com', AUTH_HUB_URL: 'https://accounts.bansify.com' };
 
-test('Kiwi Store D1 migration registers exact production, local and Android callbacks and migrates legacy grants', async () => {
+test('Bansify Store D1 migration registers exact production, local and Android callbacks and migrates legacy grants', async () => {
   const db = createLocalD1(':memory:');
   await db.exec(coreSchema);
 
@@ -27,29 +27,28 @@ test('Kiwi Store D1 migration registers exact production, local and Android call
   await db.exec(migration);
   await db.exec(migration);
 
-  const row = await db.prepare("SELECT redirect_uris FROM ecosystem_apps WHERE id = 'kiwi-store'").first();
+  const row = await db.prepare("SELECT redirect_uris FROM ecosystem_apps WHERE id = 'bansify-store'").first();
   const actual = JSON.parse(row.redirect_uris);
   assert.deepEqual(actual, [
-    'https://kiwistore.bansify.com/auth/callback',
-    'https://kiwiconsole.bansify.com/auth/callback',
-    'https://kiwiadmin.bansify.com/auth/callback',
+    'https://store.bansify.com/auth/callback',
+    'https://storeconsole.bansify.com/auth/callback',
+    'https://storeadmin.bansify.com/auth/callback',
     'http://localhost:3000/auth/callback',
-    'gothwadstore://oauth/callback',
-    'kiwistore://oauth/callback',
+    'bansifystore://oauth/callback',
   ]);
-  assert.equal(actual.includes('https://kiwiapp.bansify.com/auth/callback'), false);
+  assert.equal(actual.includes('https://storeapp.bansify.com/auth/callback'), false);
 
-  // Legacy grant preserved under `kiwi-store`, legacy codes deleted, legacy refresh revoked
-  assert.equal(await db.prepare("SELECT COUNT(*) AS c FROM app_authorizations WHERE user_id = 'u1' AND app_id = 'kiwi-store'").first('c'), 1);
+  // Legacy grant preserved under `bansify-store`, legacy codes deleted, legacy refresh revoked
+  assert.equal(await db.prepare("SELECT COUNT(*) AS c FROM app_authorizations WHERE user_id = 'u1' AND app_id = 'bansify-store'").first('c'), 1);
   assert.equal(await db.prepare("SELECT COUNT(*) AS c FROM oauth_auth_codes WHERE client_id = 'gothwad-store'").first('c'), 0);
   assert.equal(await db.prepare("SELECT revoked FROM oauth_refresh_tokens WHERE id = 'rt1'").first('revoked'), 1);
   assert.equal(await db.prepare("SELECT COUNT(*) AS c FROM ecosystem_apps WHERE id = 'gothwad-store'").first('c'), 0);
 });
 
-test('app chooser catalog points Store users to Kiwi Store', () => {
-  assert.match(appCatalog, /id: 'kiwi-store'/);
-  assert.match(appCatalog, /name: 'Kiwi Store'/);
-  assert.equal(GOTHWAD_SERVICES.find(app => app.id === 'kiwi-store').url, `https://kiwistore.${GOTHWAD_CONFIG.APP_DOMAIN}`);
+test('app chooser catalog points Store users to Bansify Store', () => {
+  assert.match(appCatalog, /id: 'bansify-store'/);
+  assert.match(appCatalog, /name: 'Bansify Store'/);
+  assert.equal(GOTHWAD_SERVICES.find(app => app.id === 'bansify-store').url, `https://store.${GOTHWAD_CONFIG.APP_DOMAIN}`);
   assert.doesNotMatch(appCatalog, /gothwad-store|Gothwad Store|https:\/\/store\.bansify\.com/);
 });
 
@@ -58,10 +57,10 @@ test('session cookies retain a root-domain scope across all Gothwad subdomains',
     'accounts.bansify.com',
     'api.bansify.com',
     'mail.bansify.com',
-    'kiwistore.bansify.com',
-    'kiwiconsole.bansify.com',
-    'kiwiadmin.bansify.com',
-    'kiwiapp.bansify.com',
+    'store.bansify.com',
+    'storeconsole.bansify.com',
+    'storeadmin.bansify.com',
+    'storeapp.bansify.com',
   ]) {
     assert.equal(cookieDomain(new Request(`https://${host}/`), env), '.bansify.com', host);
   }
@@ -71,10 +70,10 @@ test('session cookies retain a root-domain scope across all Gothwad subdomains',
 test('CORS allows Gothwad subdomains without host-specific configuration and rejects lookalikes', () => {
   for (const origin of [
     'https://mail.bansify.com',
-    'https://kiwistore.bansify.com',
-    'https://kiwiconsole.bansify.com',
-    'https://kiwiadmin.bansify.com',
-    'https://kiwiapp.bansify.com',
+    'https://store.bansify.com',
+    'https://storeconsole.bansify.com',
+    'https://storeadmin.bansify.com',
+    'https://storeapp.bansify.com',
   ]) {
     const headers = buildCorsHeaders(
       new Request('https://api.bansify.com/oauth/userinfo', { headers: { Origin: origin } }),

@@ -16,7 +16,7 @@ Write all UI strings, code comments, tests, documentation, and engineering summa
 2. **Mandatory Independent Audit First — Give Your 100% Best Effort:**
    - Before writing code, **inspect EVERY relevant file yourself** in:
      1. **This repo (`Bansify/store`)**: `package.json`, `worker/wrangler.toml`, `worker/src/*`, `shared/*`, `src/*`, `sql/*`, and all `.md` documentation files.
-     2. **Live Accounts repo (`https://github.com/Bansify/accounts`, `main` branch)**: specifically `cloudflare-worker/src/` (`routes/auth-profile.ts`, `routes/oauth.ts`, `cookies.ts`, `index.ts`), `web/js/authuser.js`, `sql/00_d1_console_bootstrap.sql`, `sql/03_avatars_storage.sql`, `sql/04_kiwi_store_oauth_migration.sql`, `sql/05_store_android_oauth.sql`, `tests/kiwi-store-migration.test.mjs`, and `tools/local-d1.mjs`.
+     2. **Live Accounts repo (`https://github.com/Bansify/accounts`, `main` branch)**: specifically `cloudflare-worker/src/` (`routes/auth-profile.ts`, `routes/oauth.ts`, `cookies.ts`, `index.ts`), `web/js/authuser.js`, `sql/00_d1_console_bootstrap.sql`, `sql/03_avatars_storage.sql`, `sql/04_bansify_store_oauth_migration.sql`, `sql/05_bansify_store_android_oauth.sql`, `tests/bansify-store-migration.test.mjs`, and `tools/local-d1.mjs`.
      3. **Live Android Store client (`https://github.com/Bansify/storeapp`)**: specifically `StoreApi.kt`, `StoreModels.kt`, and OAuth callback/deep-link handling so you verify every JSON property name, HTTP status code, and auth header expected by the live Android APK!
 3. **Full Engineering Autonomy — Build Whatever Solution Is Genuinely Best:**
    - If your independent audit uncovers **additional bugs, race conditions, security flaws, UI/UX rough edges, missing indexes, or a cleaner technical solution** than suggested below — **FIX THEM AND IMPLEMENT THE SUPERIOR SOLUTION!**
@@ -46,7 +46,7 @@ Write all UI strings, code comments, tests, documentation, and engineering summa
      database_id = "a3dc3e71-cf89-4e0a-89d1-693fcf6f227a"
      ```
 3. **Single Unified Codebase Across All 4 Web Domains + 1 API Worker + Android `storeapp`:**
-   - **1 Cloudflare Pages project** (custom domains: `kiwistore.bansify.com`, `kiwiconsole.bansify.com`, `kiwiadmin.bansify.com`, `kiwiapp.bansify.com`) + **1 Cloudflare Worker** (`worker/wrangler.toml`, preserving existing production Worker name, routes, and secrets!).
+   - **1 Cloudflare Pages project** (custom domains: `store.bansify.com`, `storeconsole.bansify.com`, `storeadmin.bansify.com`, `storeapp.bansify.com`) + **1 Cloudflare Worker** (`worker/wrangler.toml`, preserving existing production Worker name, routes, and secrets!).
    - Verify host-based routing in `shared/brand.ts` and `src/` so all 4 web hosts + local dev (`?surface=store|console|admin|app`) resolve cleanly and remain **domain-agnostic** (`APP_DOMAIN`, never hardcoded outside defaults).
    - Preserve **100% JSON wire compatibility** with live Android `Bansify/storeapp` (`StoreApi.kt` & `StoreModels.kt`) so existing installed APKs keep working without forced breaking changes.
 4. **Ecosystem Security & Hygiene Rules:**
@@ -67,13 +67,13 @@ Verify each of these against the actual files in `Bansify/store` and fix all of 
 - **Verify against `Bansify/accounts`:**
   - `AUTH_API_BASE` / `accountsApiUrl` default MUST be **`https://api.bansify.com`** (used for `/oauth/authorize`, `/api/oauth/token`, `/api/oauth/userinfo`, `/api/auth/me`, `/api/auth/signout`).
   - `ACCOUNTS_WEB_URL` (`https://accounts.bansify.com`) is ONLY for browser UI navigation links (`/me`, `/signin`, account switcher add-account flow).
-  - **CRITICAL CHECK ON `kiwiapp`:** Verify `Bansify/accounts/tests/kiwi-store-migration.test.mjs`! Registered OAuth web redirect URIs on `kiwi-store` are:
-    - `https://kiwistore.bansify.com/auth/callback`
-    - `https://kiwiconsole.bansify.com/auth/callback`
-    - `https://kiwiadmin.bansify.com/auth/callback`
+  - **CRITICAL CHECK ON `storeapp`:** Verify `Bansify/accounts/tests/bansify-store-migration.test.mjs`! Registered OAuth web redirect URIs on `bansify-store` are:
+    - `https://store.bansify.com/auth/callback`
+    - `https://storeconsole.bansify.com/auth/callback`
+    - `https://storeadmin.bansify.com/auth/callback`
     - `http://localhost:3000/auth/callback`
-    - Android deep links: `gothwadstore://oauth/callback` & `kiwistore://oauth/callback`
-    - `https://kiwiapp.bansify.com/auth/callback` is **intentionally NOT registered** because `kiwiapp` is the public Store APK download landing page (`StoreAppLanding.tsx`) — keep `kiwiapp` fast and public, routing any sign-in CTA to `kiwistore` instead of triggering an unregistered `redirect_uri` error!
+    - Android deep links: `gothwadstore://oauth/callback` & `store://oauth/callback`
+    - `https://storeapp.bansify.com/auth/callback` is **intentionally NOT registered** because `storeapp` is the public Store APK download landing page (`StoreAppLanding.tsx`) — keep `storeapp` fast and public, routing any sign-in CTA to `store` instead of triggering an unregistered `redirect_uri` error!
 
 ### Bug #2 — Cookie SSO Field Mismatch, Cookie Rotation Loss & Multi-Account `/u/0..5` Support
 - **What we found in `worker/src/index.ts` (`verifyUser`):**
@@ -98,7 +98,7 @@ Verify each of these against the actual files in `Bansify/store` and fix all of 
 Replace `ImgBB` completely across `ConsoleApp` (app icon upload, screenshots upload, banner upload) AND any profile/developer assets using **100% Free Cloudflare D1 + Edge CDN Cache** (zero R2, zero card):
 
 1. **Client-Side WebP/PNG Optimization Helper (`src/lib/imageUpload.ts`):**
-   - Before uploading from `kiwiconsole` / web UI, resize & compress cleanly on HTML5 `<canvas>`:
+   - Before uploading from `storeconsole` / web UI, resize & compress cleanly on HTML5 `<canvas>`:
      - **App Icons:** crisp `512×512` (WebP quality `0.86`, preserving alpha transparency smoothly; typically `20–45 KB`!).
      - **App Screenshots & Feature Banners:** max dimension `1280px` (`720p/1080p`-class clarity, WebP quality `0.82`; typically `45–95 KB`!).
    - With `~40 KB` icons and `~70 KB` screenshots deduplicated by SHA-256, a free `500 MB` D1 database comfortably holds **thousands of apps and tens of thousands of screenshots for ₹0**, while serving **99%+ of traffic directly from Cloudflare's Edge Cache (`caches.default`) with ZERO D1 row reads on cache hits**!
@@ -117,10 +117,10 @@ Replace `ImgBB` completely across `ConsoleApp` (app icon upload, screenshots upl
      - Supports BOTH `multipart/form-data` (`file`) AND raw binary/base64 JSON if currently used by `ConsoleApp` — check existing `ConsoleApp` call signature so nothing breaks!
      - Validates magic bytes (`WEBP`, `PNG`, `JPEG` — block SVGs/HTML to prevent stored XSS!).
      - Computes WebCrypto `SHA-256` digest -> if `sha256` already exists in `store_images`, returns existing URL immediately without storing duplicate bytes!
-     - **CRITICAL CROSS-DOMAIN + ANDROID URL RULE:** Return a **canonical absolute HTTPS URL** (`https://<apiOrStoreOrigin>/api/images/<id>?v=<sha256_slice12>`), NOT a bare relative `/api/images/...` string! Why? Because an image uploaded on `kiwiconsole.<domain>` MUST render directly inside:
-       1. `kiwistore.<domain>`
-       2. `kiwiadmin.<domain>`
-       3. `kiwiapp.<domain>`
+     - **CRITICAL CROSS-DOMAIN + ANDROID URL RULE:** Return a **canonical absolute HTTPS URL** (`https://<apiOrStoreOrigin>/api/images/<id>?v=<sha256_slice12>`), NOT a bare relative `/api/images/...` string! Why? Because an image uploaded on `storeconsole.<domain>` MUST render directly inside:
+       1. `store.<domain>`
+       2. `storeadmin.<domain>`
+       3. `storeapp.<domain>`
        4. **Android `Bansify/storeapp` (`Coil` / native image loader, where relative `/api/...` URLs fail if not absolute!)**
    - **`GET /api/images/:id`** (public fast edge CDN route):
      - First check `caches.default.match(cacheKey)`.
@@ -166,7 +166,7 @@ Build a comprehensive automated test suite (using Node 22 built-in `node:sqlite`
    - Web `.bansify.com` SSO cookie verification via mocked `api.bansify.com/api/auth/me` (`first_name`, `last_name`, `avatar_url`, `activeId`, `authuser`, `accounts`), `X-Gothwad-Authuser` forwarding, and upstream `Set-Cookie` rotation passthrough!
    - Android `Authorization: Bearer <token>` verification via `/api/oauth/userinfo`!
    - Real `POST /api/auth/signout` clearing session cleanly!
-   - OAuth authorize URL points to `https://api.bansify.com/oauth/authorize` (NEVER `accounts.bansify.com/oauth/authorize`) and `kiwiapp` does NOT register/use `/auth/callback`.
+   - OAuth authorize URL points to `https://api.bansify.com/oauth/authorize` (NEVER `accounts.bansify.com/oauth/authorize`) and `storeapp` does NOT register/use `/auth/callback`.
 3. **Zero-Card Image Upload & Edge Cache CDN:**
    - `POST /api/uploads/image` magic-byte check, SVG XSS rejection, SHA-256 deduplication in `store_images`, canonical absolute HTTPS URL output, and `GET /api/images/:id` `200` + `ETag` `304` + `caches.default` hit behavior!
 4. **Full End-to-End Store Lifecycle & Android Wire Contract:**
@@ -179,7 +179,7 @@ Build a comprehensive automated test suite (using Node 22 built-in `node:sqlite`
 ## 📚 7. DOCUMENTATION EXCELLENCE CHECKLIST
 
 Before finishing, write clean, accurate, well-structured documentation (every file strictly `<= 500` lines, zero stale Supabase/ImgBB mentions):
-1. **`README.md`** — Crisp overview of Kiwi Store ecosystem (all 4 web domains + Worker + D1 `"store"` + `storefiles` GitHub APK storage + Android `storeapp`), local dev & test commands, and a **super simple 2-minute Cloudflare deploy guide** for Pawan.
+1. **`README.md`** — Crisp overview of Bansify Store ecosystem (all 4 web domains + Worker + D1 `"store"` + `storefiles` GitHub APK storage + Android `storeapp`), local dev & test commands, and a **super simple 2-minute Cloudflare deploy guide** for Pawan.
 2. **`TASK.md`** — Clear record of everything audited, fixed, migrated, and tested, plus exact human steps remaining (if any).
 3. **`HANDOVER.md`** — Deep, crystal-clear engineering guide covering SSO + `/u/0..5` multi-account flow, Bearer token flow for Android, D1 schema & mappers, Zero-Card `store_images` D1 `BLOB` + `caches.default` CDN architecture, and quick debugging tips.
 4. **`PLAN.md` & `sql/README.md` (plus `sql/00_d1_console_bootstrap.sql` & `sql/01_store_schema.sql`)** — Cleanly updated to match the real v2 Cloudflare D1 architecture 100%.

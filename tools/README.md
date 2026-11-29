@@ -143,7 +143,7 @@ npm test
 
 Runs the authentication, integration and repository hygiene suites, including:
 - `tests/d1-native-auth.test.mjs` — Full account lifecycle, SQL `01–05` idempotency, pure username DB rule, dynamic domain change, phone/username signin, real-time session revoke, D1 + R2 avatar upload/ETag `304`, forgot/reset password, internal Mail lookup, `session` vs `oauth_access` JWT isolation, export & cascade account delete
-- `tests/kiwi-store-migration.test.mjs` — Store migration, grants preservation, cookies & CORS
+- `tests/bansify-store-migration.test.mjs` — Store migration, grants preservation, cookies & CORS
 - `tests/browser-multi-account-slots.test.mjs` — `a`..`f` `HttpOnly` browser slots, `/u/0..5`, `X-Gothwad-Authuser`, single-slot sign-out
 - `tests/universal-account-widget.test.mjs` — Universal Google-style Shadow-DOM account menu (`web/widget/account-menu.js`), secondary account `avatarUrl` slots, cross-subdomain `X-Gothwad-Authuser` CORS
 - `tests/frontend-and-filesize.test.mjs` — Frontend integrity, file limits, English-only text and local documentation links
@@ -159,7 +159,7 @@ Runs the authentication, integration and repository hygiene suites, including:
 node tools/generate-store-oauth-sql.mjs > Store-OAuth-Setup.sql
 ```
 
-Reads `APP_DOMAIN` from `cloudflare-worker/wrangler.toml` and prints ready-to-run, idempotent Cloudflare D1 SQL for `kiwi-store` (web + Android `gothwadstore://` & `kiwistore://`), `gothwad-mail`, `gothwad-meet`, `gothwad-chat`, and `gothwad-drive`.
+Reads `APP_DOMAIN` from `cloudflare-worker/wrangler.toml` and prints ready-to-run, idempotent Cloudflare D1 SQL for `bansify-store` (web + Android `bansifystore://`), `gothwad-mail`, `gothwad-meet`, `gothwad-chat`, and `gothwad-drive`.
 
 ## 4. `dev-server.js` — Standalone Static + Proxy Dev Server
 

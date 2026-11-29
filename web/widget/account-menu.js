@@ -2,7 +2,7 @@
  * =============================================================================
  * UNIVERSAL ACCOUNT MENU & SILENT SSO SDK
  * Hosted once at `https://accounts.<domain>/widget/account-menu.js`
- * Used across Accounts (`/me`), Mail, Kiwi Store, Console, Admin, Notes & Drive.
+ * Used across Accounts (`/me`), Mail, Bansify Store, Console, Admin, Notes & Drive.
  * =============================================================================
  */
 

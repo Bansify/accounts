@@ -56,13 +56,13 @@ The migration and empty-database runtime bootstrap register these seven public c
 | gothwad-accounts-sample-beta | com.gothwad.accounts.sample.beta | None |
 | gothwad-mail | com.gothwad.mail | mail |
 | gothwad-drive | com.gothwad.drive | drive, drive.read |
-| kiwi-store | com.gothwad.store | None |
+| bansify-store | com.bansify.store | None |
 | gothwad-tube | com.gothwad.tube | None |
 
 Every package has its exact `<package>:/oauth/callback` URI. Accounts, Mail, Drive,
-Kiwi Store and Tube also have `https://<service>.<APP_DOMAIN>/oauth/callback`;
-Accounts uses `accounts`, and Kiwi Store uses `kiwistore`. Samples are scheme-only.
-`kiwistore://oauth/callback` and previously registered web/native callbacks are retained.
+Bansify Store and Tube also have `https://<service>.<APP_DOMAIN>/oauth/callback`;
+Accounts uses `accounts`, and Bansify Store uses `store`. Samples are scheme-only.
+`store://oauth/callback` and previously registered web/native callbacks are retained.
 Existing grants, user data, certificate hashes and disabled status are preserved.
 The migration explicitly approves these seven rows and clears their old secret hashes
 because they are now **public S256 clients**. Audit existing confidential consumers
@@ -217,7 +217,7 @@ Missing fingerprints return `[]`, not a fabricated association.
 **Routing is a release prerequisite:** route the exact public Accounts-host
 `/.well-known/assetlinks.json` to this Worker, outside `/api/*`, with JSON and no
 redirect/auth requirement. No DNS/Worker route was changed here. On Mail, Drive,
-Kiwi Store and Tube hosts, their owners must serve equivalent JSON for their own
+Bansify Store and Tube hosts, their owners must serve equivalent JSON for their own
 package/release certs and handle their own HTTPS callbacks. Do not serve the Accounts
 package association as a substitute on every sibling host. Samples are scheme-only.
 

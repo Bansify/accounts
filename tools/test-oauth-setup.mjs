@@ -13,21 +13,20 @@ const coreSchema = readFileSync(new URL('../sql/01_core_schema.sql', import.meta
 test('Store D1 setup executes cleanly against real SQLite twice and registers Android + web callbacks without touching secrets', async () => {
   const db = createLocalD1(':memory:');
   await db.exec(coreSchema);
-  await db.prepare("UPDATE ecosystem_apps SET secret_hash = 'keep-my-secret' WHERE id = 'kiwi-store'").run();
+  await db.prepare("UPDATE ecosystem_apps SET secret_hash = 'keep-my-secret' WHERE id = 'bansify-store'").run();
 
   const sql = generateStoreOAuthSql('example.com');
   await db.exec(sql);
   await db.exec(sql); // Re-run to verify 100% idempotency!
 
-  const row = await db.prepare("SELECT redirect_uris, secret_hash FROM ecosystem_apps WHERE id = 'kiwi-store'").first();
+  const row = await db.prepare("SELECT redirect_uris, secret_hash FROM ecosystem_apps WHERE id = 'bansify-store'").first();
   const uris = JSON.parse(row.redirect_uris);
 
   for (const expected of [
-    'gothwadstore://oauth/callback',
-    'kiwistore://oauth/callback',
-    'https://kiwistore.example.com/auth/callback',
-    'https://kiwiconsole.example.com/auth/callback',
-    'https://kiwiadmin.example.com/auth/callback',
+    'bansifystore://oauth/callback',
+    'https://store.example.com/auth/callback',
+    'https://storeconsole.example.com/auth/callback',
+    'https://storeadmin.example.com/auth/callback',
   ]) {
     assert.ok(uris.includes(expected), `missing ${expected}`);
   }

@@ -1,32 +1,31 @@
 -- =============================================================================
--- GOTHWAD ACCOUNTS — FILE 04: KIWI STORE & CORE ECOSYSTEM OAUTH REGISTRATION
+-- GOTHWAD ACCOUNTS — FILE 04: BANSIFY STORE & CORE ECOSYSTEM OAUTH REGISTRATION
 -- =============================================================================
 -- Engine: Cloudflare D1 (SQLite)
 -- Safe to run repeatedly (idempotent).
 --
 -- OVERVIEW:
 --   1. Registers production web, localhost dev, and native Android APK callbacks
---      for Kiwi Store (`kiwi-store`).
+--      for Bansify Store (`bansify-store`).
 --   2. Migrates any existing user grants from legacy `gothwad-store` rows to
---      `kiwi-store`, deletes stale authorization codes, and revokes legacy refresh tokens.
+--      `bansify-store`, deletes stale authorization codes, and revokes legacy refresh tokens.
 -- =============================================================================
 
 INSERT INTO ecosystem_apps (id, name, description, icon, redirect_uris, is_verified, client_id, is_core)
 VALUES (
-  'kiwi-store',
-  'Kiwi Store',
-  'Apps and add-ons for Kiwi Store',
+  'bansify-store',
+  'Bansify Store',
+  'Apps and add-ons for Bansify Store',
   'store',
   json_array(
-    'https://kiwistore.bansify.com/auth/callback',
-    'https://kiwiconsole.bansify.com/auth/callback',
-    'https://kiwiadmin.bansify.com/auth/callback',
+    'https://store.bansify.com/auth/callback',
+    'https://storeconsole.bansify.com/auth/callback',
+    'https://storeadmin.bansify.com/auth/callback',
     'http://localhost:3000/auth/callback',
-    'gothwadstore://oauth/callback',
-    'kiwistore://oauth/callback'
+    'bansifystore://oauth/callback'
   ),
   0,
-  'kiwi-store',
+  'bansify-store',
   1
 )
 ON CONFLICT (id) DO UPDATE SET
@@ -42,7 +41,7 @@ INSERT INTO app_authorizations (id, user_id, app_id, scopes, granted_at, last_us
 SELECT
   lower(hex(randomblob(16))),
   user_id,
-  'kiwi-store',
+  'bansify-store',
   scopes,
   granted_at,
   last_used_at

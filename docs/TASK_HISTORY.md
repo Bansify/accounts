@@ -12,7 +12,7 @@
 
 ## Session 27 — 2026-10-17 — Store Android OAuth redirect + web URL review
 - Diagnosed Android `gothwadstore://oauth/callback` 400 (`redirect_uri is not registered for this app`) and web Store `new URL('/oauth/authorize', ...)` `/api`-dropping bug.
-- Added idempotent Android callback SQL migration (`sql/05_store_android_oauth.sql`), updated `docs/OAUTH.md` and `docs/STORE_OAUTH.md`, and added `tools/test-oauth-redirects.mjs`.
+- Added idempotent Android callback SQL migration (`sql/05_bansify_store_android_oauth.sql`), updated `docs/OAUTH.md` and `docs/STORE_OAUTH.md`, and added `tools/test-oauth-redirects.mjs`.
 
 ## Session 26 — 2026-10-11 — Mail Worker naming docs sync (`mail`, not `gothwad-mail-api`)
 - Standardized documentation across `docs/MAIL_INTERNAL.md`, `docs/MAIL_BOOTSTRAP_PROMPT.md`, `docs/MAIL_SESSION_FIX_PROMPT.md`, `docs/SETUP.md`, and `docs/ARCHITECTURE.md`: Cloudflare Worker name = **`mail`** (`Bansify/mail`), OAuth `client_id` = `gothwad-mail`, internal lookup base = `https://api.<APP_DOMAIN>`, shared secret = `MAIL_INTERNAL_TOKEN` ↔ `ACCOUNTS_INTERNAL_TOKEN`.
@@ -26,7 +26,7 @@
 - Organized idempotent schema migrations under `sql/01_core_schema.sql` .. `sql/03_avatars_storage.sql`.
 
 ## Session 23 — 2026-10-10 — Core Bansify Services vs Optional Connected Products
-- Core Bansify Services (`Meet`, `Mail`, `Kiwi Store`, `Drive`, `Notes`, `Calendar`, `Contacts`) remain always connected (`403` on `/api/oauth/revoke`); third-party/optional products support one-click Disconnect.
+- Core Bansify Services (`Meet`, `Mail`, `Bansify Store`, `Drive`, `Notes`, `Calendar`, `Contacts`) remain always connected (`403` on `/api/oauth/revoke`); third-party/optional products support one-click Disconnect.
 
 ## Sessions 20 – 22 — 2026-10-10 — Account Chooser, Multi-Account UX & Identifier Check
 - Added Google-style `/signin` account chooser (`?choose=1`, `?add=1`), OAuth consent "Use another account" link, and `GET/POST /api/auth/check-identifier` pre-validation with distinct username/phone/third-party-suffix error messages.

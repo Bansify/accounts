@@ -27,7 +27,7 @@ You are an autonomous Principal Full-Stack & Frontend Architect working inside *
 
 ## 🎯 1. PROBLEM WE ARE SOLVING FOR THE USER
 
-Right now, when a user taps their profile photo across our ecosystem (`Accounts`, `Mail`, `Kiwi Store`, `Kiwi Console`, `Kiwi Admin`), **every app opens a completely different custom menu**!
+Right now, when a user taps their profile photo across our ecosystem (`Accounts`, `Mail`, `Bansify Store`, `Bansify Console`, `Bansify Admin`), **every app opens a completely different custom menu**!
 On Google (`google.com`, `Gmail`, `Keep/Notes`, `Play Store`, `Firebase Console`), tapping the top-right profile avatar opens **THE EXACT SAME CENTRAL GOOGLE ACCOUNT SHEET** everywhere (`OneGoogleBar`), Hosted ONCE by `Accounts`:
 - **`https://accounts.<domain>/widget/account-menu.js`** (`window.GothwadAccountMenu`)!
 
