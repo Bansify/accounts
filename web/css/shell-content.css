@@ -424,6 +424,30 @@ body.bs-shell-on .modal .btn { min-height: 38px !important; padding: 8px 16px !i
 body.bs-shell-on {
   --bs-gap: 0px;
   --bs-top: 56px;
+
+  /* Palette taken from Bansify Mail's shell: one white (or one #212121)
+     surface, crisp hairline dividers instead of near-invisible tints, and a
+     zinc-100 pill. */
+  --bs-canvas: #ffffff;
+  --bs-card: #ffffff;
+  --bs-content-bg: #ffffff;
+  --bs-subcard: #ffffff;
+  --bs-border: #e4e4e7;
+  --bs-subborder: #e4e4e7;
+  --bs-pill: #f4f4f5;
+  --bs-pill-hover: #ececee;
+}
+
+html[data-theme='dark'] body.bs-shell-on,
+body.dark.bs-shell-on {
+  --bs-canvas: #212121;
+  --bs-card: #212121;
+  --bs-content-bg: #212121;
+  --bs-subcard: #212121;
+  --bs-border: #333333;
+  --bs-subborder: #333333;
+  --bs-pill: #2a2a2a;
+  --bs-pill-hover: #333333;
 }
 
 /* Setting --bs-gap to 0 already pulls the panel, the dock, the header and the
