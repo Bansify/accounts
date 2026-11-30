@@ -60,7 +60,7 @@ kotlin {
 }
 
 dependencies {
-    implementation("com.github.Bansify:bansifywrap:1.2.1")
+    implementation("com.github.Bansify:bansifywrap:1.2.2")
     // The library's splash theme inherits from an AppCompat theme, and
     // LauncherActivity is an AppCompatActivity, so the app needs it directly.
     implementation("androidx.appcompat:appcompat:1.7.0")
