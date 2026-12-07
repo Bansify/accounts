@@ -364,49 +364,4 @@ export const ACCOUNT_MENU_CSS = `
   border-radius: 6px;
 }
 .gw-footer a:hover { background: rgba(127, 127, 127, 0.12); }
-
-/* Bansify expressive account menu palette, shared by Accounts, Mail and other clients. */
-.gw-layer {
-  --gw-surface: #f7f5fa;
-  --gw-card: #ffffff;
-  --gw-card-hover: #f1eff7;
-  --gw-text: #1c1b22;
-  --gw-subtext: #696775;
-  --gw-accent: #4b46c8;
-  --gw-danger: #a22b25;
-  --gw-danger-bg: #fff0ef;
-  --gw-border: #d9d6e2;
-  --gw-shadow: 0 18px 52px rgba(38, 34, 76, .2), 0 3px 10px rgba(38, 34, 76, .08);
-  font-family: 'Instrument Sans', 'Segoe UI', system-ui, sans-serif;
-}
-.gw-layer[data-theme="dark"] {
-  --gw-surface: #121118;
-  --gw-card: #201e28;
-  --gw-card-hover: #2a2833;
-  --gw-text: #e6e3ee;
-  --gw-subtext: #c7c4d3;
-  --gw-accent: #c2c0ff;
-  --gw-danger: #ffb4ab;
-  --gw-danger-bg: #3b2023;
-  --gw-border: #464452;
-  --gw-shadow: 0 20px 54px rgba(0, 0, 0, .58), 0 3px 10px rgba(0, 0, 0, .3);
-}
-.gw-trigger { border-color: rgba(75, 70, 200, .24); }
-.gw-trigger:hover { border-color: rgba(75, 70, 200, .6); box-shadow: 0 0 0 4px rgba(75, 70, 200, .12); }
-.gw-trigger:focus-visible, .gw-close:focus-visible, .gw-slot-signout:focus-visible,
-.gw-manage-pill:focus-visible, .gw-signout-all:focus-visible { outline-color: #4b46c8; }
-.gw-signin-pill { background: #4b46c8; font-family: inherit; font-weight: 650; }
-.gw-heading { font-family: 'Space Grotesk', 'Segoe UI', sans-serif; font-weight: 600; letter-spacing: -.02em; }
-.gw-account-row { border: 1px solid color-mix(in srgb, var(--gw-border) 78%, transparent); }
-.gw-account-row + .gw-account-row { border-top: 0; }
-.gw-account-row:first-child { border-radius: 22px 22px 4px 4px; }
-.gw-account-row:last-child { border-radius: 4px 4px 22px 22px; }
-.gw-account-row:only-child { border-radius: 22px; }
-.gw-account-row .gw-account-link { min-height: 72px; }
-.gw-close:hover, .gw-slot-signout:hover { background: var(--gw-card-hover); }
-.gw-footer a:focus-visible { outline: 2px solid var(--gw-accent); outline-offset: 1px; }
-@media (prefers-reduced-motion: reduce) {
-  .gw-backdrop, .gw-sheet { animation-duration: .01ms; }
-  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
-}
 `;

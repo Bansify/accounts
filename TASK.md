@@ -7,7 +7,7 @@
 >
 > Engineering guide: [`AGENTS.md`](AGENTS.md) · Architecture: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) · Session archive (`1–30`): [`docs/TASK_HISTORY.md`](docs/TASK_HISTORY.md)
 
-**Last updated:** 2026-12-07 — Accounts UI design refresh based on Bansify Design
+**Last updated:** 2026-10-20 — First-party OAuth and native Accounts backend (local implementation)
 
 ---
 
@@ -28,12 +28,6 @@
 ---
 
 ## ✅ DONE (Newest First)
-
-### Bansify Design Refresh — Accounts, Google Onboarding and Shared Account Menu
-- Reviewed the `Bansify/design` system and account, account-drawer and authentication references. Applied the indigo-violet palette, tonal surfaces, rounded controls, clearer focus states and reduced-motion handling to Accounts sign-in, signup, dashboard and Google onboarding screens.
-- Styled previously unthemed Google account selection, new-account onboarding and MFA states, including labels, fields, consent checkboxes and error messages.
-- Refreshed the shared Shadow DOM account menu used by integrated clients such as Mail with matching light/dark tokens, account rows, focus and reduced-motion treatments. No sibling repository files were changed.
-- Verification: `npm run build` passes and `npm test` passes (**338/338**), including added design-refresh regression assertions. Visual/browser review remains useful for final polish; no deployment performed.
 
 ### `GothwadTech/mail` & `GothwadTech/mailapp` Integration Prompts + `/oauth/userinfo` Scope Claims
 - Inspected `GothwadTech/mail` (`AGENTS.md`, `sql/01_mail_schema.sql`, `worker/wrangler.toml`, `worker/src/index.ts`, `worker/src/session.ts`, `worker/src/sessionPayload.ts`, `worker/src/mail-types.ts`, `worker/src/mail-read.ts`, `worker/src/mail-write.ts`, `worker/src/retention.ts`, `src/services/mailApi.ts`) and `GothwadTech/mailapp` (`app/build.gradle.kts`, `AndroidManifest.xml`, `MailModels.kt`, `MailDao.kt`, `MailDatabase.kt`, `SeedData.kt`, `MailRepository.kt`, `MailViewModel.kt`, `AccountSwitcherDialog.kt`) read-only.
