@@ -160,7 +160,9 @@ body.bs-shell-on {
   --accent-soft: rgba(75,70,200,.12);
   --accent-border: rgba(75,70,200,.28);
   --accent-on: #fff;
+  font-family: 'Instrument Sans', 'Segoe UI', sans-serif !important;
 }
+body.bs-shell-on :where(button, input, select, textarea, summary) { font-family: 'Instrument Sans', 'Segoe UI', sans-serif !important; }
 html[data-theme='dark'] body.bs-shell-on {
   --bs-canvas: #121118;
   --bs-card: #1b1a22;
