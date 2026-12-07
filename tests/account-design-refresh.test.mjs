@@ -23,8 +23,18 @@ test('Google chooser, onboarding, MFA, fields and validation have visible design
   assert.match(refreshCss, /prefers-reduced-motion/);
 });
 
+test('dashboard implements the account home, grouped settings, bento access and responsive navigation patterns', () => {
+  for (const selector of ['.bs-panel', '.bs-nav-item.is-active', '.bs-card-head', '.dash-header', '.quick-grid', '.quick-item', '.home-recommendation', '.setting-row', '.storage-bar', '.activity-item', '.modal']) {
+    assert.ok(refreshCss.includes(selector), `Missing account design component: ${selector}`);
+  }
+  assert.match(refreshCss, /@media \(max-width: 420px\)/);
+  assert.match(refreshCss, /#e8d5fc/);
+  assert.match(refreshCss, /#cdefd8/);
+});
+
 test('shared account menu uses Bansify indigo and matched dark surfaces', () => {
   assert.match(menuCss, /--gw-accent: #4b46c8/);
   assert.match(menuCss, /--gw-surface: #121118/);
+  assert.match(menuCss, /gw-account-row:first-child/);
   assert.match(menuCss, /prefers-reduced-motion/);
 });
