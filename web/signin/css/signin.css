@@ -1,11 +1,12 @@
 /* =============================================================================
-   SIGN IN PAGE STYLES
+   SIGN IN PAGE STYLES (EXPRESSIVE MATERIAL YOU)
    ============================================================================= */
 
 /* Render immediately with device fonts; do not fade the whole form on every navigation. */
 .auth-container-modern {
-  --font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --mono: ui-monospace, 'SF Mono', Menlo, monospace;
+  --font: 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Space Grotesk', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --mono: 'Source Code Pro', ui-monospace, 'SF Mono', Menlo, monospace;
 }
 
 /* Use Create New's field rhythm without stacking wrapper and action margins. */
@@ -14,6 +15,7 @@
   align-items: center;
   margin: 0 0 var(--auth-field-gap, 12px);
   text-align: left;
+  padding-left: 4px;
 }
 
 #signin-btn {
@@ -30,10 +32,10 @@
   background: transparent;
   border: none;
   font-family: inherit;
-  font-size: 12.5px;
-  font-weight: 700;
-  color: var(--text-muted);
-  letter-spacing: 0.02em;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent);
+  letter-spacing: 0.01em;
   padding: 0;
   cursor: pointer;
   text-align: left;
@@ -43,7 +45,8 @@
 }
 
 .auth-inline-text-btn:hover {
-  color: var(--accent);
+  color: var(--accent-hover);
+  text-decoration: underline;
 }
 
 .auth-inline-text-btn:focus-visible {
@@ -51,7 +54,7 @@
   border-radius: 4px;
 }
 
-/* Theme-adaptive Google button matching light and dark themes */
+/* Expressive theme-adaptive Google / passkey pill button */
 .btn-google {
   display: flex;
   align-items: center;
@@ -59,21 +62,22 @@
   gap: 10px;
   width: 100%;
   height: 48px;
-  border-radius: 12px;
-  background: var(--bg-elevated);
+  border-radius: 999px;
+  background: var(--surface-container-high, var(--bg-elevated));
   border: 1px solid var(--border);
   color: var(--text);
+  font-family: var(--font-display, inherit);
   font-weight: 600;
   font-size: 14px;
   cursor: pointer;
-  transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  transition: background 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease;
   user-select: none;
   text-decoration: none;
   margin-top: 14px;
 }
 
 .btn-google:hover:not(:disabled) {
-  background: var(--bg-hover);
+  background: var(--surface-container-highest, var(--bg-hover));
   border-color: var(--border-strong);
 }
 
@@ -103,9 +107,9 @@
 }
 
 .auth-separator span {
-  padding: 0 12px;
+  padding: 0 14px;
   font-size: 12px;
-  font-weight: 500;
+  font-weight: 600;
   color: var(--text-muted);
   text-transform: lowercase;
 }

@@ -1,29 +1,27 @@
-/* ── left panel footer: divider, expand button, profile & theme ───────── */
+/* ── Left drawer footer: signed-in account card & theme switcher ───────── */
 .bs-footer {
+  position: relative;
+  z-index: 2;
   flex: 0 0 auto;
+  margin-top: 12px;
 }
 .bs-divider {
-  height: 1px;
-  background: var(--bs-subborder);
-  margin: 0 12px;
-}
-body.bs-collapsed .bs-divider {
-  margin: 0 8px;
+  display: none;
 }
 .bs-expand-wrap {
   display: none;
   justify-content: center;
-  padding: 8px 0 0;
+  padding: 0 0 10px;
 }
 body.bs-collapsed .bs-expand-wrap {
   display: flex;
 }
 .bs-expand-btn {
-  width: 32px;
-  height: 32px;
+  width: 36px;
+  height: 36px;
   border: 0;
-  border-radius: 8px;
-  background: transparent;
+  border-radius: 9999px;
+  background: var(--bs-subcard);
   color: var(--bs-muted);
   cursor: pointer;
   display: flex;
@@ -31,41 +29,60 @@ body.bs-collapsed .bs-expand-wrap {
   justify-content: center;
 }
 .bs-expand-btn:hover {
-  background: var(--bs-pill);
+  background: var(--bs-subcard-high);
+  color: var(--bs-ink);
 }
+
+/* Expressive Bottom Signed-In Account Card (matches Menu Drawer design) */
 .bs-profile {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 10px;
   width: 100%;
   padding: 12px;
   border: 0;
-  background: transparent;
+  border-radius: 24px;
+  background: var(--bs-subcard);
   cursor: pointer;
   text-align: left;
   color: inherit;
-  transition: background 0.15s;
+  transition: background 0.15s ease;
 }
 .bs-profile:hover {
-  background: var(--bs-pill);
+  background: var(--bs-subcard-high);
 }
 body.bs-collapsed .bs-profile {
   justify-content: center;
-  padding: 12px 0;
+  padding: 8px;
+  border-radius: 9999px;
 }
+
+/* Scalloped Avatar inside Left Drawer Footer */
 .bs-avatar {
-  width: 36px;
-  height: 36px;
-  border-radius: 999px;
-  background: var(--bs-brand);
-  color: #fff;
+  position: relative;
+  width: 40px;
+  height: 40px;
+  border-radius: 9999px;
+  background: transparent;
+  color: var(--bs-brand-on);
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
   flex: 0 0 auto;
   overflow: hidden;
+  isolation: isolate;
+}
+.bs-avatar::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-color: var(--bs-brand);
+  -webkit-mask: var(--scallop-svg) no-repeat center / contain;
+  mask: var(--scallop-svg) no-repeat center / contain;
+  z-index: -1;
 }
 .bs-avatar img,
 .bs-dock-avatar img {
@@ -73,9 +90,13 @@ body.bs-collapsed .bs-profile {
   height: 100%;
   object-fit: cover;
   display: block;
+  -webkit-mask: var(--scallop-svg) no-repeat center / contain;
+  mask: var(--scallop-svg) no-repeat center / contain;
 }
+
 .bs-profile-text {
   min-width: 0;
+  flex: 1;
   display: flex;
   flex-direction: column;
 }
@@ -83,88 +104,105 @@ body.bs-collapsed .bs-profile-text {
   display: none;
 }
 .bs-profile-name {
-  font-size: 13px;
-  font-weight: 600;
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--bs-ink);
+  line-height: 20px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 .bs-profile-email {
-  font-size: 11px;
+  font-size: 12.5px;
   color: var(--bs-muted);
+  line-height: 18px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 .bs-theme-inline {
   margin-left: auto;
-  width: 32px;
-  height: 32px;
+  width: 36px;
+  height: 36px;
   border: 0;
-  border-radius: 8px;
-  background: transparent;
+  border-radius: 9999px;
+  background: var(--bs-subcard-high);
   color: var(--bs-muted);
   cursor: pointer;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
   flex: 0 0 auto;
+  transition: color 0.15s, background 0.15s;
 }
 .bs-theme-inline:hover {
-  background: var(--bs-pill-hover);
+  background: var(--bs-subcard-highest);
+  color: var(--bs-ink);
 }
 body.bs-collapsed .bs-theme-inline {
   display: none;
 }
 
-/* ── right dock ───────────────────────────────────────────────────────── */
+/* ── Right App Dock (.bs-dock) ─────────────────────────────────────────── */
 .bs-dock {
   position: fixed;
-  top: var(--bs-gap);
-  bottom: var(--bs-gap);
-  right: var(--bs-gap);
-  width: var(--bs-dock);
+  top: 12px;
+  bottom: 12px;
+  right: 12px;
+  width: 56px;
   z-index: 60;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   padding: 12px 0;
-  border: 1px solid var(--bs-border);
-  border-radius: var(--bs-radius);
-  background: var(--bs-card);
+  border: 0;
+  border-radius: 24px;
+  background: var(--bs-subcard-low);
   overflow-y: auto;
 }
 .bs-dock-avatar {
-  width: 36px;
-  height: 36px;
-  border-radius: 999px;
-  background: var(--bs-brand);
-  color: #fff;
+  position: relative;
+  width: 40px;
+  height: 40px;
+  border-radius: 9999px;
+  background: transparent;
+  color: var(--bs-brand-on);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 12px;
-  font-weight: 700;
+  font-size: 13px;
+  font-weight: 600;
   text-decoration: none;
   overflow: hidden;
   flex: 0 0 auto;
   border: 0;
   padding: 0;
   cursor: pointer;
-  margin-bottom: 4px;
+  margin-bottom: 2px;
+  isolation: isolate;
+}
+.bs-dock-avatar::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-color: var(--bs-brand);
+  -webkit-mask: var(--scallop-svg) no-repeat center / contain;
+  mask: var(--scallop-svg) no-repeat center / contain;
+  z-index: -1;
 }
 .bs-dock-divider {
-  width: 20px;
+  width: 22px;
   height: 1px;
   background: var(--bs-subborder);
   flex: 0 0 auto;
 }
 .bs-dock-app {
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
-  background: var(--bs-brand);
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  background: var(--bs-subcard);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -173,10 +211,11 @@ body.bs-collapsed .bs-theme-inline {
   cursor: pointer;
   overflow: hidden;
   flex: 0 0 auto;
-  transition: filter 0.15s ease;
+  transition: transform 0.14s ease, background 0.14s ease;
 }
 .bs-dock-app:hover {
-  filter: brightness(1.1);
+  background: var(--bs-subcard-high);
+  transform: translateY(-1px);
 }
 .bs-dock-app img {
   width: 100%;
@@ -185,48 +224,49 @@ body.bs-collapsed .bs-theme-inline {
   display: block;
 }
 .bs-dock-app .msym {
-  color: #fff;
-  font-size: 17px;
+  color: var(--bs-brand-ink);
+  font-size: 18px;
 }
 
-/* ── in-app side pane ─────────────────────────────────────────────────── */
+/* ── In-app side pane ─────────────────────────────────────────────────── */
 .bs-pane {
   position: fixed;
-  top: var(--bs-gap);
-  bottom: var(--bs-gap);
-  right: calc(var(--bs-dock) + var(--bs-gap) * 2);
+  top: 12px;
+  bottom: 12px;
+  right: calc(var(--bs-dock) + 12px);
   width: 38%;
   max-width: 560px;
   z-index: 58;
   display: flex;
   flex-direction: column;
   border: 1px solid var(--bs-border);
-  border-radius: var(--bs-radius);
-  background: var(--bs-card);
+  border-radius: 24px;
+  background: var(--bs-subcard);
   overflow: hidden;
 }
 .bs-pane-head {
   display: flex;
   align-items: center;
-  gap: 8px;
-  height: 48px;
-  padding: 0 12px;
+  gap: 10px;
+  height: 52px;
+  padding: 0 16px;
   border-bottom: 1px solid var(--bs-subborder);
   flex: 0 0 auto;
 }
 .bs-pane-title {
-  font-size: 13px;
-  font-weight: 600;
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 500;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 .bs-pane-btn {
   margin-left: auto;
-  width: 28px;
-  height: 28px;
+  width: 32px;
+  height: 32px;
   border: 0;
-  border-radius: 8px;
+  border-radius: 9999px;
   background: transparent;
   color: var(--bs-muted);
   cursor: pointer;
@@ -235,7 +275,8 @@ body.bs-collapsed .bs-theme-inline {
   justify-content: center;
 }
 .bs-pane-btn:hover {
-  background: var(--bs-pill);
+  background: var(--bs-subcard-high);
+  color: var(--bs-ink);
 }
 .bs-pane iframe {
   flex: 1 1 auto;
@@ -245,20 +286,21 @@ body.bs-collapsed .bs-theme-inline {
 }
 body.bs-has-pane #dash-root,
 body.bs-has-pane .bs-top {
-  right: calc(var(--bs-dock) + var(--bs-gap) * 3 + 38%) !important;
+  right: calc(var(--bs-dock) + 24px + 38%) !important;
 }
 
-/* ── Mail-style startup screen ────────────────────────────────────────── */
+/* ── Expressive Startup Splash Screen ──────────────────────────────────── */
 .me-splash-tile {
-  width: 64px;
-  height: 64px;
-  border-radius: 18px;
-  background: var(--bs-brand, #0494f4);
+  position: relative;
+  width: 72px;
+  height: 72px;
+  border-radius: 22px;
+  background: var(--bs-brand, #4b46c8);
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  box-shadow: 0 10px 26px rgba(4, 148, 244, 0.25);
+  box-shadow: 0 12px 32px rgba(75, 70, 200, 0.35);
 }
 .me-splash-tile img {
   width: 100%;
@@ -267,55 +309,48 @@ body.bs-has-pane .bs-top {
   display: block;
 }
 .me-splash-name {
-  font-size: 18px;
-  font-weight: 900;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 600;
   letter-spacing: -0.02em;
   margin: 0;
 }
 .me-splash-name b {
-  color: #0494f4;
+  color: #c2c0ff;
 }
-/* Secondary line under the app name: "India's Accounts". */
 .me-splash-tagline {
   margin: -6px 0 0;
-  font-size: 12.5px;
+  font-size: 13px;
   letter-spacing: 0.01em;
-  color: #a1a1aa;
+  color: #c7c4d3;
 }
-/* Fixed brand line at the bottom of the launch screen, like "from Meta". */
 .me-splash-credit {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: max(20px, env(safe-area-inset-bottom, 0px));
+  bottom: max(22px, env(safe-area-inset-bottom, 0px));
   margin: 0;
   text-align: center;
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: #71717a;
+  color: #918e9e;
 }
 .me-splash-line {
-  width: 150px;
-  height: 3px;
+  width: 160px;
+  height: 4px;
   border-radius: 999px;
-  /* The launch screen is always the dark brand surface, so the track needs a
-     light tint; a black track is invisible on it. */
-  background: rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.14);
   overflow: hidden;
   display: block;
 }
-html[data-theme='dark'] .me-splash-line,
-body.dark .me-splash-line {
-  background: rgba(255, 255, 255, 0.16);
-}
 .me-splash-line > span {
   display: block;
-  width: 33%;
+  width: 35%;
   height: 100%;
   border-radius: 999px;
-  background: #0494f4;
+  background: #c2c0ff;
   animation: bs-loading 1.2s ease-in-out infinite;
 }
 @keyframes bs-loading {
@@ -323,8 +358,8 @@ body.dark .me-splash-line {
   100% { transform: translateX(320%); }
 }
 .me-splash-status {
-  font-size: 12px;
-  color: #a1a1aa;
+  font-size: 13px;
+  color: #c7c4d3;
   margin: 0;
 }
 .me-loading {
@@ -332,21 +367,20 @@ body.dark .me-splash-line {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 12px;
+  gap: 14px;
   min-height: 100dvh;
-  /* Matches the Android splash background in twa-manifest.json, so the native
-     splash and this screen read as one continuous launch screen. */
   position: relative;
-  background: #131314;
-  color: #f4f4f5;
+  background: #121118;
+  color: #e6e3ee;
 }
 
-/* ── responsive tablet & mobile drawer ────────────────────────────────── */
+/* ── Responsive Tablet & Mobile Expressive Drawer ──────────────────────── */
 .bs-drawer-backdrop {
   display: none;
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.5);
+  background: rgba(13, 12, 18, 0.68);
+  backdrop-filter: blur(2px);
   z-index: 59;
 }
 body.bs-mobile-open .bs-drawer-backdrop {
@@ -359,34 +393,46 @@ body.bs-mobile-open .bs-drawer-backdrop {
   }
   .bs-top,
   body.bs-shell-on #dash-root {
-    right: var(--bs-gap) !important;
+    right: 0 !important;
   }
 }
 @media (max-width: 767px) {
   :root {
     --bs-gap: 8px;
-    --bs-top: 46px;
-    --bs-radius: 14px;
+    --bs-top: 56px;
+    --bs-radius: 20px;
   }
   .bs-mobile-menu,
   .bs-mobile-avatar {
     display: inline-flex;
   }
+  .bs-search > .msym {
+    display: none;
+  }
   .bs-social,
   .bs-card-acct {
     display: none !important;
   }
+  .bs-top {
+    top: 12px;
+    padding: 0 16px;
+    height: 48px;
+  }
   .bs-search {
-    padding: 0 8px 0 10px;
-    gap: 6px;
+    padding: 4px 8px;
+    gap: 8px;
   }
   .bs-panel {
-    transform: translateX(-110%);
-    transition: transform 0.2s ease;
-    width: 268px !important;
-    top: 8px;
-    bottom: 8px;
-    left: 8px;
+    transform: translateX(-105%);
+    transition: transform 0.22s cubic-bezier(0.2, 0, 0, 1);
+    width: 312px !important;
+    max-width: calc(100vw - 32px);
+    top: 0;
+    bottom: 0;
+    left: 0;
+    border-top-right-radius: 24px;
+    border-bottom-right-radius: 24px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
   }
   body.bs-mobile-open .bs-panel {
     transform: translateX(0);
@@ -395,11 +441,11 @@ body.bs-mobile-open .bs-drawer-backdrop {
   body.bs-collapsed .bs-top,
   body.bs-shell-on #dash-root,
   body.bs-shell-on.bs-collapsed #dash-root {
-    left: var(--bs-gap) !important;
-    right: var(--bs-gap) !important;
+    left: 0 !important;
+    right: 0 !important;
   }
   .bs-card-head {
-    height: 48px;
-    padding: 0 14px;
+    min-height: 54px;
+    padding: 8px 18px 8px;
   }
 }

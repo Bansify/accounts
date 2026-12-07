@@ -1,90 +1,126 @@
 /* =============================================================================
-   GOTHWAD DESIGN SYSTEM — VARIABLES & TOKENS
-   Clean Google Account palette: LIGHT default + DARK toggle (js/theme.js)
-   NOTE: Preserves token names shared with legacy stylesheets so all pages
-   inherit light and dark mode seamlessly without duplicate variables.
+   BANSIFY ACCOUNTS DESIGN SYSTEM — VARIABLES & EXPRESSIVE TOKENS
+   Expressive Material You palette: Light & Dark themes (js/theme.js)
    ============================================================================= */
 
 :root,
 [data-theme='light'] {
-  /* Light Theme (Google style) — DEFAULT */
-  --bg: #ffffff;
-  --bg-panel: #f8f9fa;      /* chips, sub-panels, hover surface */
-  --bg-elevated: #ffffff;   /* elevated card surface bordered on light background */
+  /* Light Theme — Expressive Violet & Tinted Surfaces */
+  --bg: #f7f5fa;
+  --bg-panel: #eceaf3;
+  --bg-elevated: #f1eff7;
   --bg-input: #ffffff;
-  --bg-hover: #f1f3f4;
+  --bg-hover: #e4e1ec;
 
-  /* Surfaces */
-  --surface: #ffffff;       /* cards, dialogs, topbar */
-  --chip: #f1f3f4;
+  /* Expressive Surface Scale */
+  --surface: #eceaf3;
+  --surface-dim: #e8e5f0;
+  --surface-bright: #ffffff;
+  --surface-container-lowest: #ffffff;
+  --surface-container-low: #f1eff7;
+  --surface-container: #eceaf3;
+  --surface-container-high: #e4e1ec;
+  --surface-container-highest: #ddd9e7;
+  --chip: #e4e1ec;
 
-  /* Borders (Google gray) */
-  --border: #dadce0;
-  --border-strong: #9aa0a6;
+  /* Borders & Outlines */
+  --border: #d0ccd9;
+  --border-strong: #7a7787;
 
-  /* Text (Google gray scale) */
-  --text: #202124;
-  --text-muted: #5f6368;
-  --text-faint: #9aa0a6;
+  /* Typography Ink */
+  --text: #1c1b22;
+  --text-muted: #53515e;
+  --text-faint: #7a7787;
 
-  /* Brand accent — Google blue */
-  --accent: #1a73e8;
-  --accent-hover: #1765cc;
-  --accent-soft: rgba(26, 115, 232, 0.08);
-  --accent-border: rgba(26, 115, 232, 0.35);
-  --accent-on: #ffffff;     /* foreground label color on accent primary buttons */
+  /* Primary Brand Accent */
+  --accent: #4b46c8;
+  --accent-hover: #3e39b3;
+  --accent-soft: rgba(75, 70, 200, 0.12);
+  --accent-border: rgba(75, 70, 200, 0.35);
+  --accent-on: #ffffff;
+  --primary-container: #4b46c8;
+  --on-primary-container: #ffffff;
 
-  /* Status colors */
-  --success: #188038;
-  --success-soft: rgba(24, 128, 56, 0.1);
-  --danger: #d93025;
-  --danger-soft: rgba(217, 48, 37, 0.08);
-  --warning: #ea8600;
-  --warning-soft: rgba(234, 134, 0, 0.12);
+  /* Expressive Pastel Badge Palette */
+  --card-blue: #d3e2fc;
+  --on-card-blue: #0d3d7a;
+  --card-purple: #e8d5fc;
+  --on-card-purple: #4b1c80;
+  --card-cyan: #cdeaf4;
+  --on-card-cyan: #0c5166;
+  --card-peach: #f3ddc4;
+  --on-card-peach: #63380a;
+  --card-mint: #cdefd8;
+  --on-card-mint: #115c2d;
+  --card-rose: #f6d4e3;
+  --on-card-rose: #741945;
 
-  /* Shape — Material You */
-  --radius: 16px;           /* cards */
-  --radius-sm: 8px;         /* inputs, small elements */
-  --radius-lg: 24px;        /* big cards / dialogs */
-  --radius-pill: 100px;     /* buttons, avatars, search bar */
-  --shadow: 0 1px 3px rgba(60, 64, 67, 0.3), 0 4px 8px 3px rgba(60, 64, 67, 0.15);
-  --shadow-soft: 0 1px 2px rgba(60, 64, 67, 0.3), 0 1px 3px 1px rgba(60, 64, 67, 0.15);
+  /* Semantic Status Colors */
+  --success: #1a7f42;
+  --success-soft: rgba(26, 127, 66, 0.12);
+  --danger: #ba1a1a;
+  --danger-soft: rgba(186, 26, 26, 0.1);
+  --warning: #b25e09;
+  --warning-soft: rgba(178, 94, 9, 0.12);
 
-  --font: 'Google Sans', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  --mono: 'Roboto Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  /* Scalloped Motif Mask */
+  --scallop-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill='black' d='M50,4 C57,4 60,11 67,13 C74,15 80,10 85,17 C90,24 86,31 89,38 C92,45 97,47 96,54 C95,61 88,63 85,70 C82,77 86,83 80,88 C74,93 67,89 60,92 C53,95 51,98 44,96 C37,94 36,88 29,86 C22,84 16,88 11,82 C6,76 10,69 7,62 C4,55 2,52 4,45 C6,38 12,37 14,30 C16,23 11,17 18,12 C25,7 32,11 39,8 C46,5 43,4 50,4 Z'/%3E%3C/svg%3E");
+
+  /* Geometry & Elevation */
+  --radius: 16px;
+  --radius-sm: 6px;
+  --radius-lg: 24px;
+  --radius-pill: 9999px;
+  --shadow: 0 10px 30px rgba(28, 27, 34, 0.12), 0 2px 8px rgba(28, 27, 34, 0.06);
+  --shadow-soft: 0 2px 10px rgba(28, 27, 34, 0.07);
+
+  /* Expressive Typography */
+  --font: 'Instrument Sans', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-display: 'Space Grotesk', 'Plus Jakarta Sans', system-ui, sans-serif;
+  --mono: 'Source Code Pro', 'Roboto Mono', ui-monospace, 'SF Mono', Menlo, monospace;
 }
 
-/* Dark Theme — Google dark palette toggled via js/theme.js */
-[data-theme='dark'] {
-  --bg: #131314;
-  --bg-panel: #1e1f20;
-  --bg-elevated: #1e1f20;
-  --bg-input: #131314;
-  --bg-hover: #2d2f31;
+/* Dark Theme — Deep Midnight Violet Surfaces */
+[data-theme='dark'],
+body.dark {
+  --bg: #121118;
+  --bg-panel: #201e28;
+  --bg-elevated: #1b1a22;
+  --bg-input: #1b1a22;
+  --bg-hover: #2a2833;
 
-  --surface: #1e1f20;
-  --chip: #282a2c;
+  --surface: #201e28;
+  --surface-dim: #121118;
+  --surface-bright: #383641;
+  --surface-container-lowest: #0d0c12;
+  --surface-container-low: #1b1a22;
+  --surface-container: #201e28;
+  --surface-container-high: #2a2833;
+  --surface-container-highest: #35333e;
+  --chip: #2a2833;
 
-  --border: #444746;
-  --border-strong: #747775;
+  --border: #464452;
+  --border-strong: #918e9e;
 
-  --text: #e3e3e3;
-  --text-muted: #9aa0a6;
-  --text-faint: #747775;
+  --text: #e6e3ee;
+  --text-muted: #c7c4d3;
+  --text-faint: #918e9e;
 
-  --accent: #8ab4f8;
-  --accent-hover: #aecbfa;
-  --accent-soft: rgba(138, 180, 248, 0.12);
-  --accent-border: rgba(138, 180, 248, 0.4);
-  --accent-on: #062e6f;     /* high-contrast dark label on light-blue primary button */
+  --accent: #c2c0ff;
+  --accent-hover: #d7d5ff;
+  --accent-soft: rgba(194, 192, 255, 0.14);
+  --accent-border: rgba(194, 192, 255, 0.38);
+  --accent-on: #1d1779;
+  --primary-container: #4b46c8;
+  --on-primary-container: #ffffff;
 
   --success: #81c995;
-  --success-soft: rgba(129, 201, 149, 0.12);
-  --danger: #f28b82;
-  --danger-soft: rgba(242, 139, 130, 0.12);
-  --warning: #fdd663;
-  --warning-soft: rgba(253, 214, 99, 0.12);
+  --success-soft: rgba(129, 201, 149, 0.14);
+  --danger: #ffb4ab;
+  --danger-soft: rgba(147, 0, 10, 0.35);
+  --warning: #ffb885;
+  --warning-soft: rgba(255, 184, 133, 0.14);
 
-  --shadow: 0 1px 3px rgba(0, 0, 0, 0.5), 0 4px 8px 3px rgba(0, 0, 0, 0.3);
-  --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.5);
+  --shadow: 0 14px 38px rgba(0, 0, 0, 0.52), 0 4px 12px rgba(0, 0, 0, 0.34);
+  --shadow-soft: 0 4px 14px rgba(0, 0, 0, 0.36);
 }

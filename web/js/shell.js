@@ -219,7 +219,7 @@
       try { localStorage.setItem('bs-shell-collapsed', document.body.classList.contains('bs-collapsed') ? '1' : '0'); } catch (e) {}
     });
     brand.appendChild(mark);
-    brand.appendChild(el('span', 'bs-brand-name', '<b>Bansify</b> Account'));
+    brand.appendChild(el('span', 'bs-brand-name', 'Bansify <span>Account</span>'));
     var collapse = el('button', 'bs-collapse', sym('chevron_left'));
     collapse.type = 'button';
     collapse.setAttribute('aria-label', 'Collapse panel');

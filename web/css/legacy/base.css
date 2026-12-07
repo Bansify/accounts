@@ -1,6 +1,6 @@
 /* ----------------- base.css ----------------- */
 /* =============================================================================
-   GOTHWAD DESIGN SYSTEM — BASE, LAYOUT & COMMON COMPONENTS
+   BANSIFY DESIGN SYSTEM — BASE, LAYOUT & COMMON COMPONENTS (EXPRESSIVE MATERIAL YOU)
    ============================================================================= */
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -16,13 +16,13 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Blue glow at top of every page */
+/* Subtle Expressive Violet ambient aura at top of standalone pages */
 body::before {
   content: '';
   position: fixed;
   inset: 0 0 auto 0;
-  height: 280px;
-  background: radial-gradient(ellipse 80% 100% at 50% -30%, rgba(4, 148, 244, 0.16), transparent 70%);
+  height: 320px;
+  background: radial-gradient(ellipse 80% 100% at 50% -35%, rgba(75, 70, 200, 0.18), transparent 72%);
   pointer-events: none;
   z-index: 0;
 }
@@ -32,10 +32,10 @@ a:hover { color: var(--accent-hover); text-decoration: underline; }
 
 img { max-width: 100%; }
 
-::selection { background: rgba(4, 148, 244, 0.35); }
+::selection { background: var(--accent-soft); }
 
 /* Scrollbars */
-::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar { width: 8px; height: 8px; }
 ::-webkit-scrollbar-track { background: var(--bg); }
 ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 999px; border: 2px solid var(--bg); }
 ::-webkit-scrollbar-thumb:hover { background: var(--text-faint); }
@@ -63,8 +63,9 @@ img { max-width: 100%; }
   position: sticky;
   top: 0;
   z-index: 50;
-  background: rgba(13, 17, 23, 0.85);
-  backdrop-filter: blur(12px);
+  background: color-mix(in srgb, var(--bg-panel) 88%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--border);
 }
 
@@ -79,11 +80,12 @@ img { max-width: 100%; }
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   color: var(--text);
-  font-weight: 800;
+  font-family: var(--font-display, var(--font));
+  font-weight: 700;
   font-size: 18px;
-  letter-spacing: 0.02em;
+  letter-spacing: -0.02em;
   text-decoration: none;
 }
 .brand:hover { text-decoration: none; color: var(--text); }
@@ -92,29 +94,30 @@ img { max-width: 100%; }
   width: 40px;
   height: 40px;
   border-radius: 12px;
-  box-shadow: 0 4px 14px rgba(4, 148, 244, 0.35);
+  -webkit-mask-image: var(--scallop-svg);
+  mask-image: var(--scallop-svg);
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
   flex-shrink: 0;
 }
 .brand-logo.sm { width: 32px; height: 32px; border-radius: 10px; }
 
 .brand-name {
+  font-family: var(--font-display, var(--font));
   font-size: 19px;
   font-weight: 700;
-  letter-spacing: -0.01em;
-  background: linear-gradient(120deg, #4da3ff, #0494f4);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  letter-spacing: -0.02em;
+  color: var(--text);
 }
 
 .brand-center {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   margin-bottom: 18px;
 }
-.brand-center .brand-logo { width: 52px; height: 52px; border-radius: 15px; }
+.brand-center .brand-logo { width: 56px; height: 56px; }
 .brand-center .brand-name { font-size: 22px; }
 
 .link-btn {
@@ -123,7 +126,7 @@ img { max-width: 100%; }
   color: var(--accent);
   font-family: inherit;
   font-size: inherit;
-  font-weight: 500;
+  font-weight: 600;
   cursor: pointer;
   padding: 0;
 }
@@ -134,9 +137,9 @@ img { max-width: 100%; }
 .nav-link {
   color: var(--text-muted);
   font-size: 13.5px;
-  font-weight: 500;
-  padding: 8px 12px;
-  border-radius: var(--radius-sm);
+  font-weight: 600;
+  padding: 8px 14px;
+  border-radius: 999px;
   transition: color 0.15s, background 0.15s;
   text-decoration: none;
 }
@@ -152,14 +155,15 @@ img { max-width: 100%; }
 }
 
 .card-title {
-  font-size: 20px;
+  font-family: var(--font-display, var(--font));
+  font-size: 21px;
   font-weight: 700;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.02em;
   margin-bottom: 6px;
 }
 
 .card-subtitle {
-  font-size: 13.5px;
+  font-size: 14px;
   color: var(--text-muted);
   margin-bottom: 22px;
 }
@@ -178,14 +182,14 @@ img { max-width: 100%; }
 
 .input {
   width: 100%;
-  padding: 11px 14px;
+  padding: 12px 16px;
   background: var(--bg-input);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   color: var(--text);
-  font-size: 14px;
+  font-size: 14.5px;
   font-family: inherit;
-  transition: border-color 0.15s, box-shadow 0.15s;
+  transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
   outline: none;
 }
 
@@ -234,7 +238,7 @@ img { max-width: 100%; }
 .input-wrap .input { padding-right: 42px; }
 .input-eye {
   position: absolute;
-  right: 6px;
+  right: 8px;
   top: 50%;
   transform: translateY(-50%);
   background: none;
@@ -242,12 +246,12 @@ img { max-width: 100%; }
   color: var(--text-faint);
   cursor: pointer;
   padding: 6px;
-  border-radius: 6px;
+  border-radius: 50%;
   display: inline-flex;
 }
 .input-eye:hover { color: var(--text); background: var(--bg-hover); }
 
-.hint { font-size: 11.5px; color: var(--text-faint); margin-top: 6px; }
+.hint { font-size: 12px; color: var(--text-muted); margin-top: 6px; }
 .hint.ok { color: var(--success); }
 .hint.bad { color: var(--danger); }
 
@@ -271,8 +275,8 @@ img { max-width: 100%; }
   user-select: none;
 }
 .checkbox input {
-  width: 15px;
-  height: 15px;
+  width: 16px;
+  height: 16px;
   accent-color: var(--accent);
   cursor: pointer;
 }
@@ -284,4 +288,3 @@ img { max-width: 100%; }
   gap: 12px;
   flex-wrap: wrap;
 }
-

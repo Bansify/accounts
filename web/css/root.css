@@ -1,5 +1,5 @@
 /* =============================================================================
-   GOTHWAD ACCOUNTS — ROOT REDIRECT SPLASH (Google style: light & clean)
+   BANSIFY ACCOUNTS — ROOT REDIRECT SPLASH (EXPRESSIVE MATERIAL YOU)
    ============================================================================= */
 
 .root-splash {
@@ -16,7 +16,10 @@
   align-items: center;
   justify-content: center;
   transform: translateY(-7vh);
-  border-radius: 50%;
+  -webkit-mask-image: var(--scallop-svg);
+  mask-image: var(--scallop-svg);
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
   line-height: 0;
   animation: root-brand-pulse 1.6s ease-in-out infinite;
 }
@@ -27,14 +30,13 @@
 }
 
 .root-splash-logo {
-  width: 72px;
-  height: 72px;
+  width: 76px;
+  height: 76px;
   display: block;
-  border-radius: 50%;
 }
 
 @keyframes root-brand-pulse {
-  0%, 100% { opacity: 0.84; transform: translateY(-7vh) scale(1); }
+  0%, 100% { opacity: 0.86; transform: translateY(-7vh) scale(1); }
   50% { opacity: 1; transform: translateY(-7vh) scale(1.045); }
 }
 
@@ -42,7 +44,6 @@
   .root-splash-brand { animation: none; }
 }
 
-/* Screen-reader-only text: visual splash intentionally remains logo-only. */
 .sr-only {
   position: absolute;
   width: 1px;
