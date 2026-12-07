@@ -144,23 +144,9 @@ body.bs-collapsed .bs-theme-inline {
   display: none;
 }
 
-/* ── Right App Dock (.bs-dock) ─────────────────────────────────────────── */
+/* ── Right App Dock (.bs-dock — hidden in Expressive layout) ──────────── */
 .bs-dock {
-  position: fixed;
-  top: 12px;
-  bottom: 12px;
-  right: 12px;
-  width: 56px;
-  z-index: 60;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  padding: 12px 0;
-  border: 0;
-  border-radius: 24px;
-  background: var(--bs-subcard-low);
-  overflow-y: auto;
+  display: none !important;
 }
 .bs-dock-avatar {
   position: relative;

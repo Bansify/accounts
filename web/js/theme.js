@@ -9,11 +9,11 @@
 const THEME_KEY = 'gothwad-theme';
 
 /** Status bar colours per theme (Android reads them from the meta tag). */
-const THEME_BAR_COLOR = { light: '#ffffff', dark: '#131314' };
+const THEME_BAR_COLOR = { light: '#f7f5fa', dark: '#121118' };
 
 /** Returns the active theme ('light' | 'dark'). */
 export function getTheme() {
-  return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+  return document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
 }
 
 /**

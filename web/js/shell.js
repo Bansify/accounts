@@ -60,7 +60,7 @@
     return SECTIONS[0];
   }
   function openAccountSheet() {
-    var dockAvatar = document.querySelector('.bs-dock-avatar') || document.querySelector('.bs-profile');
+    var dockAvatar = document.querySelector('.bs-mobile-avatar') || document.querySelector('.bs-profile') || document.querySelector('.bs-dock-avatar');
     if (typeof window.__BANSIFY_OPEN_ACCOUNT_SHEET === 'function') {
       window.__BANSIFY_OPEN_ACCOUNT_SHEET(dockAvatar);
       return;
@@ -211,7 +211,7 @@
     var panel = el('aside', 'bs-panel');
     panel.setAttribute('aria-label', 'Account navigation');
     var brand = el('div', 'bs-brand');
-    var mark = el('button', 'bs-brand-mark', '<img src="/icon-192.png" alt="Bansify Accounts" />');
+    var mark = el('button', 'bs-brand-mark', sym('account_circle'));
     mark.type = 'button';
     mark.setAttribute('aria-label', 'Toggle panel');
     mark.addEventListener('click', function () {
@@ -285,7 +285,14 @@
     var menuBtn = el('button', 'bs-mobile-menu', sym('menu'));
     menuBtn.type = 'button';
     menuBtn.setAttribute('aria-label', 'Open navigation');
-    menuBtn.addEventListener('click', function () { document.body.classList.toggle('bs-mobile-open'); });
+    menuBtn.addEventListener('click', function () {
+      if (window.innerWidth <= 767) {
+        document.body.classList.toggle('bs-mobile-open');
+      } else {
+        document.body.classList.toggle('bs-collapsed');
+        try { localStorage.setItem('bs-shell-collapsed', document.body.classList.contains('bs-collapsed') ? '1' : '0'); } catch (e) {}
+      }
+    });
     search.appendChild(menuBtn);
     search.insertAdjacentHTML('beforeend', sym('search'));
     var input = document.createElement('input');

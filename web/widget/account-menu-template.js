@@ -107,8 +107,10 @@ export function renderAvatarMarkup(acct, sizePx = 40) {
 }
 
 const SVG = {
+  accounts: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="8" r="4"/><path d="M2 20a8 8 0 0 1 10.5-7.6"/><circle cx="18" cy="17" r="3"/><path d="M18 13v1m0 6v1m-3.5-5.5.8.5m5.4 3 .8.5m0-4-.8.5m-5.4 3-.8.5"/></svg>',
   close: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>',
-  plus: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  plus: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 21a8 8 0 0 1 13.292-6"/><circle cx="10" cy="8" r="5"/><path d="M19 16v6M22 19h-6"/></svg>',
+  arrow: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>',
   logout: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>',
 };
 
@@ -182,7 +184,10 @@ export function buildAccountSheetHtml(state, opts = {}) {
   return `<div class="gw-backdrop" data-gw-action="close"></div>
   <div class="gw-sheet" role="dialog" aria-modal="true" aria-label="${esc(ecosystemName)} Account menu">
     <div class="gw-topbar">
-      <h2 class="gw-heading">${esc(ecosystemName)} Accounts</h2>
+      <div class="gw-topbar-brand">
+        <span class="gw-brand-scallop" aria-hidden="true">${SVG.accounts}</span>
+        <h2 class="gw-heading">${esc(ecosystemName)} Accounts</h2>
+      </div>
       <button type="button" class="gw-close" data-gw-action="close" aria-label="Close account menu">${SVG.close}</button>
     </div>
     <div class="gw-stack" aria-label="Signed-in accounts">
@@ -190,12 +195,20 @@ export function buildAccountSheetHtml(state, opts = {}) {
     </div>
     <div class="gw-primary-actions">
       <a href="${esc(manageHref)}" class="gw-manage-pill" data-gw-action="manage-account">
-        <img class="gw-brand-logo" src="${esc(accountsWebOrigin)}/icon-192.png" width="24" height="24" alt="" />
-        <span>Manage your ${esc(ecosystemName)} Account</span>
+        <span class="gw-manage-icon"><img class="gw-brand-logo" src="${esc(accountsWebOrigin)}/icon-192.png" width="22" height="22" alt="" /></span>
+        <span class="gw-action-copy">
+          <span class="gw-action-title">Manage your ${esc(ecosystemName)} Account</span>
+          <span class="gw-action-sub">Security, contact info &amp; storage</span>
+        </span>
+        <span class="gw-action-arrow" aria-hidden="true">${SVG.arrow}</span>
       </a>
       <a href="${esc(addHref)}" class="gw-manage-pill" data-gw-action="add-account">
         <span class="gw-action-icon">${SVG.plus}</span>
-        <span>Add another account</span>
+        <span class="gw-action-copy">
+          <span class="gw-action-title">Add another account</span>
+          <span class="gw-action-sub">Sign in with another @${esc(appDomain)} ID</span>
+        </span>
+        <span class="gw-action-arrow" aria-hidden="true">${SVG.arrow}</span>
       </a>
     </div>
     ${extraHtml}

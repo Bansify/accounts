@@ -1,8 +1,9 @@
 (function () {
-  var theme = 'light';
+  var theme = 'dark';
   try {
-    theme = localStorage.getItem('gothwad-theme') === 'dark' ? 'dark' : 'light';
-  } catch (e) { /* light default */ }
+    var stored = localStorage.getItem('gothwad-theme');
+    theme = stored === 'light' ? 'light' : 'dark';
+  } catch (e) { /* dark default */ }
 
   document.documentElement.setAttribute('data-theme', theme);
 
@@ -14,5 +15,5 @@
     meta.setAttribute('name', 'theme-color');
     document.head.appendChild(meta);
   }
-  meta.setAttribute('content', theme === 'dark' ? '#131314' : '#ffffff');
+  meta.setAttribute('content', theme === 'dark' ? '#121118' : '#f7f5fa');
 })();

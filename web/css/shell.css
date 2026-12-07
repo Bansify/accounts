@@ -25,7 +25,7 @@
   --bs-radius: 24px;
   --bs-panel: 288px;
   --bs-rail: 76px;
-  --bs-dock: 72px;
+  --bs-dock: 0px;
   --bs-gap: 12px;
   --bs-top: 56px;
 }
@@ -207,27 +207,7 @@ body.bs-shell-on[data-bs-tab='data'] .bs-card-head-icon::before { background-col
   text-overflow: ellipsis;
 }
 
-.bs-card-acct {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  height: 36px;
-  padding: 0 14px;
-  border-radius: 9999px;
-  border: 0;
-  background: var(--bs-subcard);
-  color: var(--bs-muted);
-  font-family: var(--mono) !important;
-  font-size: 12px;
-  font-weight: 500;
-  cursor: pointer;
-  flex: 0 0 auto;
-  max-width: 240px;
-  transition: background 0.15s, color 0.15s;
-}
-.bs-card-acct span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.bs-card-acct:hover { background: var(--bs-subcard-high); color: var(--bs-ink); }
-.bs-card-acct-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--card-mint); flex: 0 0 auto; }
+.bs-card-acct { display: none !important; }
 
 body.bs-shell-on .appbar,
 body.bs-shell-on .me-sidebar,
@@ -259,8 +239,8 @@ body.bs-collapsed .bs-top { left: var(--bs-rail); }
   min-width: 0;
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 4px 10px 4px 16px;
+  gap: 8px;
+  padding: 4px 8px;
   border-radius: 9999px;
   border: 0;
   background: var(--bs-subcard);
@@ -270,7 +250,7 @@ body.bs-collapsed .bs-top { left: var(--bs-rail); }
 
 .bs-mobile-menu,
 .bs-mobile-avatar {
-  display: none;
+  display: inline-flex;
   position: relative;
   width: 40px;
   height: 40px;
@@ -307,7 +287,7 @@ body.bs-collapsed .bs-top { left: var(--bs-rail); }
 }
 .bs-mobile-avatar img { width: 28px; height: 28px; border-radius: 9999px; object-fit: cover; display: block; }
 
-.bs-search > .msym { font-size: 20px; color: var(--bs-muted); }
+.bs-search > .msym { display: none; }
 .bs-search input {
   flex: 1 1 auto;
   min-width: 0;
@@ -403,12 +383,17 @@ body.bs-collapsed .bs-panel { width: var(--bs-rail); padding: 16px 10px; }
 body.bs-collapsed .bs-brand { justify-content: center; }
 
 .bs-brand-mark {
-  position: relative; width: 38px; height: 38px; padding: 0; border-radius: 12px;
-  background: var(--bs-brand); color: var(--on-card-blue);
+  position: relative; width: 40px; height: 40px; padding: 0; border-radius: 0;
+  background: transparent; color: var(--on-card-blue);
   display: flex; align-items: center; justify-content: center;
-  flex: 0 0 auto; border: 0; cursor: pointer; overflow: hidden;
+  flex: 0 0 auto; border: 0; cursor: pointer; isolation: isolate;
 }
-.bs-brand-mark img { width: 100%; height: 100%; border-radius: 12px; object-fit: cover; display: block; }
+.bs-brand-mark::before {
+  content: ''; position: absolute; inset: 0; background-color: var(--card-blue);
+  -webkit-mask: var(--scallop-svg) no-repeat center / contain;
+  mask: var(--scallop-svg) no-repeat center / contain; z-index: -1;
+}
+.bs-brand-mark .msym { font-size: 20px; }
 
 .bs-brand-name {
   font-family: var(--font-display); font-size: 21px; font-weight: 500;
