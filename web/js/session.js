@@ -1,5 +1,5 @@
 /** Request-local UI bootstrap: memory only, no persisted identity or credentials. */
-import { api } from './api.js';
+import { api, setActiveAccountSlot } from './api.js';
 import { normalizeAccount } from './accounts.js';
 import { parsePageAuthuser } from './authuser.js';
 
@@ -34,6 +34,7 @@ export function getSession() {
 async function loadSession() {
   const res = await api.get('/auth/me');
   if (res.ok && res.data && res.data.authenticated) {
+    setActiveAccountSlot(res.data.activeId);
     const accounts = Array.isArray(res.data.accounts)
       ? res.data.accounts.map((a, idx) => normalizeAccount(a, idx))
       : [];
@@ -48,5 +49,6 @@ async function loadSession() {
   if (res.status !== 401) {
     throw new Error(res.error || 'Could not check your Bansify session. Please retry.');
   }
+  setActiveAccountSlot(null);
   return { authenticated: false, user: null, activeId: null, authuser: 0, accounts: [] };
 }

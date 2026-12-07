@@ -12,6 +12,11 @@ function observeDb(db) {
     return new Proxy(statement, {
       get(target, name) {
         if (name === 'bind') return (...args) => wrap(target.bind(...args), sql);
+        if (name === 'all') return async (...args) => {
+          if (stats.fail) throw new Error('Simulated D1 outage');
+          stats.queries.push(sql);
+          return target.all(...args);
+        };
         if (name === 'first') return async (...args) => {
           if (stats.fail) throw new Error('Simulated D1 outage');
           stats.queries.push(sql);
@@ -73,7 +78,8 @@ for (const selector of [null, '0', '5']) {
       Array.from({ length: 6 }, (_, index) => `bootstrap${index}`));
     assert.deepEqual(body.accounts.map((account) => account.authuser), [0, 1, 2, 3, 4, 5]);
     assert.equal(stats.queries.filter((sql) => sql.includes('JOIN user_sessions')).length, 6);
-    assert.equal(stats.queries.filter((sql) => sql.includes('FROM profiles p JOIN users u ON u.id = p.id')).length, 7);
+    assert.equal(stats.queries.filter(sql => sql.includes('FROM profiles p JOIN users u ON u.id = p.id')).length, 1);
+    assert.equal(stats.queries.filter(sql => sql.includes('SELECT username, first_name, last_name, avatar_url, created_at')).length, 6);
     assert.equal(stats.peak, 6);
     // An explicit tab selector must not overwrite another tab's active cookie.
     assert.equal(browser.cookies.get('gothwad_active'), activeBefore);
@@ -149,3 +155,56 @@ for (const selector of [null, '0']) {
     assert.equal(stats.queries.filter((sql) => sql.includes('UPDATE auth_refresh_tokens')).length, 0);
   });
 }
+
+test('security session fetch validates only the signed-in tab slot, not every browser account', async () => {
+  const { env, browser } = await signedIn(6);
+  const bootstrap = await browser.fetch(env, '/api/auth/me');
+  assert.equal(bootstrap.status, 200);
+  const identity = await bootstrap.json();
+  const { observed, stats } = observeDb(env.DB);
+  env.DB = observed;
+  const response = await browser.fetch(env, '/api/auth/sessions', {
+    headers: {
+      'X-Gothwad-Authuser': String(identity.authuser),
+      'X-Gothwad-Account-Slot': identity.activeId,
+    },
+  });
+  assert.equal(response.status, 200);
+  assert.equal(stats.queries.filter(sql => sql.includes('JOIN user_sessions')).length, 1);
+  assert.equal(stats.queries.filter(sql => sql.includes('FROM profiles p JOIN users u ON u.id = p.id')).length, 0);
+  assert.ok(stats.queries.some(sql => sql.includes('SELECT id, user_id, device_name, browser, os, ip_address, remember_me, last_active, is_current, created_at')));
+});
+
+test('a mismatched account-slot hint falls back to canonical account selection', async () => {
+  const { env, browser } = await signedIn(6);
+  const bootstrap = await browser.fetch(env, '/api/auth/me');
+  const identity = await bootstrap.json();
+  const { observed, stats } = observeDb(env.DB);
+  env.DB = observed;
+  const response = await browser.fetch(env, '/api/auth/sessions', {
+    headers: { 'X-Gothwad-Authuser': '0', 'X-Gothwad-Account-Slot': identity.activeId },
+  });
+  assert.equal(response.status, 200);
+  assert.equal(stats.queries.filter(sql => sql.includes('JOIN user_sessions')).length, 6);
+  assert.equal(stats.queries.filter(sql => sql.includes('FROM profiles p JOIN users u ON u.id = p.id')).length, 0);
+  assert.equal(stats.queries.filter(sql => sql.includes('SELECT username, first_name, last_name, avatar_url, created_at')).length, 6);
+});
+
+test('fast session fetch persists a rotated slot cookie', async () => {
+  const { env, browser } = await signedIn(1);
+  const bootstrap = await browser.fetch(env, '/api/auth/me');
+  const identity = await bootstrap.json();
+  const oldCredentials = decodeSlotCredentials(browser.cookies.get('gothwad_sess_a'));
+  const oldRefresh = oldCredentials.refreshToken;
+  oldCredentials.accessToken = await signJwt({ token_use: 'session', sub: 'expired', exp: 1 }, env.JWT_SECRET);
+  browser.cookies.set('gothwad_sess_a', encodeSlotCredentials(oldCredentials));
+  const response = await browser.fetch(env, '/api/auth/sessions', {
+    headers: {
+      'X-Gothwad-Authuser': String(identity.authuser),
+      'X-Gothwad-Account-Slot': identity.activeId,
+    },
+  });
+  assert.equal(response.status, 200);
+  assert.ok(response.headers.getSetCookie().some(cookie => cookie.startsWith('gothwad_sess_a=')));
+  assert.notEqual(decodeSlotCredentials(browser.cookies.get('gothwad_sess_a')).refreshToken, oldRefresh);
+});

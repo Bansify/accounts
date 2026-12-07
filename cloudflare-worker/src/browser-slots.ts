@@ -29,8 +29,12 @@ import {
   slotCookieName,
   verifyAccountsCookieValue,
 } from './cookies.ts';
-import { fetchProfile } from './users.ts';
 import { validateCredentialsAgainstDb } from './sessions.ts';
+
+async function fetchBrowserAccountProfile(db: D1Database, userId: string) {
+  return db.prepare(`SELECT username, first_name, last_name, avatar_url, created_at
+    FROM profiles WHERE id = ? LIMIT 1`).bind(userId).first();
+}
 
 export async function inspectBrowserAccounts(
   request: Request,
@@ -85,7 +89,7 @@ export async function inspectBrowserAccounts(
       return { cookies, dropped: true };
     }
 
-    const profile = await authQuery(() => fetchProfile(db, check.authUser!.id));
+    const profile = await authQuery(() => fetchBrowserAccountProfile(db, check.authUser!.id));
     const prevMeta = entryMap.get(slot);
     const updatedCreds: SlotCredentials = check.rotated
       ? {
@@ -138,7 +142,7 @@ export async function inspectBrowserAccounts(
         cookieSlot: true,
       });
       if (legacyCheck.ok && legacyCheck.authUser) {
-        const profile = await authQuery(() => fetchProfile(db, legacyCheck.authUser!.id));
+        const profile = await authQuery(() => fetchBrowserAccountProfile(db, legacyCheck.authUser!.id));
         const sessId = legacyCheck.authUser.sessionId || legacySid || '';
         const sessRow = sessId
           ? await authQuery(() =>

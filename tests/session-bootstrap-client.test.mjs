@@ -38,7 +38,11 @@ test('early identity discovery and concurrent consumers share one request', asyn
   assert.deepEqual(await first, await second);
   assert.equal(calls, 1);
   // Only the initial boot is reused. Later checks still contact the server.
-  globalThis.fetch = async () => { calls++; return sessionResponse(); };
+  globalThis.fetch = async (_url, options) => {
+    calls++;
+    assert.equal(options.headers['X-Gothwad-Account-Slot'], 'a');
+    return sessionResponse();
+  };
   await getSession();
   assert.equal(calls, 2);
 });

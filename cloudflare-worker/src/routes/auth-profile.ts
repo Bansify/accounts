@@ -158,7 +158,7 @@ export async function handleAuthProfileRoute(
 
     const currentSid = session.authUser.sessionId || getCookie(request, 'gothwad_sid');
     const out = await db
-      .prepare('SELECT * FROM user_sessions WHERE user_id = ? ORDER BY last_active DESC')
+      .prepare('SELECT id, user_id, device_name, browser, os, ip_address, remember_me, last_active, is_current, created_at FROM user_sessions WHERE user_id = ? ORDER BY last_active DESC')
       .bind(session.authUser.id)
       .all();
 
@@ -167,7 +167,8 @@ export async function handleAuthProfileRoute(
       remember_me: !!r.remember_me,
       is_current: r.id === currentSid,
     }));
-    return withCors(json({ ok: true, sessions }));
+    return withCors(json({ ok: true, sessions }, 200,
+      (session.newCookies || []).map(cookie => ['Set-Cookie', cookie] as [string, string])));
   }
 
   if (route === '/auth/sessions/revoke' && request.method === 'POST') {

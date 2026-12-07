@@ -37,6 +37,7 @@ import {
   makeSlotSessionCookie,
   sessionCookies,
   slotCookieName,
+  verifyAccountsCookieValue,
 } from './cookies.ts';
 import { inspectBrowserAccounts, pickMostRecentSlot, selectSlotBySelector } from './browser-slots.ts';
 
@@ -259,6 +260,40 @@ export async function resolveSession(
   const authHeader = request.headers.get('Authorization') || '';
   const headerAccess = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
   const headerRefresh = (request.headers.get('X-Gothwad-Refresh') || '').trim();
+
+  // A signed account-order cookie plus the tab's slot hint avoids revalidating every
+  // signed-in account on each parallel dashboard request. The selected slot is still
+  // checked against D1 on every request; missing, stale or mismatched hints fall back.
+  const slotHint = request.headers.get('X-Gothwad-Account-Slot');
+  const selector = extractRequestedAuthuser(request);
+  if (!headerAccess && !headerRefresh && !browserState && isAccountSlot(slotHint) &&
+      selector !== null && /^\d+$/.test(selector)) {
+    const index = Number.parseInt(selector, 10);
+    const ordered = await verifyAccountsCookieValue(getCookie(request, 'gothwad_accounts'), env);
+    if (ordered?.[index]?.slot === slotHint) {
+      const slotCreds = decodeSlotCredentials(getCookie(request, slotCookieName(slotHint)));
+      if (slotCreds) {
+        const check = await validateCredentialsAgainstDb(db, env, { ...slotCreds, cookieSlot: true });
+        if (check.ok && check.authUser) {
+          const rotated = check.rotated;
+          const nextCreds: SlotCredentials | null = rotated ? {
+            accessToken: rotated.access_token,
+            refreshToken: rotated.refresh_token,
+            sessionId: rotated.session_id || slotCreds.sessionId,
+            remember: slotCreds.remember,
+          } : null;
+          return {
+            ok: true,
+            slot: slotHint,
+            authuser: index,
+            accessToken: check.accessToken || rotated?.access_token || slotCreds.accessToken,
+            authUser: check.authUser,
+            ...(nextCreds ? { newCookies: [makeSlotSessionCookie(request, env, slotHint, nextCreds)] } : {}),
+          };
+        }
+      }
+    }
+  }
 
   if (!headerAccess && !headerRefresh && browserState) {
     // /auth/me already inspected every slot. Reuse that request-local result;

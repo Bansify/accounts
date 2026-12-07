@@ -38,7 +38,16 @@ export function buildAuthHeaders(extra = {}) {
   if (pageAuthuser !== null && headers['X-Gothwad-Authuser'] === undefined) {
     headers['X-Gothwad-Authuser'] = pageAuthuser;
   }
+  if (pageAuthuser !== null && activeAccountSlot && headers['X-Gothwad-Account-Slot'] === undefined) {
+    headers['X-Gothwad-Account-Slot'] = activeAccountSlot;
+  }
   return headers;
+}
+
+/* A request-local locator helps the Worker validate only this tab's slot. */
+let activeAccountSlot = null;
+export function setActiveAccountSlot(slot) {
+  activeAccountSlot = /^[a-f]$/.test(String(slot || '')) ? String(slot) : null;
 }
 
 /* --------------------------------------------- single-flight cookie refresh */

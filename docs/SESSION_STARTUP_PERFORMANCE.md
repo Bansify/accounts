@@ -1,6 +1,6 @@
 # Session Startup Performance
 
-Updated: 2026-10-24. Changes are prepared on the Accounts working branch, not a
+Updated: 2026-12-07. Changes are prepared on the Accounts working branch, not a
 claim that production has been redeployed or benchmarked.
 
 ## Confirmed Accounts causes
@@ -38,6 +38,18 @@ claim that production has been redeployed or benchmarked.
 - GET requests without bodies no longer send an unnecessary JSON content type.
   Authuser headers may still require cross-origin preflight.
 - Auth API responses use `Cache-Control: no-store`.
+- The dashboard sends a non-secret account-slot locator with subsequent tab-scoped
+  API calls. The Worker checks it against the signed account-order cookie and still
+  validates that slot's session against D1 on every request. Missing, stale or
+  mismatched hints use the canonical full inspection path. This avoids repeating
+  validation and profile lookups for every account across the parallel Security
+  requests; no credential or identity snapshot is cached in browser storage.
+- Slot-list discovery reads only the summary fields needed for account rows. The
+  selected account's complete profile is fetched once for the dashboard; correlated
+  password/recovery/provider metadata is no longer evaluated for every other slot.
+- The session-list endpoint now names its existing response columns explicitly
+  and retains the `(user_id, last_active)` index and ordering. This preserves the
+  response contract without reading accidental future columns.
 - Network / server errors preserve the dashboard retry state rather than
   redirecting to Sign in. Sign-in and signup forms remain usable when automatic
   session discovery is unavailable.
@@ -52,9 +64,13 @@ in place. Rendering a dashboard shell does not authorize private data.
 - `npm test` includes client bootstrap sharing, selector isolation, anonymous
   handling, network/server failures, real SQLite query instrumentation, parallel
   six-account validation, ordering, revocation, and service outage behavior.
-- In the healthy six-account case, instrumentation asserts six joined validation
-  reads and seven profile reads: 13 reads total after schema initialization.
-  The selected profile is fetched separately for the complete user response.
+- In the healthy six-account bootstrap, instrumentation asserts six joined
+  session validations, six narrow account-summary reads and one complete selected
+  profile read: 13 read calls total after schema initialization. Only the selected
+  account executes correlated security metadata lookups.
+- A follow-up session-list request with a valid slot locator asserts one joined
+  session validation and no profile reads for six browser accounts. Mismatched
+  hints are tested to fall back to canonical six-slot selection.
 - TypeScript checks and a Wrangler deployment dry-run validate the Worker.
 
 Local SQLite timing is not a production latency measurement. No fixed startup

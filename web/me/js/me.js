@@ -15,6 +15,7 @@ import { initDrawer } from './drawer.js';
  */
 
 import { requireAuth, getSession, signOut, escapeHtml, toast } from '../../js/common.js';
+import { setActiveAccountSlot } from '../../js/api.js';
 import {
   fetchAccounts,
   switchToAccount,
@@ -96,6 +97,7 @@ async function boot() {
 }
 
 function applyHydratedAccount(user, authuser, activeId, accounts) {
+  setActiveAccountSlot(activeId);
   currentUser = user;
   currentAuthuser = authuser;
   currentActiveSlot = activeId;

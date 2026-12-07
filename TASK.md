@@ -7,7 +7,7 @@
 >
 > Engineering guide: [`AGENTS.md`](AGENTS.md) · Architecture: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) · Session archive (`1–30`): [`docs/TASK_HISTORY.md`](docs/TASK_HISTORY.md)
 
-**Last updated:** 2026-10-20 — First-party OAuth and native Accounts backend (local implementation)
+**Last updated:** 2026-12-07 — Dashboard session-resolution and session-list performance hardening
 
 ---
 
@@ -28,6 +28,13 @@
 ---
 
 ## ✅ DONE (Newest First)
+
+### Dashboard Startup and Security Session Fetch Latency
+- Diagnosed repeated multi-account resolution during Security-section fan-out: every endpoint revalidated all browser slots and loaded full profile metadata, although only one tab's slot was needed. Repeated validation remained live on every API request.
+- Added a non-credential slot locator for tab-scoped API calls. The Worker verifies its slot/index against the signed account-order cookie and revalidates the selected session in D1; absent or mismatched hints fall back to full canonical resolution. No browser token storage or cross-request auth cache was introduced.
+- Multi-account bootstrap now loads only account-list fields for each slot and full security/profile metadata for the selected user. Session listing selects only UI fields using the existing indexed sort.
+- The earlier design-only changes were reverted to respect the owner's reset; this patch contains performance changes only.
+- Verification: `npm run build`, strict Worker TypeScript, Wrangler dry-run, targeted bootstrap/CORS tests, `git diff --check`, and full suite (**338/338**) pass. Local SQLite confirms one joined session validation and zero profile reads for a valid subsequent session-list request, versus six validations plus six summary reads for a mismatched hint's safe fallback. Root and Worker `npm audit` report zero vulnerabilities after a compatible lockfile-only dev-tool update.
 
 ### `GothwadTech/mail` & `GothwadTech/mailapp` Integration Prompts + `/oauth/userinfo` Scope Claims
 - Inspected `GothwadTech/mail` (`AGENTS.md`, `sql/01_mail_schema.sql`, `worker/wrangler.toml`, `worker/src/index.ts`, `worker/src/session.ts`, `worker/src/sessionPayload.ts`, `worker/src/mail-types.ts`, `worker/src/mail-read.ts`, `worker/src/mail-write.ts`, `worker/src/retention.ts`, `src/services/mailApi.ts`) and `GothwadTech/mailapp` (`app/build.gradle.kts`, `AndroidManifest.xml`, `MailModels.kt`, `MailDao.kt`, `MailDatabase.kt`, `SeedData.kt`, `MailRepository.kt`, `MailViewModel.kt`, `AccountSwitcherDialog.kt`) read-only.
