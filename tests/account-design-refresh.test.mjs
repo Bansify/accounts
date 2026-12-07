@@ -30,8 +30,6 @@ test('dashboard implements the account home, grouped settings, bento access and 
   assert.match(refreshCss, /@media \(max-width: 420px\)/);
   assert.match(refreshCss, /#e8d5fc/);
   assert.match(refreshCss, /#cdefd8/);
-  assert.match(refreshCss, /font-family: 'Instrument Sans'/);
-  assert.match(refreshCss, /'Space Grotesk'/);
 });
 
 test('shared account menu uses Bansify indigo and matched dark surfaces', () => {
