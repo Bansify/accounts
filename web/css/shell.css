@@ -1,10 +1,6 @@
 /*
  * Bansify Expressive Account Shell — Material You Expressive Design
- * Matches the provided Bansify Account Home, Menu Drawer, and Contact Info designs:
- *   1. Left expressive navigation drawer (.bs-panel) with pill rows, pastel section icons, and scalloped brand badge
- *   2. Top expressive search pill (.bs-search) with scalloped menu/account buttons on mobile
- *   3. Main dashboard canvas (#dash-root) with page context bar (.bs-card-head) + scalloped section icon
- *   4. Right ecosystem app dock (.bs-dock) with Universal Account Switcher trigger
+ * Matches the provided Bansify Account Home, Menu Drawer, and Contact Info designs.
  */
 :root {
   --bs-canvas: #f7f5fa;
@@ -92,7 +88,6 @@ body.bs-shell-on {
   height: 100dvh;
 }
 
-/* Subtle top-right scalloped watermark on main canvas */
 body.bs-shell-on::before {
   content: '';
   position: fixed;
@@ -112,15 +107,8 @@ body.bs-shell-on button,
 body.bs-shell-on input,
 body.bs-shell-on select,
 body.bs-shell-on textarea,
-body.bs-shell-on summary {
-  font-family: var(--font) !important;
-}
-
-body.bs-shell-on *:focus-visible {
-  outline: 2px solid var(--bs-brand-ink) !important;
-  outline-offset: 2px !important;
-}
-
+body.bs-shell-on summary { font-family: var(--font) !important; }
+body.bs-shell-on *:focus-visible { outline: 2px solid var(--bs-brand-ink) !important; outline-offset: 2px !important; }
 body.bs-shell-on ::-webkit-scrollbar { width: 8px; height: 8px; }
 body.bs-shell-on ::-webkit-scrollbar-track { background: transparent; }
 body.bs-shell-on ::-webkit-scrollbar-thumb { background: rgba(145, 142, 158, 0.28); border-radius: 999px; border: 0; }
@@ -143,12 +131,9 @@ body.bs-shell-on #dash-root {
   border-radius: 0;
   z-index: 10;
 }
+body.bs-shell-on.bs-collapsed #dash-root { left: var(--bs-rail); }
 
-body.bs-shell-on.bs-collapsed #dash-root {
-  left: var(--bs-rail);
-}
-
-/* Page Context Bar (.bs-card-head) — Matches Home & Contact Info design headers */
+/* Page Context Bar (.bs-card-head) */
 .bs-card-head {
   min-height: 62px;
   padding: 6px 24px 10px;
@@ -163,16 +148,8 @@ body.bs-shell-on.bs-collapsed #dash-root {
   background: transparent;
   border: 0;
 }
+.bs-card-head-left { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; }
 
-.bs-card-head-left {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-width: 0;
-  flex: 1;
-}
-
-/* Scalloped pastel icon badge in Page Context Bar */
 .bs-card-head-icon {
   position: relative;
   width: 40px;
@@ -256,9 +233,7 @@ body.bs-shell-on .appbar,
 body.bs-shell-on .me-sidebar,
 body.bs-shell-on .me-appbar,
 body.bs-shell-on #dash-root > .footer,
-body.bs-shell-on .me-backdrop {
-  display: none !important;
-}
+body.bs-shell-on .me-backdrop { display: none !important; }
 
 /* ── Top Expressive Search Bar (.bs-top & .bs-search) ── */
 .bs-top {
@@ -291,11 +266,8 @@ body.bs-collapsed .bs-top { left: var(--bs-rail); }
   background: var(--bs-subcard);
   transition: box-shadow 0.15s ease, background 0.15s ease;
 }
-.bs-search:focus-within {
-  box-shadow: 0 0 0 2px var(--bs-brand-ink);
-}
+.bs-search:focus-within { box-shadow: 0 0 0 2px var(--bs-brand-ink); }
 
-/* Scalloped mobile menu & avatar buttons inside search bar */
 .bs-mobile-menu,
 .bs-mobile-avatar {
   display: none;
@@ -323,11 +295,7 @@ body.bs-collapsed .bs-top { left: var(--bs-rail); }
   mask: var(--scallop-svg) no-repeat center / contain;
   z-index: -1;
 }
-.bs-mobile-avatar {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--bs-brand-on);
-}
+.bs-mobile-avatar { font-size: 12px; font-weight: 600; color: var(--bs-brand-on); }
 .bs-mobile-avatar::after {
   content: '';
   position: absolute;
@@ -435,116 +403,54 @@ body.bs-collapsed .bs-panel { width: var(--bs-rail); padding: 16px 10px; }
 body.bs-collapsed .bs-brand { justify-content: center; }
 
 .bs-brand-mark {
-  position: relative;
-  width: 40px;
-  height: 40px;
-  padding: 0;
-  border-radius: 12px;
-  background: transparent;
-  color: var(--on-card-blue);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex: 0 0 auto;
-  border: 0;
-  cursor: pointer;
-  isolation: isolate;
+  position: relative; width: 38px; height: 38px; padding: 0; border-radius: 12px;
+  background: var(--bs-brand); color: var(--on-card-blue);
+  display: flex; align-items: center; justify-content: center;
+  flex: 0 0 auto; border: 0; cursor: pointer; overflow: hidden;
 }
-.bs-brand-mark::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background-color: var(--card-blue);
-  -webkit-mask: var(--scallop-svg) no-repeat center / contain;
-  mask: var(--scallop-svg) no-repeat center / contain;
-  z-index: -1;
-}
-.bs-brand-mark img { width: 22px; height: 22px; border-radius: 6px; object-fit: cover; display: block; }
+.bs-brand-mark img { width: 100%; height: 100%; border-radius: 12px; object-fit: cover; display: block; }
 
 .bs-brand-name {
-  font-family: var(--font-display);
-  font-size: 21px;
-  font-weight: 500;
-  letter-spacing: -0.15px;
-  color: var(--bs-ink);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  font-family: var(--font-display); font-size: 21px; font-weight: 500;
+  letter-spacing: -0.15px; color: var(--bs-ink);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .bs-brand-name b { color: var(--bs-ink); font-weight: 600; }
-.bs-brand-name span,
-.bs-brand-accent { color: var(--card-blue); }
+.bs-brand-name span, .bs-brand-accent { color: var(--card-blue); }
 html[data-theme='light'] .bs-brand-name b { color: var(--bs-brand); }
-
-body.bs-collapsed .bs-brand-name,
-body.bs-collapsed .bs-collapse { display: none; }
+body.bs-collapsed .bs-brand-name, body.bs-collapsed .bs-collapse { display: none; }
 
 .bs-collapse {
-  margin-left: auto;
-  width: 36px;
-  height: 36px;
-  border: 0;
-  border-radius: 9999px;
-  background: var(--bs-subcard);
-  color: var(--bs-muted);
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  margin-left: auto; width: 36px; height: 36px; border: 0; border-radius: 9999px;
+  background: var(--bs-subcard); color: var(--bs-muted); cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
   transition: color 0.15s, background 0.15s;
 }
 .bs-collapse:hover { background: var(--bs-subcard-high); color: var(--bs-ink); }
 
 .bs-nav {
-  position: relative;
-  z-index: 2;
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow-y: auto;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
+  position: relative; z-index: 2; flex: 1 1 auto; min-height: 0;
+  overflow-y: auto; padding: 0; display: flex; flex-direction: column; gap: 4px;
 }
 body.bs-collapsed .bs-nav { align-items: center; }
 
 .bs-nav-item {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 46px;
-  width: 100%;
-  border: 0;
-  background: transparent;
-  border-radius: 9999px;
-  cursor: pointer;
-  color: var(--bs-muted);
-  font-family: var(--font-display) !important;
-  font-size: 15.5px;
-  font-weight: 500;
-  padding: 10px 14px;
-  text-align: left;
+  position: relative; display: flex; align-items: center; gap: 12px;
+  min-height: 46px; width: 100%; border: 0; background: transparent;
+  border-radius: 9999px; cursor: pointer; color: var(--bs-muted);
+  font-family: var(--font-display) !important; font-size: 15.5px; font-weight: 500;
+  padding: 10px 14px; text-align: left;
   transition: background 0.12s ease, color 0.12s ease;
 }
 body.bs-collapsed .bs-nav-item { width: 46px; height: 46px; padding: 0; justify-content: center; }
 .bs-nav-item:hover { background: var(--bs-subcard); color: var(--bs-ink); }
 .bs-nav-item.is-active {
-  background: var(--bs-brand);
-  color: var(--bs-brand-on);
-  font-family: var(--font) !important;
-  font-size: 14.5px;
-  font-weight: 600;
+  background: var(--bs-brand); color: var(--bs-brand-on);
+  font-family: var(--font) !important; font-size: 14.5px; font-weight: 600;
 }
+.bs-nav-item .msym { font-size: 20px; flex: 0 0 auto; transition: color 0.12s ease; }
 
-.bs-nav-item .msym {
-  font-size: 20px;
-  flex: 0 0 auto;
-  transition: color 0.12s ease;
-}
-
-/* Pastel icon colors per section inside navigation drawer */
-.bs-nav-item[data-section='home'] .msym { color: var(--card-blue); }
+.bs-nav-item[data-section='home'] .msym,
 .bs-nav-item[data-section='personal'] .msym { color: var(--card-blue); }
 .bs-nav-item[data-section='contact'] .msym { color: var(--card-purple); }
 .bs-nav-item[data-section='security'] .msym { color: var(--card-mint); }
@@ -560,10 +466,5 @@ html[data-theme='light'] .bs-nav-item[data-section='devices'] .msym { color: var
 html[data-theme='light'] .bs-nav-item[data-section='activity'] .msym { color: var(--on-card-rose); }
 html[data-theme='light'] .bs-nav-item[data-section='storage'] .msym { color: var(--on-card-cyan); }
 .bs-nav-item.is-active .msym { color: #ffffff !important; }
-
-.bs-nav-item > span:last-child {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
+.bs-nav-item > span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 body.bs-collapsed .bs-nav-item > span:last-child { display: none; }

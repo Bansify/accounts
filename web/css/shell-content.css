@@ -1,15 +1,8 @@
 /*
  * Bansify Accounts (/me) — Expressive Material You Inner Content Cards & Bento Layout
- * Faithful implementation of the reference designs:
- *   - Home Hero card with scalloped avatar badge, Space Grotesk headline, and mono email chip
- *   - Security Checkup card with scalloped peach shield icon and inner recommendation cards
- *   - 2-Column Bento Quick Access grid with distinct scalloped pastel badges (blue, purple, mint, peach, cyan, rose)
- *   - Storage card with cyan scalloped cloud icon and cyan progress bar
- *   - Grouped list rows (Recent Activity, Contact Info, Security, Devices) with 24px outer / 4px inner corner curvature
- *   - Collapsible Account Details card with inner surface-container-low tiles
  */
 
-/* ── 8-tab shell visibility ───────────────────────────────────────────── */
+/* ── 8-tab shell visibility ── */
 body.bs-shell-on [data-shell-tab] { display: none !important; }
 body.bs-shell-on[data-bs-tab='home'] [data-shell-tab='home'],
 body.bs-shell-on[data-bs-tab='personal'] [data-shell-tab='personal'],
@@ -18,14 +11,10 @@ body.bs-shell-on[data-bs-tab='security'] [data-shell-tab='security'],
 body.bs-shell-on[data-bs-tab='devices'] [data-shell-tab='devices'],
 body.bs-shell-on[data-bs-tab='activity'] [data-shell-tab='activity'],
 body.bs-shell-on[data-bs-tab='storage'] [data-shell-tab='storage'],
-body.bs-shell-on[data-bs-tab='data'] [data-shell-tab='data'] {
-  display: block !important;
-}
-body.bs-shell-on[data-bs-tab='home'] .dash-header[data-shell-tab='home'] {
-  display: flex !important;
-}
+body.bs-shell-on[data-bs-tab='data'] [data-shell-tab='data'] { display: block !important; }
+body.bs-shell-on[data-bs-tab='home'] .dash-header[data-shell-tab='home'] { display: flex !important; }
 
-/* ── Scrollable body & centered content container inside #dash-root ───── */
+/* ── Scrollable body & centered content container inside #dash-root ── */
 body.bs-shell-on .me-body {
   flex: 1 1 auto !important;
   min-height: 0 !important;
@@ -47,16 +36,11 @@ body.bs-shell-on .me-content {
   display: block !important;
   font-size: 14px;
 }
-body.bs-shell-on .me-section {
-  max-width: none !important;
-  width: 100% !important;
-  margin: 0 !important;
-  padding: 0 !important;
-}
+body.bs-shell-on .me-section { max-width: none !important; width: 100% !important; margin: 0 !important; padding: 0 !important; }
 body.bs-shell-on .me-section-label,
 body.bs-shell-on .me-section-title { display: none !important; }
 
-/* ── Welcome Hero Card (.dash-header) ─────────────────────────────────── */
+/* ── Welcome Hero Card (.dash-header) ── */
 body.bs-shell-on .dash-header {
   position: relative;
   overflow: hidden;
@@ -146,7 +130,7 @@ body.bs-shell-on .copy-email {
 body.bs-shell-on .copy-email:hover { color: var(--bs-ink) !important; background: transparent !important; }
 body.bs-shell-on .copy-email .msym { font-size: 16px !important; }
 
-/* ── Expressive Cards (.me-content .card & .account-details) ──────────── */
+/* ── Expressive Cards (.me-content .card & .account-details) ── */
 body.bs-shell-on .me-content .card {
   background: var(--bs-subcard) !important;
   border: 0 !important;
@@ -155,9 +139,7 @@ body.bs-shell-on .me-content .card {
   padding: 18px 20px !important;
   margin: 0 0 16px !important;
 }
-body.bs-shell-on .me-content .card.card-danger {
-  border: 1px solid rgba(255, 180, 171, 0.28) !important;
-}
+body.bs-shell-on .me-content .card.card-danger { border: 1px solid rgba(255, 180, 171, 0.28) !important; }
 body.bs-shell-on .account-details {
   background: var(--bs-subcard) !important;
   border: 0 !important;
@@ -188,8 +170,6 @@ body.bs-shell-on .card-title {
   gap: 10px !important;
   line-height: 22px !important;
 }
-
-/* Scalloped pastel icon inside Card Titles (Security checkup, Storage, etc.) */
 body.bs-shell-on .card-title .msym {
   position: relative;
   width: 36px;
@@ -215,7 +195,6 @@ body.bs-shell-on .storage-summary .card-title .msym,
 body.bs-shell-on #dp-storage-card .card-title .msym { color: var(--on-card-cyan); }
 body.bs-shell-on .storage-summary .card-title .msym::before,
 body.bs-shell-on #dp-storage-card .card-title .msym::before { background-color: var(--card-cyan); }
-
 body.bs-shell-on .card-danger .card-title { color: var(--danger) !important; }
 body.bs-shell-on .card-danger .card-title .msym { color: var(--on-card-rose) !important; }
 body.bs-shell-on .card-danger .card-title .msym::before { background-color: var(--card-rose) !important; }
@@ -229,7 +208,7 @@ body.bs-shell-on .card-subtitle {
   max-width: none !important;
 }
 
-/* ── Pill Buttons & Status Chips inside .me-content ───────────────────── */
+/* ── Pill Buttons & Status Chips inside .me-content ── */
 body.bs-shell-on .me-section .btn {
   min-height: 34px !important;
   height: auto !important;
@@ -251,41 +230,20 @@ body.bs-shell-on .tag {
   border-radius: 9999px !important;
 }
 body.bs-shell-on .tag.tag-accent,
-body.bs-shell-on #sec-mfa-badge {
-  background: var(--card-mint) !important;
-  color: var(--on-card-mint) !important;
-}
+body.bs-shell-on #sec-mfa-badge { background: var(--card-mint) !important; color: var(--on-card-mint) !important; }
 body.bs-shell-on .btn-tonal,
 body.bs-shell-on .btn-outline,
 body.bs-shell-on .btn-ghost,
-body.bs-shell-on .btn-text {
-  border: 0 !important;
-  background: var(--bs-subcard-high) !important;
-  color: var(--bs-brand-ink) !important;
-}
+body.bs-shell-on .btn-text { border: 0 !important; background: var(--bs-subcard-high) !important; color: var(--bs-brand-ink) !important; }
 body.bs-shell-on .btn-tonal:hover:not(:disabled),
 body.bs-shell-on .btn-outline:hover:not(:disabled),
 body.bs-shell-on .btn-ghost:hover:not(:disabled),
-body.bs-shell-on .btn-text:hover:not(:disabled) {
-  background: var(--bs-subcard-highest) !important;
-}
-body.bs-shell-on .btn-danger {
-  background: #93000a !important;
-  color: #ffdad6 !important;
-  border: 0 !important;
-}
-body.bs-shell-on .btn-danger-text {
-  background: rgba(147, 0, 10, 0.28) !important;
-  color: var(--danger) !important;
-  border: 0 !important;
-}
+body.bs-shell-on .btn-text:hover:not(:disabled) { background: var(--bs-subcard-highest) !important; }
+body.bs-shell-on .btn-danger { background: #93000a !important; color: #ffdad6 !important; border: 0 !important; }
+body.bs-shell-on .btn-danger-text { background: rgba(147, 0, 10, 0.28) !important; color: var(--danger) !important; border: 0 !important; }
 
-/* ── Security Checkup Recommendation Sub-Cards (.home-recommendation) ──── */
-body.bs-shell-on #home-security-issues {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
+/* ── Security Checkup Recommendation Sub-Cards (.home-recommendation) ── */
+body.bs-shell-on #home-security-issues { display: flex; flex-direction: column; gap: 8px; }
 body.bs-shell-on .home-recommendation {
   display: flex !important;
   flex-direction: column !important;
@@ -305,28 +263,12 @@ body.bs-shell-on .home-recommendation strong {
   color: var(--bs-ink) !important;
   line-height: 22px !important;
 }
-body.bs-shell-on .home-recommendation p {
-  font-size: 13px !important;
-  color: var(--bs-muted) !important;
-  line-height: 18px !important;
-  margin: 2px 0 0 !important;
-}
-body.bs-shell-on .home-recommendation .btn {
-  margin: 0 !important;
-  background: var(--card-peach) !important;
-  color: var(--on-card-peach) !important;
-}
-body.bs-shell-on .home-recommendation:nth-child(even) .btn {
-  background: var(--card-blue) !important;
-  color: var(--on-card-blue) !important;
-}
+body.bs-shell-on .home-recommendation p { font-size: 13px !important; color: var(--bs-muted) !important; line-height: 18px !important; margin: 2px 0 0 !important; }
+body.bs-shell-on .home-recommendation .btn { margin: 0 !important; background: var(--card-peach) !important; color: var(--on-card-peach) !important; }
+body.bs-shell-on .home-recommendation:nth-child(even) .btn { background: var(--card-blue) !important; color: var(--on-card-blue) !important; }
 
-/* ── 2-Column Bento Quick Access Grid (.quick-grid & .quick-item) ─────── */
-body.bs-shell-on .quick-grid {
-  display: grid !important;
-  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-  gap: 12px !important;
-}
+/* ── 2-Column Bento Quick Access Grid (.quick-grid & .quick-item) ── */
+body.bs-shell-on .quick-grid { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 12px !important; }
 body.bs-shell-on .quick-item {
   background: var(--bs-subcard-low) !important;
   border: 0 !important;
@@ -342,9 +284,7 @@ body.bs-shell-on .quick-item {
   text-align: left !important;
   transition: background 0.14s ease, transform 0.14s ease !important;
 }
-body.bs-shell-on .quick-item:hover {
-  background: var(--bs-subcard-high) !important;
-}
+body.bs-shell-on .quick-item:hover { background: var(--bs-subcard-high) !important; }
 body.bs-shell-on .quick-item .setting-icon {
   position: relative;
   width: 40px !important;
@@ -363,7 +303,6 @@ body.bs-shell-on .quick-item .setting-icon::before {
   mask: var(--scallop-svg) no-repeat center / contain;
   z-index: -1;
 }
-/* 6 distinct pastel scalloped icon badges in Quick Access Bento Grid */
 body.bs-shell-on .quick-item:nth-child(1) .setting-icon { color: var(--on-card-blue) !important; }
 body.bs-shell-on .quick-item:nth-child(1) .setting-icon::before { background-color: var(--card-blue); }
 body.bs-shell-on .quick-item:nth-child(2) .setting-icon { color: var(--on-card-purple) !important; }
@@ -413,21 +352,12 @@ body.bs-shell-on .device {
 body.bs-shell-on .setting-row:first-of-type,
 body.bs-shell-on .info-row:first-of-type,
 body.bs-shell-on .activity-item:first-of-type,
-body.bs-shell-on .device:first-of-type {
-  border-top-left-radius: 20px !important;
-  border-top-right-radius: 20px !important;
-}
+body.bs-shell-on .device:first-of-type { border-top-left-radius: 20px !important; border-top-right-radius: 20px !important; }
 body.bs-shell-on .setting-row:last-of-type,
 body.bs-shell-on .info-row:last-of-type,
 body.bs-shell-on .activity-item:last-of-type,
-body.bs-shell-on .device:last-of-type {
-  border-bottom-left-radius: 20px !important;
-  border-bottom-right-radius: 20px !important;
-  margin-bottom: 0 !important;
-}
-body.bs-shell-on .setting-row:hover {
-  background: var(--bs-subcard-high) !important;
-}
+body.bs-shell-on .device:last-of-type { border-bottom-left-radius: 20px !important; border-bottom-right-radius: 20px !important; margin-bottom: 0 !important; }
+body.bs-shell-on .setting-row:hover { background: var(--bs-subcard-high) !important; }
 
 /* Scalloped pastel icon badges on setting rows & devices */
 body.bs-shell-on .setting-icon,
@@ -455,18 +385,15 @@ body.bs-shell-on .setting-row[data-dialog='phone'] .setting-icon,
 body.bs-shell-on .setting-row[data-dialog='name'] .setting-icon { color: var(--on-card-blue) !important; }
 body.bs-shell-on .setting-row[data-dialog='phone'] .setting-icon::before,
 body.bs-shell-on .setting-row[data-dialog='name'] .setting-icon::before { background-color: var(--card-blue); }
-
 body.bs-shell-on .setting-row[data-dialog='recovery'] .setting-icon,
 body.bs-shell-on .device-icon { color: var(--on-card-peach) !important; }
 body.bs-shell-on .setting-row[data-dialog='recovery'] .setting-icon::before,
 body.bs-shell-on .device-icon::before { background-color: var(--card-peach); }
-
 body.bs-shell-on #btn-mfa-settings .setting-icon,
 body.bs-shell-on #btn-passkey-settings .setting-icon { color: var(--on-card-mint) !important; }
 body.bs-shell-on #btn-mfa-settings .setting-icon::before,
 body.bs-shell-on #btn-passkey-settings .setting-icon::before { background-color: var(--card-mint); }
 
-/* Circular pastel icon badges on Recent Activity items (matches Home design) */
 body.bs-shell-on .activity-icon {
   width: 40px !important;
   height: 40px !important;
@@ -475,10 +402,7 @@ body.bs-shell-on .activity-icon {
   color: var(--on-card-purple) !important;
   flex: 0 0 auto !important;
 }
-body.bs-shell-on .activity-item:nth-child(odd) .activity-icon {
-  background: var(--card-mint) !important;
-  color: var(--on-card-mint) !important;
-}
+body.bs-shell-on .activity-item:nth-child(odd) .activity-icon { background: var(--card-mint) !important; color: var(--on-card-mint) !important; }
 body.bs-shell-on .setting-icon .msym,
 body.bs-shell-on .activity-icon .msym,
 body.bs-shell-on .device-icon .msym { font-size: 20px !important; }
@@ -494,12 +418,7 @@ body.bs-shell-on .device-name {
 }
 body.bs-shell-on .setting-value,
 body.bs-shell-on .activity-detail,
-body.bs-shell-on .device-meta {
-  font-size: 13px !important;
-  color: var(--bs-muted) !important;
-  line-height: 18px !important;
-  margin-top: 3px !important;
-}
+body.bs-shell-on .device-meta { font-size: 13px !important; color: var(--bs-muted) !important; line-height: 18px !important; margin-top: 3px !important; }
 body.bs-shell-on #pi-email,
 body.bs-shell-on #pi-phone,
 body.bs-shell-on #pi-recovery {
@@ -510,13 +429,7 @@ body.bs-shell-on #pi-recovery {
   font-variant-numeric: tabular-nums;
 }
 body.bs-shell-on #pi-email { color: var(--bs-brand-ink) !important; }
-
-body.bs-shell-on .setting-hint {
-  font-size: 13px !important;
-  color: var(--bs-muted) !important;
-  line-height: 18px !important;
-  margin-top: 4px !important;
-}
+body.bs-shell-on .setting-hint { font-size: 13px !important; color: var(--bs-muted) !important; line-height: 18px !important; margin-top: 4px !important; }
 body.bs-shell-on .activity-time {
   font-family: var(--mono) !important;
   font-size: 12px !important;
@@ -526,109 +439,37 @@ body.bs-shell-on .activity-time {
   margin-top: 3px !important;
 }
 
-/* ── Storage Bar & Account Details Tiles ──────────────────────────────── */
-body.bs-shell-on .storage-bar {
-  height: 8px !important;
-  border-radius: 9999px !important;
-  background: var(--bs-subcard-highest) !important;
-  margin: 12px 0 8px !important;
-}
-body.bs-shell-on .storage-fill {
-  border-radius: 9999px !important;
-  background: var(--card-cyan) !important;
-  min-width: 6px;
-}
+/* ── Storage Bar & Account Details Tiles ── */
+body.bs-shell-on .storage-bar { height: 8px !important; border-radius: 9999px !important; background: var(--bs-subcard-highest) !important; margin: 12px 0 8px !important; }
+body.bs-shell-on .storage-fill { border-radius: 9999px !important; background: var(--card-cyan) !important; min-width: 6px; }
 body.bs-shell-on #home-storage-used,
 body.bs-shell-on #home-storage-limit,
 body.bs-shell-on #dp-storage-used,
-body.bs-shell-on #dp-storage-limit {
-  font-family: var(--mono) !important;
-  font-size: 12px !important;
-  font-weight: 500 !important;
-  font-variant-numeric: tabular-nums;
-}
+body.bs-shell-on #dp-storage-limit { font-family: var(--mono) !important; font-size: 12px !important; font-weight: 500 !important; font-variant-numeric: tabular-nums; }
 
-body.bs-shell-on summary {
-  min-height: 40px !important;
-  padding: 6px 4px !important;
-  font-family: var(--font-display) !important;
-  font-size: 16px !important;
-  font-weight: 500 !important;
-  color: var(--bs-ink) !important;
-}
-body.bs-shell-on .stat-grid {
-  display: flex !important;
-  flex-direction: column !important;
-  gap: 8px !important;
-  margin: 8px 0 0 !important;
-}
-body.bs-shell-on .stat {
-  border: 0 !important;
-  background: var(--bs-subcard-low) !important;
-  border-radius: 16px !important;
-  padding: 10px 14px !important;
-}
-body.bs-shell-on .stat-label {
-  font-size: 12px !important;
-  color: var(--bs-muted) !important;
-  font-weight: 600 !important;
-  letter-spacing: 0.3px !important;
-}
-body.bs-shell-on .stat-value {
-  font-family: var(--font-display) !important;
-  font-size: 15.5px !important;
-  font-weight: 500 !important;
-  color: var(--bs-ink) !important;
-  margin-top: 2px !important;
-  font-variant-numeric: tabular-nums;
-}
-body.bs-shell-on #home-stat-username {
-  font-family: var(--mono) !important;
-  font-size: 13px !important;
-}
+body.bs-shell-on summary { min-height: 40px !important; padding: 6px 4px !important; font-family: var(--font-display) !important; font-size: 16px !important; font-weight: 500 !important; color: var(--bs-ink) !important; }
+body.bs-shell-on .stat-grid { display: flex !important; flex-direction: column !important; gap: 8px !important; margin: 8px 0 0 !important; }
+body.bs-shell-on .stat { border: 0 !important; background: var(--bs-subcard-low) !important; border-radius: 16px !important; padding: 10px 14px !important; }
+body.bs-shell-on .stat-label { font-size: 12px !important; color: var(--bs-muted) !important; font-weight: 600 !important; letter-spacing: 0.3px !important; }
+body.bs-shell-on .stat-value { font-family: var(--font-display) !important; font-size: 15.5px !important; font-weight: 500 !important; color: var(--bs-ink) !important; margin-top: 2px !important; font-variant-numeric: tabular-nums; }
+body.bs-shell-on #home-stat-username { font-family: var(--mono) !important; font-size: 13px !important; }
 
-/* ── Profile Photo, Modals & Responsive Phone Layout ──────────────────── */
-body.bs-shell-on #pi-photo.avatar.lg {
-  width: 76px !important;
-  height: 76px !important;
-  font-family: var(--font-display) !important;
-  font-size: 26px !important;
-  font-weight: 500 !important;
-  background: var(--bs-brand) !important;
-  color: #ffffff !important;
-}
-body.bs-shell-on .modal {
-  background: var(--bs-subcard) !important;
-  border: 1px solid var(--bs-border) !important;
-  border-radius: 24px !important;
-  padding: 22px !important;
-  color: var(--bs-ink) !important;
-}
+/* ── Profile Photo, Modals & Responsive Phone Layout ── */
+body.bs-shell-on #pi-photo.avatar.lg { width: 76px !important; height: 76px !important; font-family: var(--font-display) !important; font-size: 26px !important; font-weight: 500 !important; background: var(--bs-brand) !important; color: #ffffff !important; }
+body.bs-shell-on .modal { background: var(--bs-subcard) !important; border: 1px solid var(--bs-border) !important; border-radius: 24px !important; padding: 22px !important; color: var(--bs-ink) !important; }
 body.bs-shell-on .modal-actions { background: var(--bs-subcard) !important; border-top: 1px solid var(--bs-subborder) !important; }
 body.bs-shell-on .modal-title { font-family: var(--font-display) !important; font-size: 20px !important; font-weight: 500 !important; color: var(--bs-ink) !important; }
 body.bs-shell-on .modal .input,
 body.bs-shell-on .modal .md-field input,
-body.bs-shell-on .modal .md-field select {
-  background: var(--bs-subcard-low) !important;
-  border: 1px solid var(--bs-border) !important;
-  border-radius: 14px !important;
-  color: var(--bs-ink) !important;
-}
+body.bs-shell-on .modal .md-field select { background: var(--bs-subcard-low) !important; border: 1px solid var(--bs-border) !important; border-radius: 14px !important; color: var(--bs-ink) !important; }
 body.bs-shell-on .modal .btn { min-height: 40px !important; padding: 8px 18px !important; font-size: 13.5px !important; font-weight: 600 !important; border-radius: 9999px !important; }
 
 @media (max-width: 767px) {
   body.bs-shell-on .me-content { padding: 8px 16px 28px !important; }
   body.bs-shell-on .dash-header,
   body.bs-shell-on .me-content .card,
-  body.bs-shell-on .account-details {
-    padding: 16px !important;
-    margin: 0 0 14px !important;
-    border-radius: 24px !important;
-  }
-  body.bs-shell-on .quick-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    gap: 12px !important;
-  }
+  body.bs-shell-on .account-details { padding: 16px !important; margin: 0 0 14px !important; border-radius: 24px !important; }
+  body.bs-shell-on .quick-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 12px !important; }
 }
 @media (max-width: 359px) {
   body.bs-shell-on .quick-grid { grid-template-columns: 1fr !important; }
