@@ -1,32 +1,40 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="referrer" content="no-referrer" />
   <title>Return to Bansify Accounts</title>
   <link rel="icon" href="/favicon.ico" />
+  <script src="/js/theme-init.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Source+Code+Pro:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/css/legacy/variables.css" />
   <link rel="stylesheet" href="/css/legacy/base.css" />
   <link rel="stylesheet" href="/css/legacy/components.css" />
   <link rel="stylesheet" href="/css/legacy/auth.css" />
 </head>
 <body>
-  <main class="auth-shell">
-    <div class="auth-container-modern" style="max-width:440px;margin:40px auto;padding:20px;text-align:center;">
-      <div class="auth-header-card">
-        <img src="/icon-192-maskable.png" alt="Bansify Accounts" width="56" height="56" />
-        <h1 class="auth-header-title" id="oauth-callback-title">Returning to Bansify Accounts</h1>
-        <p id="oauth-callback-message" role="status">Completing sign-in in your Android app…</p>
+  <div class="page">
+    <main class="main auth-shell" style="padding:0;">
+      <div class="auth-wrap">
+        <div class="auth-container-modern">
+          <div class="auth-header-card">
+            <div class="auth-logo-box">
+              <img src="/icon-192-maskable.png" alt="Bansify Accounts" class="auth-logo-img" width="56" height="56" />
+            </div>
+            <h1 class="auth-header-title" id="oauth-callback-title">Returning to Bansify Accounts</h1>
+            <p class="auth-header-desc" id="oauth-callback-message" role="status">Completing sign-in in your Android app…</p>
+          </div>
+          <a class="btn btn-primary btn-block btn-lg auth-btn-outside" id="oauth-open-app" href="/me" style="text-decoration:none;">
+            Open Bansify Accounts App
+          </a>
+          <a class="btn-secondary-auth" href="/me">Continue on the web instead</a>
+        </div>
       </div>
-      <p style="margin:20px 0;">
-        <a class="btn btn-primary" id="oauth-open-app" href="/me" style="display:inline-block;text-decoration:none;">
-          Open Bansify Accounts App
-        </a>
-      </p>
-      <p><a href="/me">Continue on the web instead</a></p>
-    </div>
-  </main>
+    </main>
+  </div>
   <script type="module" src="/oauth/callback/callback.js"></script>
 </body>
 </html>

@@ -355,9 +355,15 @@ body.bs-has-pane .bs-top {
   justify-content: center;
   gap: 14px;
   min-height: 100dvh;
-  position: relative;
-  background: #121118;
-  color: #e6e3ee;
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: var(--bs-canvas, #121118);
+  color: var(--bs-ink, #e6e3ee);
+}
+.me-loading.hidden { display: none !important; }
+body.bs-shell-on:has(#dash-root.hidden) :is(.bs-panel, .bs-top, .bs-dock) {
+  display: none !important;
 }
 
 /* ── Responsive Tablet & Mobile Expressive Drawer ──────────────────────── */

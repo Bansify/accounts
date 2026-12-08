@@ -40,6 +40,12 @@ img { max-width: 100%; }
 ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 999px; border: 2px solid var(--bg); }
 ::-webkit-scrollbar-thumb:hover { background: var(--text-faint); }
 
+.msym {
+  font-size: 20px; line-height: 1; display: inline-flex; align-items: center; justify-content: center;
+  width: 1em; height: 1em; overflow: hidden; white-space: nowrap; flex-shrink: 0; user-select: none;
+}
+.msym:not(:has(svg)) { color: transparent !important; }
+
 /* --------------------------------------------------------------- layout */
 .container {
   width: 100%;

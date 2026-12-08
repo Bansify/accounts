@@ -1,53 +1,108 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="referrer" content="no-referrer" />
   <title>Continue with Google — Bansify Accounts</title>
   <link rel="icon" href="/favicon.ico" />
+  <script src="/js/theme-init.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Source+Code+Pro:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/css/legacy/variables.css" />
   <link rel="stylesheet" href="/css/legacy/base.css" />
   <link rel="stylesheet" href="/css/legacy/components.css" />
   <link rel="stylesheet" href="/css/legacy/auth.css" />
+  <link rel="stylesheet" href="/signin/css/signin.css" />
 </head>
 <body>
-  <main class="auth-shell">
-    <div class="auth-container-modern" style="max-width:440px;margin:40px auto;padding:20px;">
-      <div class="auth-header-card">
-        <img src="/icon-192-maskable.png" alt="Bansify Accounts" width="56" height="56" />
-        <h1 class="auth-header-title" id="google-title">Continue with Google</h1>
-        <p id="google-message" role="status">Checking your Google verification…</p>
+  <div class="page">
+    <main class="main auth-shell" style="padding:0;">
+      <div class="auth-wrap">
+        <div class="auth-container-modern">
+          <div class="auth-header-card">
+            <div class="auth-logo-box">
+              <img src="/icon-192-maskable.png" alt="Bansify Accounts" class="auth-logo-img" width="56" height="56" />
+            </div>
+            <h1 class="auth-header-title" id="google-title">Continue with Google</h1>
+            <p class="auth-header-desc" id="google-message" role="status">Checking your Google verification…</p>
+          </div>
+
+          <p id="google-error" class="text-danger google-error-banner" role="alert"></p>
+
+          <form id="google-chooser" class="google-auth-form" hidden>
+            <div class="chooser-list" id="google-account-list" aria-label="Linked Bansify accounts"></div>
+            <button type="button" class="chooser-row chooser-add" id="google-add-new">
+              <span class="acct-plus" aria-hidden="true">+</span><span>Add new account</span>
+            </button>
+          </form>
+
+          <form id="google-onboarding" class="google-auth-form" hidden>
+            <p class="google-passwordless-note">No password will be created. You can add one later in Security.</p>
+            <div class="google-name-grid">
+              <div class="auth-field-group">
+                <label class="auth-field-label" for="google-first">First name</label>
+                <div class="btn-field-box">
+                  <input class="input" id="google-first" placeholder="First name" autocomplete="given-name" maxlength="100" required />
+                </div>
+              </div>
+              <div class="auth-field-group">
+                <label class="auth-field-label" for="google-last">Last name</label>
+                <div class="btn-field-box">
+                  <input class="input" id="google-last" placeholder="Last name" autocomplete="family-name" maxlength="100" required />
+                </div>
+              </div>
+            </div>
+            <div class="auth-field-group">
+              <label class="auth-field-label" for="google-username">Bansify username</label>
+              <div class="btn-field-box">
+                <input class="input mono" id="google-username" placeholder="username" autocomplete="username" minlength="3" maxlength="24" pattern="[a-z0-9]{3,24}" required />
+              </div>
+              <p id="google-address" class="google-address-preview"></p>
+            </div>
+            <div class="auth-field-group">
+              <label class="auth-field-label" for="google-gender">Gender (optional)</label>
+              <div class="btn-field-box">
+                <select class="input" id="google-gender"><option value="">Not set</option><option>Male</option><option>Female</option><option>Other</option><option>Rather not say</option></select>
+              </div>
+            </div>
+            <div class="google-recovery-card">
+              <p id="google-recovery-address" class="google-recovery-pill"></p>
+              <label class="google-check-row"><input type="checkbox" id="google-confirm-recovery" required /><span>Use this Google email as my recovery email.</span></label>
+              <p class="google-disclosure">Recovery through this address is not an independent fallback if you lose access to Google. Google-only accounts use Google or a registered passkey to sign in. Email password recovery requires an added password and a verified recovery address. Third-party email addresses may need separate verification.</p>
+              <p class="google-disclosure">Your chosen Bansify address does not automatically create a mailbox.</p>
+            </div>
+            <label class="google-check-row google-terms-card"><input type="checkbox" id="google-terms" required /><span>I agree to the <a href="/terms/" target="_blank" rel="noopener" class="accent-link">Terms</a> and <a href="/privacy/" target="_blank" rel="noopener" class="accent-link">Privacy Policy</a>.</span></label>
+            <button class="btn btn-primary btn-block btn-lg auth-btn-outside" type="submit" id="google-create">Create account</button>
+            <button type="button" class="btn-secondary-auth" id="google-choose-back" hidden>Back to accounts</button>
+          </form>
+
+          <form id="google-mfa" class="google-auth-form" hidden>
+            <div class="auth-field-group">
+              <label class="auth-field-label" for="google-mfa-code">Authenticator or unused recovery code</label>
+              <div class="btn-field-box">
+                <input class="input mono" id="google-mfa-code" placeholder="6-digit or recovery code" autocomplete="one-time-code" maxlength="128" required />
+              </div>
+            </div>
+            <button class="btn btn-primary btn-block btn-lg auth-btn-outside" type="submit" id="google-verify">Verify</button>
+          </form>
+
+          <a href="/signin/" class="btn-secondary-auth google-back-link">Back to sign in</a>
+
+          <div class="auth-info-card" data-nosnippet>
+            <p class="auth-terms-text">
+              By using <a href="https://bansify.com" target="_blank" rel="noopener noreferrer" class="accent-link">Bansify Accounts</a>, you agree to our <a href="/terms" class="accent-link">Terms of Service</a> &amp; <a href="/privacy" class="accent-link">Privacy Policy</a>.
+            </p>
+            <div class="auth-divider-line"></div>
+            <div class="auth-atmanirbhar-text">
+              Made in India ❤️ Made For India
+            </div>
+          </div>
+        </div>
       </div>
-      <p id="google-error" class="text-danger" role="alert"></p>
-      <form id="google-chooser" hidden>
-        <div class="chooser-list" id="google-account-list" aria-label="Linked Bansify accounts"></div>
-        <button type="button" class="chooser-row chooser-add" id="google-add-new">
-          <span class="acct-plus" aria-hidden="true">+</span><span>Add new account</span>
-        </button>
-      </form>
-      <form id="google-onboarding" hidden>
-        <p>No password will be created. You can add one later in Security.</p>
-        <div class="auth-field-group"><label for="google-first">First name</label><input class="input" id="google-first" autocomplete="given-name" maxlength="100" required /></div>
-        <div class="auth-field-group"><label for="google-last">Last name</label><input class="input" id="google-last" autocomplete="family-name" maxlength="100" required /></div>
-        <div class="auth-field-group"><label for="google-username">Bansify username</label><input class="input" id="google-username" autocomplete="username" minlength="3" maxlength="24" pattern="[a-z0-9]{3,24}" required /><p id="google-address"></p></div>
-        <div class="auth-field-group"><label for="google-gender">Gender (optional)</label><select class="input" id="google-gender"><option value="">Not set</option><option>Male</option><option>Female</option><option>Other</option><option>Rather not say</option></select></div>
-        <p id="google-recovery-address"></p>
-        <label><input type="checkbox" id="google-confirm-recovery" required /> Use this Google email as my recovery email.</label>
-        <p>Recovery through this address is not an independent fallback if you lose access to Google. Google-only accounts use Google or a registered passkey to sign in. Email password recovery requires an added password and a verified recovery address. Third-party email addresses may need separate verification.</p>
-        <p>Your chosen Bansify address does not automatically create a mailbox.</p>
-        <label><input type="checkbox" id="google-terms" required /> I agree to the <a href="/terms/" target="_blank" rel="noopener">Terms</a> and <a href="/privacy/" target="_blank" rel="noopener">Privacy Policy</a>.</label>
-        <p><button class="btn btn-primary" type="submit" id="google-create">Create account</button></p>
-        <button type="button" class="btn btn-text" id="google-choose-back" hidden>Back to accounts</button>
-      </form>
-      <form id="google-mfa" hidden>
-        <label for="google-mfa-code">Authenticator or unused recovery code</label>
-        <input class="input" id="google-mfa-code" autocomplete="one-time-code" maxlength="128" required />
-        <button class="btn btn-primary" type="submit" id="google-verify">Verify</button>
-      </form>
-      <p><a href="/signin/">Back to sign in</a></p>
-    </div>
-  </main>
+    </main>
+  </div>
   <script type="module" data-auth-entry="google" src="/assets/auth/google-AJ2GLVBJ.js"></script>
 </body>
 </html>

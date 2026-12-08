@@ -37,26 +37,24 @@ img { max-width: 100%; }
   border-radius: 6px;
 }
 
-/* Material Symbols Outlined icon font.
-   Usage: <span class="msym">home</span> */
+/* Local SVG icon slot (.msym — hydrated by /js/icons.js with zero FOUC) */
 .msym {
-  font-family: 'Material Symbols Outlined';
+  font-family: inherit;
   font-weight: normal;
   font-style: normal;
   font-size: 20px;
   line-height: 1;
-  letter-spacing: normal;
-  text-transform: none;
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1em;
+  height: 1em;
+  overflow: hidden;
   white-space: nowrap;
-  word-wrap: normal;
-  direction: ltr;
-  -webkit-font-feature-settings: 'liga';
-  -webkit-font-smoothing: antialiased;
-  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  flex-shrink: 0;
   user-select: none;
 }
-.msym.fill { font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+.msym:not(:has(svg)) { color: transparent !important; }
 
 /* --------------------------------------------------------------- layout */
 .container {
