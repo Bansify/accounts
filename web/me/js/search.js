@@ -36,8 +36,6 @@ export function initSearch() {
       else if (row) { row.closest('details')?.setAttribute('open', ''); row.focus({ preventScroll: true }); }
       const dialogs = await import('./dialogs.js'); if (valid()) dialogs.openDialog(item.dialog);
     } else if (item.action === 'google') { const module = await import('./google-settings.js'); if (valid()) module.openGoogleSettings(); }
-    else if (item.action === 'passkeys') { const module = await import('./passkey-settings.js'); if (valid()) module.openPasskeySettings(); }
-    else if (item.action === 'mfa') { const module = await import('./mfa-settings.js'); if (valid()) module.openMfaSettings(); }
   }
   function render() {
     matches = findSettings(input.value); active = -1;
@@ -47,7 +45,7 @@ export function initSearch() {
       `<button type="button" role="option" aria-selected="false" tabindex="-1" id="setting-result-${i}" class="me-search-item" data-search-index="${i}">
         <span class="msym">${item.icon}</span><span><span class="me-search-item-title">${escapeHtml(item.title)}</span>
         <span class="me-search-item-sub">${escapeHtml(item.sub)}</span></span></button>`).join('') :
-      '<div class="me-search-empty" role="option" aria-disabled="true">No settings found. Try “password”, “2FA” or “devices”.</div>';
+      '<div class="me-search-empty" role="option" aria-disabled="true">No settings found. Try “password”, “Google” or “devices”.</div>';
     const status = document.getElementById('search-status'); if (status) status.textContent = matches.length ? `${matches.length} settings found. Use arrow keys and Enter to choose.` : 'No settings found.';
     results.classList.remove('hidden'); input.setAttribute('aria-expanded', 'true');
   }

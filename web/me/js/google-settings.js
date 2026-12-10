@@ -2,7 +2,6 @@
 import { stageConfirmation } from './modal-shell.js';
 import { modal, el, getDialogUser, notifyUpdated } from './dialogs.js';
 import { credentialField, securityPost } from './security-credential.js';
-import { mfaActionField, mfaActionCode } from '../../js/mfa-ui.js';
 import { googleApi } from '../../js/google-auth.js';
 import { escapeHtml, toast, formatDate } from '../../js/common.js';
 import { bindFormSubmit } from '../../js/form-submit.js';
@@ -32,10 +31,10 @@ export async function openGoogleSettings() {
   const root = modal({ title: 'Google accounts',
     sub: 'Each connected Google account can sign in to this same Bansify Account. Connect only accounts you control.',
     body: `<form id="google-method-form"><p>Review methods → Verify this account → Choose a Google account → Return here to confirm the connection.</p>${!available ? '<p role="status">Google linking is not available on this site right now. Existing methods are unchanged; try again later or use another registered method.</p>' : ''}${rows || '<p>No Google accounts connected.</p>'}
-      <p>${links.length} of ${limit} Google accounts connected. Your Bansify MFA still applies.</p>
-      ${!passwordSet && links.length === 1 ? '<p>Add a password before removing the last Google account. A passkey can sign in, but cannot yet verify security-setting changes on its own.</p>' : ''}
+      <p>${links.length} of ${limit} Google accounts connected.</p>
+      ${!passwordSet && links.length === 1 ? '<p>Add a password before removing the last Google account.</p>' : ''}
       <p>Removing a method signs out other devices and invalidates pending security proofs. It does not change your recovery email. A removed Google email can still receive password-reset messages if it remains your recovery address. Change that address separately if it is compromised.</p>
-      ${credentialField(account, 'google-method-password')}${mfaActionField(owner, 'google-method-mfa')}
+      ${credentialField(account, 'google-method-password')}
       <p id="google-method-error" class="text-danger" role="alert"></p>
       <button type="submit" class="btn btn-primary" id="google-method-add" ${links.length >= limit || !available ? 'disabled' : ''}>Add Google account</button>
       </form>`,
@@ -44,8 +43,7 @@ export async function openGoogleSettings() {
   const current = () => owner.id === getDialogUser()?.id && selector === parsePageAuthuser() &&
     root.dataset.dialogGeneration === generation;
   const fail = message => { if (current()) el('google-method-error').textContent = message; };
-  const proof = () => ({ expected_user_id: owner.id, current_password: el('google-method-password').value,
-    mfa_code: mfaActionCode('google-method-mfa') });
+  const proof = () => ({ expected_user_id: owner.id, current_password: el('google-method-password').value });
   const run = bindFormSubmit(el('google-method-form'), async () => {
     if (!current() || links.length >= limit || !available) return;
     fail('');

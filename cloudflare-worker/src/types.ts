@@ -64,10 +64,8 @@ export interface Env {
   TRUSTED_APPS_SIGNING_JWK?: string;
   TRUSTED_APPS_KEY_ID?: string;
   RESEND_API_KEY?: string;
-  MFA_ENCRYPTION_KEY?: string;
   GOOGLE_CLIENT_ID?: string;
   GOOGLE_CLIENT_SECRET?: string;
-  WEBAUTHN_RP_ID?: string;
   SSO_PROXY_TOKEN?: string;
   MAIL_INTERNAL_TOKEN?: string;
 }

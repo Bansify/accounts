@@ -4,8 +4,6 @@ import { getActivity, getAuthorizations } from '../store.js';
 import { beginView } from '../view-context.js';
 import { renderActivity, SECURITY_TYPES } from './activity.js';
 import { setDialogUser, dialogPassword } from '../dialogs.js';
-import { openPasskeySettings } from '../passkey-settings.js';
-import { openMfaSettings } from '../mfa-settings.js';
 import { initSessionActions } from './sessions.js';
 import { loadSecurityOverview } from '../security-overview.js';
 import { fullDate } from '../display-data.js';
@@ -25,8 +23,6 @@ export function initSecurity(currentUser, cb) {
     document.querySelectorAll('#section-security [data-dialog="password"]').forEach(row => row.addEventListener('click', dialogPassword));
     document.querySelectorAll('#section-security [data-dialog="recovery"]').forEach(row => row.addEventListener('click', () => import('../dialogs.js').then(m => m.openDialog('recovery'))));
     document.getElementById('btn-google-settings')?.addEventListener('click', () => import('../google-settings.js').then(m => m.openGoogleSettings()));
-    document.getElementById('btn-passkey-settings')?.addEventListener('click', openPasskeySettings);
-    document.getElementById('btn-mfa-settings')?.addEventListener('click', openMfaSettings);
     initSessionActions();
   }
   syncSecurityUser(currentUser);
@@ -42,15 +38,13 @@ export function refreshRows() {
   const password = document.querySelector('#section-security [data-dialog="password"]');
   const label = password?.querySelector('.setting-label'), value = password?.querySelector('.setting-value');
   if (label) label.textContent = user.has_password === false ? 'Add password' : 'Change password';
-  if (value && user.has_password === false) value.textContent = 'No password added. Use your registered Google account or passkey.';
+  if (value && user.has_password === false) value.textContent = 'No password added. Use your connected Google account to sign in.';
   else if (value && !value.querySelector('#sec-pw-last')) value.innerHTML = 'Last recorded change: <span id="sec-pw-last"></span>';
   const set = (id, text) => { const node = document.getElementById(id); if (node) node.textContent = text; };
   set('security-account-context', `Settings for ${gothwadEmail(user.username)}. Changes affect this account, not other signed-in accounts.`);
   set('sec-pw-last', fullDate(user.password_changed_at));
   set('sec-recovery', user.recovery_email || 'Not set');
   set('sec-recovery-status', !user.recovery_email ? '' : user.recovery_email_verified === true ? 'Verified' : user.recovery_email_verified === false ? 'Not verified' : 'Verification status unavailable');
-  set('sec-mfa-status', user.two_factor_enabled === true ? 'Authenticator enabled · Checking recovery codes…' : 'Checking authenticator availability…');
-  set('sec-mfa-badge', user.two_factor_enabled === true ? 'On' : 'Checking');
 }
 export function loadMethodSummary() { return loadSecurityOverview(user); }
 export function markPasswordChanged() { refreshRows(); }

@@ -9,11 +9,9 @@ import { formatProfileBirthday } from '../web/me/js/profile-date.js';
 import { syncMeBrowserUrl } from '../web/js/authuser.js';
 
 test('Home suggestions are actionable, optional and never treat passwordless or missing profile data as insecure', () => {
-  const items = homeRecommendations({ has_password: false, google_linked: true, two_factor_enabled: false });
-  assert.equal(items.length, 2);
+  const items = homeRecommendations({ has_password: false, google_linked: true });
+  assert.equal(items.length, 1);
   assert.equal(items[0].dialog, 'recovery');
-  assert.equal(items[1].target, 'btn-mfa-settings');
-  assert.match(items[1].detail, /optional/);
   assert.doesNotMatch(JSON.stringify(items), /birthday|gender|password|score|looks secure/i);
   assert.equal(homeRecommendations({ recovery_email: 'review@example.test', recovery_email_verified: true }).length, 0);
   assert.match(homeRecommendations({ recovery_email: 'review@example.test' })[0].detail, /not confirmed/);
@@ -31,12 +29,11 @@ test('storage starts at exactly zero, preserves fractional usage and does not fa
 });
 
 test('settings synonyms lead to real exact controls without adding unsupported settings', () => {
-  for (const [query, target] of [['2fa', 'btn-mfa-settings'], ['MFA', 'btn-mfa-settings'], ['two factor', 'btn-mfa-settings'], ['sessions', 'device-list'], ['quota', 'dp-storage-card'], ['download export', 'btn-export'], ['mailbox', 'pi-email']]) {
+  for (const [query, target] of [['sessions', 'device-list'], ['quota', 'dp-storage-card'], ['download export', 'btn-export'], ['mailbox', 'pi-email']]) {
     assert.equal(findSettings(query)[0]?.target, target, query);
   }
   assert.equal(findSettings('birthday')[0].dialog, 'dob');
   assert.equal(findSettings('avatar')[0].dialog, 'photo');
-  assert.equal(findSettings('fingerprint')[0].action, 'passkeys');
   assert.equal(findSettings('gmail')[0].action, 'google');
   assert.deepEqual(findSettings(''), []); assert.deepEqual(findSettings('nonexistent-setting'), []);
   const html = readFileSync('web/me/index.html', 'utf8');

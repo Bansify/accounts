@@ -7,7 +7,6 @@
  */
 import { credentialField, securityPost } from './security-credential.js';
 import { api } from '../../js/api.js';
-import { mfaActionField, mfaActionCode } from '../../js/mfa-ui.js';
 import { toast, escapeHtml, setBusy } from '../../js/common.js';
 import { modal, closeDialog, configureModalOwner } from './modal-shell.js';
 import { bindDialogForm } from './dialog-form.js';
@@ -120,13 +119,13 @@ function dialogPhone() {
     title: 'Phone number',
     sub: 'Verify your identity to change this sign-in identifier. Phone ownership is not verified.',
     body: field('dlg-phone', 'Phone number', { type: 'tel', value: currentUser.phone_number || '', placeholder: '+91 98765 43210' }) +
-      credentialField(currentUser, 'dlg-phone-password') + mfaActionField(currentUser, 'dlg-phone-mfa'),
+      credentialField(currentUser, 'dlg-phone-password'),
     actions:
       '<button type="button" class="btn btn-text" id="dlg-clear" style="margin-right:auto;color:var(--danger);">Remove</button>' +
       '<button type="button" class="btn btn-primary" id="dlg-save">Save</button>',
   });
   el('dlg-phone').focus();
-  const proof = () => ({ current_password: el('dlg-phone-password').value, mfa_code: mfaActionCode('dlg-phone-mfa') });
+  const proof = () => ({ current_password: el('dlg-phone-password').value });
   bindDialogForm({ read: () => ({ phone_number: el('dlg-phone').value.trim() }), submit: body => post('/auth/update-profile', { ...body, ...proof() }), success: 'Phone number updated' });
   bindDialogForm({ buttonId: 'dlg-clear', read: () => ({ phone_number: '' }), unchanged: false,
     submit: body => post('/auth/update-profile', { ...body, ...proof() }), success: 'Phone number removed' });
@@ -140,13 +139,13 @@ function dialogRecovery() {
     title: 'Recovery email',
     sub: 'Verify your identity and the replacement address. Your current recovery email stays active until verification.',
     body: field('dlg-recovery', 'Replacement recovery email', { type: 'email', value: '', placeholder: 'yourname@example.com' }) +
-      credentialField(currentUser, 'dlg-recovery-password') + mfaActionField(currentUser, 'dlg-recovery-mfa'),
+      credentialField(currentUser, 'dlg-recovery-password'),
     actions: '<button type="button" class="btn btn-primary" id="dlg-save">Send verification</button>',
   });
   el('dlg-recovery').focus();
   bindDialogForm({ read: () => ({ recovery_email: el('dlg-recovery').value.trim() }), unchanged: false,
     validate: body => !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(body.recovery_email) ? { message: 'Enter a valid recovery email address.', fields: ['dlg-recovery'] } : null,
-    submit: body => post('/auth/recovery-email/request', { ...body, current_password: el('dlg-recovery-password').value, mfa_code: mfaActionCode('dlg-recovery-mfa') }),
+    submit: body => post('/auth/recovery-email/request', { ...body, current_password: el('dlg-recovery-password').value }),
     success: 'Verification sent. Your current recovery address changes only after confirmation.' });
 }
 

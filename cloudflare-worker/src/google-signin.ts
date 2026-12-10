@@ -5,7 +5,6 @@ import { GENDER_VALUES, isValidNewUsername, json, readJson, RESERVED_USERNAMES }
 import { randomToken } from './crypto.ts';
 import { googleTicket, NO_PASSWORD_PREFIX } from './google-proofs.ts';
 import { GOOGLE_ISSUER } from './google-oidc.ts';
-import { beginMfaSignIn } from './mfa-login.ts';
 import { completeSignIn } from './signin-session.ts';
 import { inspectBrowserAccounts } from './browser-slots.ts';
 import { logActivity } from './users.ts';
@@ -97,14 +96,10 @@ export async function handleGoogleFinish(request: Request, db: D1Database, env: 
   }
   const credentials = { userId: account.id, username: account.username, passwordHash: account.password_hash };
   const options = { remember: !!ticket.remember_me, addMode: !!ticket.add_mode };
-  // Google authentication is a first factor, never a replacement for local MFA.
-  const mfa = await beginMfaSignIn(db, credentials, options);
-  if (mfa) return wrap(mfa);
   return completeSignIn(request, db, env, credentials, options, wrap, {
-    statements: [], version: null, method: 'google',
+    statements: [], method: 'google',
     sql: `EXISTS (SELECT 1 FROM auth_google_tickets WHERE token_hash = ? AND used_by = ?)
-      AND EXISTS (SELECT 1 FROM auth_google_methods WHERE issuer = ? AND subject = ? AND user_id = ?)
-      AND NOT EXISTS (SELECT 1 FROM auth_mfa_factors WHERE user_id = ? AND enabled = 1)`,
-    bindings: [ticket.token_hash, marker, GOOGLE_ISSUER, ticket.subject, account.id, account.id],
+      AND EXISTS (SELECT 1 FROM auth_google_methods WHERE issuer = ? AND subject = ? AND user_id = ?)`,
+    bindings: [ticket.token_hash, marker, GOOGLE_ISSUER, ticket.subject, account.id],
   });
 }

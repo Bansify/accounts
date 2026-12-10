@@ -99,13 +99,3 @@ test('router enforces discovery throttling while health and identity bootstrap s
     assert.equal(authRateLimitPolicy('GET', route), null);
   }
 });
-
-
-test('all passkey writes share a durable IP bucket; reads stay outside the proof limiter', () => {
-  for (const route of ['/auth/passkeys/login/options', '/auth/passkeys/login/verify',
-    '/auth/passkeys/register/options', '/auth/passkeys/register/verify', '/auth/passkeys/delete']) {
-    assert.deepEqual(authRateLimitPolicy('POST', route), { group: 'passkeys', limit: 30, seconds: 300 });
-    assert.equal(authRateLimitPolicy('GET', route), null);
-  }
-  assert.equal(authRateLimitPolicy('GET', '/auth/passkeys/list'), null);
-});

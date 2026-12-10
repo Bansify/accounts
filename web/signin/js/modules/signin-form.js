@@ -5,7 +5,6 @@ import { bindFormSubmit } from '../../../js/form-submit.js';
  * Preserves `?add=1` when appending a new account slot via `POST /api/auth/signin?add=1`.
  */
 
-import { performPasskey, passkeysSupported } from '../../../js/passkeys.js';
 import { api, clearTokens } from '../../../js/api.js';
 import { setBusy, toast } from '../../../js/common.js';
 import { safeNextUrl } from '../../../js/accounts.js';
@@ -73,46 +72,14 @@ export function initSigninForm(showAlert, hideAlert) {
   let runAction;
   let currentStep = 'identifier';
   let verifiedIdentifier = '';
-  let mfaChallenge = null;
-  const mfaStep = document.getElementById('step-mfa');
-  const mfaInput = document.getElementById('signin-mfa-code');
   function complete(data) {
-    mfaChallenge = null;
-    if (mfaInput) mfaInput.value = '';
     toast(`Welcome back, ${data.user.first_name || data.user.username}!`);
     const authuser = Number.isInteger(data.authuser) ? data.authuser : 0;
     const defaultMe = mePathForAuthuser(authuser);
     const next = new URLSearchParams(location.search).get('next');
     location.href = !next || isInternalAccountHubPath(next) ? defaultMe : safeNextUrl(next, defaultMe);
   }
-  const passkeyButton = document.getElementById('signin-passkey');
-  const passkeyOptions = document.getElementById('signin-passkey-options');
   const googleOptions = document.getElementById('google-entry-options');
-  if (passkeyButton) {
-    passkeyButton.classList.add('hidden');
-    passkeyButton.disabled = !passkeysSupported();
-    passkeyButton.addEventListener('click', () => {
-      if (currentStep !== 'password') return;
-      return runAction(async (_event, isCurrent) => {
-        const val = validateIdentifier(verifiedIdentifier || identifierInput?.value);
-        if (!val.ok) return showAlert('alert-signin', val.error);
-        setBusy(passkeyButton, true, 'Verifying...');
-        try {
-          const prepared = await api.post('/auth/passkeys/login/options', { identifier: val.identifier,
-            remember: true, add: new URLSearchParams(location.search).get('add') === '1' });
-          if (!prepared.ok) return showAlert('alert-signin', 'No available passkey. Try your password or another device.');
-          const response = await performPasskey(prepared.data.options);
-          const verified = await api.post('/auth/passkeys/login/verify', { challenge: prepared.data.challenge, response });
-          if (!verified.ok) return showAlert('alert-signin', verified.error || 'Passkey verification failed.');
-          if (!isCurrent()) return;
-          complete(verified.data);
-          return true;
-        } catch { showAlert('alert-signin', 'Passkey verification was cancelled or failed. Your password is still available.'); }
-        finally { setBusy(passkeyButton, false); }
-      });
-    });
-  }
-  document.getElementById('signin-mfa-restart')?.addEventListener('click', () => goToIdentifierStep());
 
   function setFieldError(msg) {
     if (identifierNote) {
@@ -131,16 +98,11 @@ export function initSigninForm(showAlert, hideAlert) {
 
   function goToIdentifierStep() {
     currentStep = 'identifier';
-    mfaChallenge = null;
-    if (mfaStep) mfaStep.classList.add('hidden');
-    if (mfaInput) mfaInput.value = '';
     if (passwordInput) { passwordInput.value = ''; passwordInput.required = true; }
     hideAlert('alert-signin');
     setFieldError(null);
     if (identifierStep) identifierStep.classList.remove('hidden');
     if (passwordStep) passwordStep.classList.add('hidden');
-    if (passkeyButton) passkeyButton.classList.add('hidden');
-    passkeyOptions?.classList.add('hidden');
     googleOptions?.classList.remove('hidden');
     if (btnText) btnText.textContent = 'Next';
     if (identifierInput) identifierInput.focus();
@@ -187,8 +149,6 @@ export function initSigninForm(showAlert, hideAlert) {
 
     if (identifierStep) identifierStep.classList.add('hidden');
     if (passwordStep) passwordStep.classList.remove('hidden');
-    if (passkeyButton) passkeyButton.classList.remove('hidden');
-    passkeyOptions?.classList.remove('hidden');
     googleOptions?.classList.add('hidden');
     if (btnText) btnText.textContent = 'Sign In';
     if (passwordInput) passwordInput.focus();
@@ -224,16 +184,6 @@ export function initSigninForm(showAlert, hideAlert) {
   runAction = bindFormSubmit(form, async (_event, isCurrent) => {
     hideAlert('alert-signin');
 
-    if (currentStep === 'mfa') {
-      if (!mfaChallenge || !mfaInput?.value.trim()) return showAlert('alert-signin', 'Enter your verification code.');
-      setBusy(btn, true, 'Verifying...');
-      const verified = await api.post('/auth/mfa/verify', { challenge: mfaChallenge, code: mfaInput.value.trim() });
-      setBusy(btn, false);
-      if (!verified.ok) return showAlert('alert-signin', verified.error || 'Verification failed.');
-      if (!isCurrent()) return;
-      complete(verified.data);
-      return true;
-    }
     if (currentStep === 'identifier') {
       await goToPasswordStep(isCurrent);
       return;
@@ -271,19 +221,6 @@ export function initSigninForm(showAlert, hideAlert) {
       return showAlert('alert-signin', msg);
     }
 
-    if (res.data.mfa_required) {
-      mfaChallenge = res.data.challenge;
-      currentStep = 'mfa';
-      googleOptions?.classList.add('hidden');
-      passkeyOptions?.classList.add('hidden');
-      passwordInput.value = '';
-      passwordInput.required = false;
-      passwordStep?.classList.add('hidden');
-      mfaStep?.classList.remove('hidden');
-      if (btnText) btnText.textContent = 'Verify';
-      mfaInput?.focus();
-      return;
-    }
     complete(res.data);
     return true;
   });

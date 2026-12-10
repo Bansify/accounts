@@ -33,7 +33,7 @@ export function presentUser(profile: Record<string, any> | null | undefined, env
     avatar_url: resolveAvatarUrl(profile.avatar_url, env),
     date_of_birth: profile.date_of_birth || null,
     gender: profile.gender || null,
-    two_factor_enabled: !!profile.two_factor_enabled,
+    two_factor_enabled: false,
     has_password: profile.has_password !== 0 && profile.has_password !== false,
     google_linked: !!profile.google_linked,
     storage_used_bytes: Number(profile.storage_used_bytes || 0),

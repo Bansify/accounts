@@ -22,8 +22,6 @@ export async function googleTicket(request: Request, db: D1Database, purpose = '
 export const liveGoogleSession = `EXISTS (SELECT 1 FROM users u JOIN user_sessions s ON s.user_id = u.id
   WHERE u.id = auth_google_tickets.user_id AND s.id = auth_google_tickets.session_id
     AND u.password_hash = auth_google_tickets.password_snapshot)
-  AND (SELECT version FROM auth_mfa_factors WHERE user_id = auth_google_tickets.user_id AND enabled = 1)
-    IS auth_google_tickets.factor_version
   AND EXISTS (SELECT 1 FROM auth_google_ticket_guards g WHERE g.token_hash = auth_google_tickets.token_hash
     AND g.links_snapshot = ${googleLinksSnapshot('auth_google_tickets.user_id')})
   AND EXISTS (SELECT 1 FROM auth_google_methods m WHERE m.user_id = auth_google_tickets.user_id

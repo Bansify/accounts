@@ -1,22 +1,11 @@
-/** Final UI phases: real metadata distinctions, bounded catalogs, account races and local QR encoding. */
+/** Final UI phases: real metadata distinctions, bounded catalogs and account races. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import jsQR from 'jsqr';
-import { qrcode } from '../web/vendor/qrcode.js';
-import { factorState, fullDate, orderSessions, permissionLabel } from '../web/me/js/display-data.js';
+import { fullDate, orderSessions, permissionLabel } from '../web/me/js/display-data.js';
 import { buildAppGroups, safeAppUrl } from '../web/me/js/catalog-view.js';
 import { bindViewAccount, captureView, beginView, invalidateViews } from '../web/me/js/view-context.js';
 import { getActivity, getAuthorizations, resetMeStore } from '../web/me/js/store.js';
-
-test('authenticator Off, On, unavailable, unknown and failed status are not conflated', () => {
-  assert.equal(factorState({ ok: true, data: { enabled: false, enrollment_available: true } }).label, 'Off');
-  assert.equal(factorState({ ok: true, data: { enabled: false, enrollment_available: false } }).label, 'Unavailable');
-  assert.equal(factorState({ ok: false }).label, 'Unavailable');
-  assert.equal(factorState({ ok: true, data: {} }).label, 'Unknown');
-  const enabled = factorState({ ok: true, data: { enabled: true, enrollment_available: false, recovery_codes_remaining: 0 } });
-  assert.equal(enabled.label, 'On'); assert.match(enabled.detail, /^0 unused/);
-});
 
 test('sessions put the current browser session first without inventing start times', () => {
   const rows = [{ id: 'latest', last_active: '2026-11-06T10:00:00Z' }, { id: 'current', is_current: true }, { id: 'older', last_active: '2026-10-01T10:00:00Z' }];
@@ -74,23 +63,6 @@ test('failed requests are not cached as empty successful histories or grants', a
   globalThis.fetch = async () => { count++; return count === 1 ? Response.json({ error: 'Temporary failure' }, { status: 503 }) : Response.json({ connected: [{ app_id: 'actual' }] }); };
   await assert.rejects(getAuthorizations(), /Temporary failure/);
   assert.equal((await getAuthorizations()).connected[0].app_id, 'actual'); assert.equal(count, 2);
-});
-
-test('local MFA QR encoder is independently decodable and does not require a QR network service', () => {
-  const uri = 'otpauth://totp/Accounts:review%40example.test?secret=JBSWY3DPEHPK3PXP&issuer=Accounts&algorithm=SHA1&digits=6&period=30';
-  const qr = qrcode(0, 'M'); qr.addData(uri); qr.make();
-  const count = qr.getModuleCount(), scale = 6, border = 4, size = (count + border * 2) * scale;
-  const pixels = new Uint8ClampedArray(size * size * 4).fill(255);
-  for (let y = 0; y < count; y++) for (let x = 0; x < count; x++) if (qr.isDark(y, x)) {
-    for (let j = 0; j < scale; j++) for (let i = 0; i < scale; i++) {
-      const offset = (((y + border) * scale + j) * size + (x + border) * scale + i) * 4;
-      pixels[offset] = pixels[offset + 1] = pixels[offset + 2] = 0;
-    }
-  }
-  assert.equal(jsQR(pixels, size, size)?.data, uri);
-  const source = readFileSync('web/me/js/mfa-settings.js', 'utf8');
-  assert.match(source, /qr.addData\(enrollment.otpauth_uri\)/);
-  assert.doesNotMatch(source, /https?:\/\/|localStorage|sessionStorage|console\.log/);
 });
 
 test('destructive, export and storage copy discloses actual Accounts-only limits', () => {

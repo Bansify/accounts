@@ -1,7 +1,6 @@
 /** Search describes only available settings, with explicit destinations and common synonyms. */
 export const SETTINGS_INDEX = [
-  { title: 'Google accounts', sub: 'Security · Sign-in methods', keywords: 'gmail connect linked google login', icon: 'account_circle', section: 'security', shellTab: 'security', target: 'btn-google-settings', action: 'google' },
-  { title: 'Passkeys', sub: 'Security · Sign-in methods', keywords: 'fingerprint face biometric security key passwordless', icon: 'key', section: 'security', shellTab: 'security', target: 'btn-passkey-settings', action: 'passkeys' },
+  { title: 'Google sign-in', sub: 'Security · Connected Google account', keywords: 'gmail connect linked google login', icon: 'account_circle', section: 'security', shellTab: 'security', target: 'btn-google-settings', action: 'google' },
   { title: 'Change your name', sub: 'Profile & photo · Profile', keywords: 'first last surname display name', icon: 'person', section: 'personal', shellTab: 'personal', dialog: 'name' },
   { title: 'Change your photo', sub: 'Profile & photo · Profile', keywords: 'avatar picture image crop profile', icon: 'photo_camera', section: 'personal', shellTab: 'personal', dialog: 'photo' },
   { title: 'Date of birth', sub: 'Profile & photo · Optional details', keywords: 'birthday dob age birth date', icon: 'cake', section: 'personal', shellTab: 'personal', dialog: 'dob' },
@@ -10,7 +9,6 @@ export const SETTINGS_INDEX = [
   { title: 'Recovery email', sub: 'Contact info · Account recovery', keywords: 'backup email address verify recovery', icon: 'mark_email_read', section: 'personal', shellTab: 'contact', dialog: 'recovery' },
   { title: 'Account email address', sub: 'Contact info · Fixed identifier', keywords: 'bansify gothwad email username mailbox address', icon: 'alternate_email', section: 'personal', shellTab: 'contact', target: 'pi-email' },
   { title: 'Add or change password', sub: 'Security · Sign-in methods', keywords: 'password reset update login', icon: 'password', section: 'security', shellTab: 'security', dialog: 'password' },
-  { title: '2-Step Verification', sub: 'Security · Authenticator', keywords: '2fa mfa two factor two step authenticator otp totp verification', icon: 'phonelink_lock', section: 'security', shellTab: 'security', target: 'btn-mfa-settings', action: 'mfa' },
   { title: 'Recent security activity', sub: 'Activity log · Sign-in history', keywords: 'login history events activity', icon: 'history', section: 'data', shellTab: 'activity', target: 'dp-activity' },
   { title: 'Your devices', sub: 'Your devices · Active sessions', keywords: 'sessions browsers computers phones device', icon: 'devices', section: 'security', shellTab: 'devices', target: 'device-list' },
   { title: 'Sign out other devices', sub: 'Your devices · Active sessions', keywords: 'logout revoke sessions other devices', icon: 'logout', section: 'security', shellTab: 'devices', target: 'btn-revoke-others' },

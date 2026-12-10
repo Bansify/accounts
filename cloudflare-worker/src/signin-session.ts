@@ -1,12 +1,18 @@
-/** Shared session issuance. Password and MFA gates are committed with session creation. */
+/** Shared session issuance committed atomically with session creation. */
 import { ACCOUNT_SLOTS, type D1Database, type Env, type ResponseWrapper } from './types.ts';
 import { issueSessionAccessToken, randomToken, REFRESH_TOKEN_TTL_MS, sha256Hex } from './crypto.ts';
 import { json } from './http.ts';
 import { buildSignInCookies, inspectBrowserAccounts } from './browser-slots.ts';
 import { fetchProfile, logActivity, parseUserAgent, presentUser } from './users.ts';
 import { sessionResponse } from './sso-policy.ts';
-import type { SignInGate } from './mfa-proofs.ts';
 import { authQuery } from './db.ts';
+
+export type SignInGate = {
+  statements?: any[];
+  sql?: string;
+  bindings?: unknown[];
+  method?: string;
+};
 
 export async function completeSignIn(
   request: Request, db: D1Database, env: Env,
@@ -26,8 +32,8 @@ export async function completeSignIn(
   const hash = await sha256Hex(refresh);
   const ua = parseUserAgent(request.headers.get('User-Agent') || '');
   const prefix = gate?.statements || [];
-  const predicate = gate?.sql || 'NOT EXISTS (SELECT 1 FROM auth_mfa_factors WHERE user_id = ? AND enabled = 1)';
-  const predicateBindings = gate?.bindings || [account.userId];
+  const predicate = gate?.sql || '1';
+  const predicateBindings = gate?.bindings || [];
   const statements = [
     ...prefix,
     db.prepare(`INSERT INTO user_sessions
@@ -41,9 +47,6 @@ export async function completeSignIn(
       SELECT ?, ?, ?, ?, 0, ? WHERE EXISTS (SELECT 1 FROM user_sessions WHERE id = ? AND user_id = ?)`)
       .bind(hash, account.userId, sessionId, new Date(Date.now() + REFRESH_TOKEN_TTL_MS).toISOString(), now, sessionId, account.userId),
   ];
-  if (gate?.version) statements.push(db.prepare(`INSERT INTO auth_mfa_sessions (session_id, user_id, factor_version)
-    SELECT ?, ?, ? WHERE EXISTS (SELECT 1 FROM user_sessions WHERE id = ? AND user_id = ?)`)
-    .bind(sessionId, account.userId, gate.version, sessionId, account.userId));
   const results = await authQuery(() => db.batch(statements));
   if (!results[prefix.length].results?.length) {
     return withCors(json({ error: 'verification_expired', message: 'Sign-in verification expired. Please sign in again.' }, 401));
@@ -68,7 +71,7 @@ export async function completeSignIn(
     }
   }
   await logActivity(db, account.userId, 'signin', 'Signed in',
-    gate?.method === 'google' ? 'Google verification completed' : gate?.method === 'passkey' ? 'Passkey verification completed' : gate ? 'Authenticator or recovery-code verification completed' : `${ua.browser} on ${ua.os || 'unknown OS'}`, request);
+    gate?.method === 'google' ? 'Google verification completed' : `${ua.browser} on ${ua.os || 'unknown OS'}`, request);
   return withCors(json(sessionResponse(request, env, { ok: true, activeId: slots.slot, authuser: slots.authuser, user: presentUser(profile, env),
     access_token: accessToken, refresh_token: refresh, session_id: sessionId }), 200,
     slots.cookies.map(c => ['Set-Cookie', c] as [string, string])));

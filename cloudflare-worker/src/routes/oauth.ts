@@ -143,12 +143,10 @@ export async function handleOAuthRoute(
       info.gender = profile.gender || null;
       const security = await db.prepare(`SELECT
         (SELECT COUNT(*) FROM user_sessions WHERE user_id = ?) AS session_count,
-        (SELECT COUNT(*) FROM app_authorizations WHERE user_id = ?) AS authorization_count,
-        (SELECT COUNT(*) FROM auth_passkeys WHERE user_id = ?) AS passkey_count,
-        EXISTS (SELECT 1 FROM auth_mfa_factors WHERE user_id = ? AND enabled = 1) AS mfa_enabled`)
-        .bind(ctx.uid, ctx.uid, ctx.uid, ctx.uid).first();
+        (SELECT COUNT(*) FROM app_authorizations WHERE user_id = ?) AS authorization_count`)
+        .bind(ctx.uid, ctx.uid).first();
       info.security = { session_count: security?.session_count || 0, authorization_count: security?.authorization_count || 0,
-        passkey_count: security?.passkey_count || 0, has_password: !!profile.has_password, password_changed_at: profile.password_changed_at || null, mfa_enabled: !!security?.mfa_enabled };
+        passkey_count: 0, has_password: !!profile.has_password, password_changed_at: profile.password_changed_at || null, mfa_enabled: false };
     }
     return withCors(json(info));
   }

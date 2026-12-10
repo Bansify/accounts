@@ -24,7 +24,6 @@
  */
 
 import { getNativeDb, NativeMigrationRequiredError } from './native-db.ts';
-import { handleMobileRoute } from './routes/mobile.ts';
 import { trustedApps, assetLinks } from './routes/trusted-apps.ts';
 import { verifyBot } from './turnstile.ts';
 import type { Env } from './types.ts';
@@ -39,9 +38,7 @@ import { handleAuthSwitchRoute } from './routes/auth-switch.ts';
 import { handleAuthAccountsRoute } from './routes/auth-accounts.ts';
 import { handleAuthProfileRoute } from './routes/auth-profile.ts';
 import { handleRecoveryChangeRoute } from './routes/auth-recovery-change.ts';
-import { handlePasskeyRoute } from './routes/auth-passkeys.ts';
 import { handleGoogleRoute } from './routes/auth-google.ts';
-import { handleMfaRoute } from './routes/auth-mfa.ts';
 import { handleOAuthRoute } from './routes/oauth.ts';
 
 export type {
@@ -103,14 +100,14 @@ export default {
     };
 
     try {
-      if ((route.startsWith('/auth/') || route.startsWith('/oauth/') || route.startsWith('/mobile/')) && isUnsafeBrowserMutation(request, env)) {
+      if ((route.startsWith('/auth/') || route.startsWith('/oauth/')) && isUnsafeBrowserMutation(request, env)) {
         return withCors(json({ error: 'csrf_rejected', message: 'Untrusted request origin' }, 403));
       }
       // 2. Public Avatars & Health Check
       const publicRes = await handlePublicRoute(request, url, env, route, withCors);
       if (publicRes) return publicRes;
 
-      const native = route.startsWith('/oauth/') || route.startsWith('/mobile/') ||
+      const native = route.startsWith('/oauth/') ||
         route === '/apps/trusted' || route === '/.well-known/assetlinks.json';
       const db = native ? await getNativeDb(env) : await getDb(env);
 
@@ -129,12 +126,9 @@ export default {
       }
       // 3. Auth Entry, Session, Multi-Account Switcher, Profile & OAuth 2.0 Routes
       return (
-        (await handleMobileRoute(request, db, env, route, withCors)) ??
         (await handleGoogleRoute(request, db, env, route, withCors)) ??
         (await handleAuthEntryRoute(request, url, db, env, route, withCors)) ??
         (await handleAuthSessionRoute(request, url, db, env, route, withCors)) ??
-        (await handleMfaRoute(request, db, env, route, withCors)) ??
-        (await handlePasskeyRoute(request, db, env, route, withCors)) ??
         (await handleAuthSwitchRoute(request, url, db, env, route, withCors)) ??
         (await handleAuthAccountsRoute(request, db, env, route, withCors)) ??
         (await handleRecoveryChangeRoute(request, db, env, route, withCors)) ??

@@ -1,11 +1,10 @@
-/** Multiple Gothwad accounts per verified Google subject, without merging credentials or MFA. */
+/** Multiple Gothwad accounts per verified Google subject, without merging credentials. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createLocalD1 } from '../tools/local-d1.mjs';
 import { getDb } from '../cloudflare-worker/src/db.ts';
 import { GOOGLE_ISSUER } from '../cloudflare-worker/src/google-oidc.ts';
-import { TEST_MFA_KEY, mfaCode } from './helpers/mfa-harness.mjs';
 import { googleEnv, GoogleJar, mockGoogle, googleAccount, googlePost, verifyGoogle, reauth, onboarding } from './helpers/google-harness.mjs';
 
 const status = async (env, jar) => (await jar.fetch(env, '/api/auth/google/status')).json();
@@ -71,26 +70,15 @@ test('simultaneous account selections consume only one proof and issue only one 
   assert.equal((await env.DB.prepare('SELECT COUNT(*) AS n FROM user_sessions').first()).n, before + 1);
 });
 
-test('shared Google does not share MFA, security reauthentication proofs, or account deletion', async t => {
-  mockGoogle(t); const env = googleEnv({ MFA_ENCRYPTION_KEY: TEST_MFA_KEY });
+test('shared Google does not share security reauthentication proofs or account deletion', async t => {
+  mockGoogle(t); const env = googleEnv();
   const first = await googleAccount(env), second = await createSecond(env);
-  await reauth(env, first.jar);
-  const enrolled = await googlePost(env, first.jar, 'mfa/enroll'); assert.equal(enrolled.status, 200);
-  const setup = await enrolled.json(); await reauth(env, first.jar);
-  const confirmed = await googlePost(env, first.jar, 'mfa/confirm', { enrollment_id: setup.enrollment_id, code: mfaCode(setup.secret) });
-  const codes = (await confirmed.json()).recovery_codes;
-  const visitor = new GoogleJar(); await verifyGoogle(env, visitor);
-  const mfa = await select(env, visitor, first.data.user.id); assert.equal(mfa.status, 202);
-  assert.equal((await visitor.fetch(env, '/api/auth/me')).status, 401);
-  const challenge = (await mfa.json()).challenge;
-  const verified = await googlePost(env, visitor, 'mfa/verify', { challenge, code: codes[0] });
-  assert.equal((await verified.json()).user.id, first.data.user.id);
   const plain = new GoogleJar(); await verifyGoogle(env, plain);
   assert.equal((await select(env, plain, second.data.user.id)).status, 200);
   await reauth(env, second.jar);
   const stolen = second.jar.cookies.get('gothwad_google_reauth');
   first.jar.cookies.set('gothwad_google_reauth', stolen);
-  assert.equal((await googlePost(env, first.jar, 'add-password', { new_password: 'aaaaaaaa', mfa_code: codes[1] })).status, 400);
+  assert.equal((await googlePost(env, first.jar, 'add-password', { new_password: 'aaaaaaaa' })).status, 400);
   assert.equal((await googlePost(env, second.jar, 'delete-account')).status, 200);
   await verifyGoogle(env, plain);
   assert.deepEqual((await status(env, plain)).accounts.map(a => a.id), [first.data.user.id]);

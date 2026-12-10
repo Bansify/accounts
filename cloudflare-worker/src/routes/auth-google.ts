@@ -7,7 +7,6 @@ import { GOOGLE_METHOD_LIMIT, googleLinksSnapshot, googleMethodSnapshot, googleM
 import { getCookie, resolveSafeRedirectTarget } from '../cookies.ts';
 import { json, readJson } from '../http.ts';
 import { resolveSession } from '../sessions.ts';
-import { authorizeActionMfa, enabledMfa } from '../mfa-proofs.ts';
 import { exchangeGoogleCode, googleConfig, GOOGLE_ISSUER } from '../google-oidc.ts';
 import { googleCookie, googleCookieName, googleTicket, liveGoogleSession, confirmAccountCredential } from '../google-proofs.ts';
 import { authQuery } from '../db.ts';
@@ -17,8 +16,6 @@ const ttl = () => new Date(Date.now() + 5 * 60_000).toISOString();
 const liveFlow = `EXISTS (SELECT 1 FROM users u JOIN user_sessions s ON s.user_id = u.id
   WHERE u.id = auth_google_flows.user_id AND s.id = auth_google_flows.session_id
     AND u.password_hash = auth_google_flows.password_snapshot)
-  AND (SELECT version FROM auth_mfa_factors WHERE user_id = auth_google_flows.user_id AND enabled = 1)
-    IS auth_google_flows.factor_version
   AND EXISTS (SELECT 1 FROM auth_google_flow_guards g WHERE g.state_hash = auth_google_flows.state_hash
     AND g.links_snapshot = ${googleLinksSnapshot('auth_google_flows.user_id')})`;
 
@@ -56,7 +53,6 @@ async function handleGoogleRequest(request: Request, db: D1Database, env: Env,
       const account = await db.prepare('SELECT password_hash FROM users WHERE id = ?').bind(userId).first();
       if (!account) return wrap(json({ error: 'unauthorized' }, 401));
       snapshot = account.password_hash;
-      factorVersion = (await enabledMfa(db, userId))?.version || null;
       const linked = await db.prepare('SELECT subject FROM auth_google_methods WHERE issuer = ? AND user_id = ?')
         .bind(GOOGLE_ISSUER, userId).first();
       if (purpose === 'reauth' && !linked) return wrap(json({ error: 'google_not_linked' }, 409));
@@ -66,9 +62,6 @@ async function handleGoogleRequest(request: Request, db: D1Database, env: Env,
         if (!(await confirmAccountCredential(request, db, userId, sid, password, account.password_hash))) {
           return wrap(json({ error: 'reauthentication_required', message: 'Confirm your current password or verify an already connected Google account.' }, 400));
         }
-        const proof = await authorizeActionMfa(db, env, userId, String(body.mfa_code || '').trim());
-        if (!proof) return wrap(json({ error: 'mfa_required', message: 'Enter a fresh authenticator or recovery code.' }, 400));
-        gate = proof;
       }
       // No old security proof may satisfy a new verification attempt.
       await db.prepare("UPDATE auth_google_tickets SET used_by = ? WHERE user_id = ? AND session_id = ? AND purpose = 'reauth' AND used_by IS NULL")

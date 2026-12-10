@@ -7,7 +7,6 @@ import { resolveSession } from '../sessions.ts';
 import { logActivity } from '../users.ts';
 import { sendSecurityEmail } from '../security-email.ts';
 import { authQuery } from '../db.ts';
-import { authorizeActionMfa } from '../mfa-proofs.ts';
 
 export async function handleRecoveryChangeRoute(
   request: Request, db: D1Database, env: Env, route: string, withCors: ResponseWrapper,
@@ -26,10 +25,6 @@ export async function handleRecoveryChangeRoute(
     if (!account || !(await confirmAccountCredential(request, db, session.authUser.id, session.authUser.sessionId, password, account.password_hash))) {
       return withCors(apiError('Credential verification failed', 400));
     }
-    const proofGate = await authorizeActionMfa(db, env, session.authUser.id, String(body.mfa_code || '').trim());
-    if (!proofGate) {
-      return withCors(json({ error: 'mfa_required', message: 'Enter a fresh authenticator code or unused recovery code.' }, 400));
-    }
     if (newEmail === account.recovery_email) return withCors(apiError('This recovery email is already set', 400));
     if (!env.RESEND_API_KEY || !env.RESEND_FROM) {
       return withCors(json({ error: 'email_unavailable', message: 'Recovery verification email is not configured. Your current recovery email has not changed.' }, 503));
@@ -42,14 +37,14 @@ export async function handleRecoveryChangeRoute(
        (token_hash, user_id, session_id, new_email, previous_email, password_hash_snapshot, expires_at, consumed_by)
        SELECT ?, ?, ?, ?, ?, ?, ?, NULL
        WHERE EXISTS (SELECT 1 FROM users u JOIN user_sessions s ON s.user_id = u.id
-         WHERE u.id = ? AND u.password_hash = ? AND s.id = ?) AND (${proofGate.sql})
+         WHERE u.id = ? AND u.password_hash = ? AND s.id = ?)
        ON CONFLICT(user_id) DO UPDATE SET token_hash = excluded.token_hash,
          session_id = excluded.session_id, new_email = excluded.new_email,
          previous_email = excluded.previous_email, password_hash_snapshot = excluded.password_hash_snapshot,
          expires_at = excluded.expires_at, consumed_by = NULL RETURNING user_id`,
     ).bind(hash, session.authUser.id, session.authUser.sessionId, newEmail,
       account.recovery_email, account.password_hash, expires,
-      session.authUser.id, account.password_hash, session.authUser.sessionId, ...proofGate.bindings).first();
+      session.authUser.id, account.password_hash, session.authUser.sessionId).first();
     if (!stored) return withCors(apiError('Security state changed. Verify again before retrying.', 409));
     const link = `${env.AUTH_HUB_URL.replace(/\/+$/, '')}/verify-recovery/#token=${encodeURIComponent(token)}`;
     const delivered = await sendSecurityEmail(env, newEmail, 'Verify your Bansify recovery email',

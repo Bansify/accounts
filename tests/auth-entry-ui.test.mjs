@@ -18,13 +18,12 @@ function element(hidden = false) {
 
 function signinFixture() {
   const ids = ['signin-form', 'step-identifier', 'step-password', 'btn-back-to-identifier', 'chip-user-text',
-    'identifier', 'identifier-box', 'identifier-error-note', 'password', 'signin-btn', 'step-mfa',
-    'signin-mfa-code', 'signin-passkey', 'signin-mfa-restart', 'signin-passkey-options', 'google-entry-options'];
-  const elements = Object.fromEntries(ids.map(id => [id, element(['step-password', 'step-mfa', 'signin-passkey', 'signin-passkey-options'].includes(id))]));
+    'identifier', 'identifier-box', 'identifier-error-note', 'password', 'signin-btn', 'google-entry-options'];
+  const elements = Object.fromEntries(ids.map(id => [id, element(id === 'step-password')]));
   const context = vm.createContext({ document: { getElementById: id => elements[id] || null },
     location: { search: '' }, URLSearchParams, GOTHWAD_CONFIG: { APP_DOMAIN: 'example.test' },
-    bindFormSubmit, passkeysSupported: () => true, setBusy() {}, clearTokens() {}, toast() {},
-    api: { post: async path => ({ ok: true, data: path === '/auth/check-identifier' ? { exists: true } : { mfa_required: true, challenge: 'test-challenge' } }) },
+    bindFormSubmit, setBusy() {}, clearTokens() {}, toast() {},
+    api: { post: async () => ({ ok: true, data: { exists: true, user: { username: 'entryuser' }, authuser: 0 } }) },
   });
   const source = read('web/signin/js/modules/signin-form.js').replace(/^import .*;\n/gm, '').replace(/^export /gm, '');
   vm.runInContext(source + '\ninitSigninForm(() => {}, () => {});', context);
@@ -73,26 +72,17 @@ test('Create New places Google below Next and inside first-step actions only', (
   assert.equal((html.match(/id="btn-google-entry"/g) || []).length, 1);
 });
 
-test('sign-in shows Google only on identifier step, passkeys on password step, neither on MFA, and restores on Back', async () => {
+test('sign-in shows Google only on identifier step and restores on Back', async () => {
   const { elements: el, submit } = signinFixture();
   const hidden = id => el[id].classList.contains('hidden');
   assert.equal(hidden('google-entry-options'), false);
   el.identifier.value = 'entryuser';
   await submit();
   assert.equal(hidden('google-entry-options'), true);
-  assert.equal(hidden('signin-passkey-options'), false);
+  assert.equal(hidden('step-password'), false);
   el['btn-back-to-identifier'].listeners.click();
   assert.equal(hidden('google-entry-options'), false);
-  assert.equal(hidden('signin-passkey-options'), true);
-  await submit();
-  el.password.value = 'SyntheticPassword!123';
-  await submit();
-  assert.equal(hidden('step-mfa'), false);
-  assert.equal(hidden('google-entry-options'), true);
-  assert.equal(hidden('signin-passkey-options'), true);
-  el['signin-mfa-restart'].listeners.click();
-  assert.equal(hidden('google-entry-options'), false);
-  assert.equal(hidden('signin-passkey-options'), true);
+  assert.equal(hidden('step-password'), true);
 });
 
 test('Sign In and Create New share a field rhythm without stacked recovery/action margins', () => {

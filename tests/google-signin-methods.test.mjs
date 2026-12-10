@@ -4,7 +4,6 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { googleEnv, GoogleJar, mockGoogle, googleAccount, googlePost, verifyGoogle, beginGoogle, reauth } from './helpers/google-harness.mjs';
 import { seedAccount } from './helpers/multi-account-harness.mjs';
-import { TEST_MFA_KEY, enroll } from './helpers/mfa-harness.mjs';
 import { currentOAuthBinding } from '../cloudflare-worker/src/oauth-state.ts';
 import { getDb } from '../cloudflare-worker/src/db.ts';
 import { createLocalD1 } from '../tools/local-d1.mjs';
@@ -51,7 +50,7 @@ test('one Gothwad account accepts two Google subjects, and each subject can stil
   assert.deepEqual(new Set(accounts.map(row => row.id)), new Set([owner.data.user.id, other.data.user.id]));
 });
 
-test('linking requires existing authority, exact account, MFA and single-use fresh Google proof for passwordless users', async t => {
+test('linking requires existing authority, exact account, and single-use fresh Google proof for passwordless users', async t => {
   mockGoogle(t); const env = googleEnv(), owner = await googleAccount(env);
   assert.equal((await googlePost(env, owner.jar, 'google/start', { purpose: 'link' })).status, 400);
   await reauth(env, owner.jar);
@@ -88,11 +87,9 @@ test('duplicate linking below the cap fails without changing existing method IDs
   assert.deepEqual(await links(env, owner.jar), before);
 });
 
-test('passwordless users cannot remove their last Google even with a passkey; a password permits final removal', async t => {
+test('passwordless users cannot remove their last Google method; a password permits final removal', async t => {
   mockGoogle(t); const env = googleEnv(), owner = await googleAccount(env);
   const [{ id }] = await links(env, owner.jar);
-  await env.DB.prepare(`INSERT INTO auth_passkeys (id, credential_id, user_id, public_key, counter, transports, name, created_at, version)
-    VALUES ('key', 'key', ?, ?, 0, '[]', 'Backup passkey', '2020-01-01', 'v1')`).bind(owner.data.user.id, new Uint8Array([1])).run();
   assert.equal((await unlink(env, owner, id)).status, 409);
   await reauth(env, owner.jar);
   assert.equal((await googlePost(env, owner.jar, 'add-password', { new_password: 'aaaaaaaa' })).status, 200);
@@ -106,33 +103,27 @@ test('passwordless users cannot remove their last Google even with a passkey; a 
   assert.deepEqual((await (await fresh.fetch(env, '/api/auth/google/status')).json()).accounts, []);
 });
 
-test('unlink signs out other devices and invalidates OAuth bindings, pending Google/MFA proofs and replays', async t => {
-  mockGoogle(t); const env = googleEnv({ MFA_ENCRYPTION_KEY: TEST_MFA_KEY }), owner = await native(env);
+test('unlink signs out other devices and invalidates OAuth bindings, pending Google proofs and replays', async t => {
+  mockGoogle(t); const env = googleEnv(), owner = await native(env);
   await connect(env, owner, {}); await connect(env, owner, backup);
-  const { codes } = await enroll(env, owner);
   const oldHash = (await env.DB.prepare('SELECT password_hash FROM users WHERE id = ?').bind(owner.data.user.id).first()).password_hash;
   await env.DB.prepare("INSERT INTO app_authorizations (id, user_id, app_id) VALUES ('grant', ?, 'gothwad-mail')").bind(owner.data.user.id).run();
   await env.DB.prepare(`INSERT INTO oauth_credential_bindings (credential_hash, kind, user_id, client_id, grant_id, password_snapshot, expires_at) VALUES ('oauth-hash', 'access', ?, 'gothwad-mail', 'grant', ?, '2099-01-01')`)
     .bind(owner.data.user.id, oldHash).run();
   assert.ok(await currentOAuthBinding(env.DB, 'oauth-hash', 'access'));
   const remote = await signIn(env, owner.data.user.id);
-  assert.equal(remote.response.status, 202);
-  const remoteChallenge = (await remote.response.json()).challenge;
-  assert.equal((await googlePost(env, remote.jar, 'mfa/verify', { challenge: remoteChallenge, code: codes[0] })).status, 200);
+  assert.equal(remote.response.status, 200);
   assert.equal((await remote.jar.fetch(env, '/api/auth/me')).status, 200);
   assert.ok(await currentOAuthBinding(env.DB, 'oauth-hash', 'access'));
   await reauth(env, owner.jar); const oldProof = owner.jar.cookies.get('gothwad_google_reauth');
-  const pending = await signIn(env, owner.data.user.id, backup);
-  assert.equal(pending.response.status, 202); const challenge = (await pending.response.json()).challenge;
   const id = (await links(env, owner.jar)).find(row => row.email === backup.email).id;
-  const removed = await unlink(env, owner, id, { mfa_code: codes[1] }); assert.equal(removed.status, 200);
+  const removed = await unlink(env, owner, id); assert.equal(removed.status, 200);
   assert.equal((await remote.jar.fetch(env, '/api/auth/me')).status, 401);
   assert.equal((await owner.jar.fetch(env, '/api/auth/me')).status, 200);
   assert.equal(await currentOAuthBinding(env.DB, 'oauth-hash', 'access'), null);
-  assert.equal((await googlePost(env, pending.jar, 'mfa/verify', { challenge, code: codes[2] })).status, 401);
   owner.jar.cookies.set('gothwad_google_reauth', oldProof);
   assert.equal((await (await owner.jar.fetch(env, '/api/auth/google/status?reauth=1')).json()).ready, false);
-  assert.equal((await unlink(env, owner, id, { mfa_code: codes[3] })).status, 404);
+  assert.equal((await unlink(env, owner, id)).status, 404);
 });
 
 test('removing either method in a passwordless account leaves one working method, not two concurrent deletions', async t => {
@@ -163,19 +154,6 @@ test('removed subjects cannot reauthenticate; unlink/relink never resurrects an 
   await connect(env, owner);
   owner.jar.cookies.set('gothwad_google_reauth', proof);
   assert.equal((await googlePost(env, owner.jar, 'add-password', { new_password: 'aaaaaaaa' })).status, 400);
-});
-
-test('local MFA is required for linking and removal, including changes via backup Google sign-in', async t => {
-  mockGoogle(t); const env = googleEnv({ MFA_ENCRYPTION_KEY: TEST_MFA_KEY }), owner = await native(env);
-  const { codes } = await enroll(env, owner);
-  assert.equal((await googlePost(env, owner.jar, 'google/start', { purpose: 'link', current_password: owner.password })).status, 400);
-  await connect(env, owner, backup, { mfa_code: codes[0] });
-  const signed = await signIn(env, owner.data.user.id, backup); assert.equal(signed.response.status, 202);
-  const challenge = (await signed.response.json()).challenge;
-  assert.equal((await googlePost(env, signed.jar, 'mfa/verify', { challenge, code: codes[1] })).status, 200);
-  const id = (await links(env, owner.jar))[0].id;
-  assert.equal((await unlink(env, owner, id)).status, 400);
-  assert.equal((await unlink(env, owner, id, { mfa_code: codes[2] })).status, 200);
 });
 
 test('passwordless origin/recovery requirements survive removal of the original Google method', async t => {
