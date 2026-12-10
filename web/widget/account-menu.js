@@ -30,22 +30,53 @@ export {
   resolveEndpoints,
 };
 
+const ME_MEMORY_CACHE_MS = 5_000;
+const inflightMeCalls = new Map();
+const recentMeResponses = new Map();
+
 async function callAccountsApi(opts, path, method = 'GET', body = undefined) {
   const { accountsApiOrigin } = resolveEndpoints(opts);
+  const cacheKey = `${accountsApiOrigin}:${Number.isInteger(opts.authuser) ? opts.authuser : ''}`;
+
+  if (method !== 'GET') {
+    recentMeResponses.clear();
+  } else if (path === '/auth/me') {
+    const cached = recentMeResponses.get(cacheKey);
+    if (cached && Date.now() - cached.at < ME_MEMORY_CACHE_MS) {
+      return cached.result;
+    }
+    const existing = inflightMeCalls.get(cacheKey);
+    if (existing) return existing;
+  }
+
   const headers = { Accept: 'application/json' };
   if (Number.isInteger(opts.authuser) && opts.authuser >= 0 && opts.authuser <= 5) {
     headers['X-Gothwad-Authuser'] = String(opts.authuser);
   }
   if (body !== undefined) headers['Content-Type'] = 'application/json';
-  const res = await fetch(`${accountsApiOrigin}${path}`, {
-    method,
-    credentials: 'include',
-    headers,
-    body: body !== undefined ? JSON.stringify(body) : undefined,
-  });
-  let data = null;
-  try { data = await res.json(); } catch { data = null; }
-  return { ok: res.ok, status: res.status, data };
+
+  const run = (async () => {
+    const res = await fetch(`${accountsApiOrigin}${path}`, {
+      method,
+      credentials: 'include',
+      headers,
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+    });
+    let data = null;
+    try { data = await res.json(); } catch { data = null; }
+    const out = { ok: res.ok, status: res.status, data };
+    if (method === 'GET' && path === '/auth/me' && out.ok) {
+      recentMeResponses.set(cacheKey, { at: Date.now(), result: out });
+    }
+    return out;
+  })();
+
+  if (method === 'GET' && path === '/auth/me') {
+    inflightMeCalls.set(cacheKey, run);
+    try { return await run; }
+    finally { inflightMeCalls.delete(cacheKey); }
+  }
+  return run;
 }
 
 class SheetOverlayController {

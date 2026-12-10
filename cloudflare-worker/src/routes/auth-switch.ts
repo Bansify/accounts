@@ -38,7 +38,7 @@ import {
   verifyAccountsCookieValue,
   verifyCsrfOrigin,
 } from '../cookies.ts';
-import { fetchProfile, logActivity, presentUser } from '../users.ts';
+import { fetchProfile, presentUser } from '../users.ts';
 import { rotateSessionRefreshToken, validateCredentialsAgainstDb } from '../sessions.ts';
 import {
   inspectBrowserAccounts,
@@ -365,15 +365,9 @@ export async function handleAuthSwitchRoute(
     const sidToRevoke = targetCreds?.sessionId || (isLegacySingleSlot ? getCookie(request, 'gothwad_sid') : null);
 
     if (sidToRevoke) {
-      const sessRow = await authQuery(() =>
-        db.prepare('SELECT user_id FROM user_sessions WHERE id = ? LIMIT 1').bind(sidToRevoke).first(),
-      );
       await authQuery(() =>
         db.prepare('DELETE FROM user_sessions WHERE id = ?').bind(sidToRevoke).run(),
       );
-      if (sessRow?.user_id) {
-        await logActivity(db, String(sessRow.user_id), 'signout', 'Signed out', undefined, request);
-      }
     } else if (rtToRevoke) {
       const rtHash = await sha256Hex(rtToRevoke);
       await authQuery(() =>

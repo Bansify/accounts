@@ -1,7 +1,7 @@
-/** Short-TTL Cloudflare Edge Cache helper for server-to-server `GET /auth/me` bursts. */
+/** Short-TTL Cloudflare Edge Cache helper for server-to-server & sibling-origin `GET /auth/me` bursts. */
 import { sha256Hex } from './crypto.ts';
 import { getCookie } from './cookies.ts';
-import { ACTIVE_COOKIE_NAME, ACCOUNTS_COOKIE_NAME } from './types.ts';
+import { ACTIVE_COOKIE_NAME, ACCOUNTS_COOKIE_NAME, type Env } from './types.ts';
 
 const ME_CACHE_TTL_SECONDS = 10;
 
@@ -9,11 +9,17 @@ function getEdgeCache(): Cache | undefined {
   return typeof caches !== 'undefined' ? (caches as unknown as { default?: Cache })?.default : undefined;
 }
 
-async function buildMeCacheRequest(request: Request, url: URL): Promise<Request | null> {
+async function buildMeCacheRequest(request: Request, url: URL, env?: Env): Promise<Request | null> {
   const cookieHeader = request.headers.get('Cookie') || '';
   if (!cookieHeader) return null;
-  // Bypass cache when called from the Accounts frontend itself or via Bearer header.
-  if (request.headers.has('Origin') || request.headers.has('Authorization')) return null;
+  if (request.headers.has('Authorization')) return null;
+
+  const origin = (request.headers.get('Origin') || '').replace(/\/+$/, '');
+  const hubOrigin = (env?.AUTH_HUB_URL || '').replace(/\/+$/, '');
+  // Always serve live D1 inside the Accounts settings hub so edits reflect immediately,
+  // while caching bursts from sibling ecosystem apps (`mail.`, `drive.`, `notes.`, `pay.`).
+  if (origin && hubOrigin && origin === hubOrigin) return null;
+
   if (!getCookie(request, ACTIVE_COOKIE_NAME) || !getCookie(request, ACCOUNTS_COOKIE_NAME)) return null;
 
   const selector =
@@ -23,14 +29,14 @@ async function buildMeCacheRequest(request: Request, url: URL): Promise<Request 
     request.headers.get('X-Bansify-Authuser') ??
     '';
 
-  const keyDigest = await sha256Hex(`${cookieHeader}\0${selector}`);
+  const keyDigest = await sha256Hex(`${origin}\0${cookieHeader}\0${selector}`);
   return new Request(`https://accounts-edge-cache.internal/v1/auth-me/${keyDigest}`, { method: 'GET' });
 }
 
-export async function readEdgeMeCache(request: Request, url: URL): Promise<Response | null> {
+export async function readEdgeMeCache(request: Request, url: URL, env?: Env): Promise<Response | null> {
   const cache = getEdgeCache();
   if (!cache) return null;
-  const cacheReq = await buildMeCacheRequest(request, url);
+  const cacheReq = await buildMeCacheRequest(request, url, env);
   if (!cacheReq) return null;
   const hit = await cache.match(cacheReq).catch(() => undefined);
   if (!hit) return null;
@@ -40,11 +46,11 @@ export async function readEdgeMeCache(request: Request, url: URL): Promise<Respo
   return cloned;
 }
 
-export async function writeEdgeMeCache(request: Request, url: URL, response: Response): Promise<void> {
+export async function writeEdgeMeCache(request: Request, url: URL, response: Response, env?: Env): Promise<void> {
   if (response.status !== 200 || response.headers.getSetCookie().length > 0) return;
   const cache = getEdgeCache();
   if (!cache) return;
-  const cacheReq = await buildMeCacheRequest(request, url);
+  const cacheReq = await buildMeCacheRequest(request, url, env);
   if (!cacheReq) return;
   const headers = new Headers(response.headers);
   headers.set('Cache-Control', `public, max-age=${ME_CACHE_TTL_SECONDS}`);

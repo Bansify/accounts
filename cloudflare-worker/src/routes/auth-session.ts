@@ -27,7 +27,7 @@ import {
   sessionCookies,
   slotCookieName,
 } from '../cookies.ts';
-import { logActivity, lookupAccount } from '../users.ts';
+import { lookupAccount } from '../users.ts';
 import { resolveSession, rotateSessionRefreshToken } from '../sessions.ts';
 import { completeSignIn } from '../signin-session.ts';
 
@@ -119,10 +119,6 @@ export async function handleAuthSessionRoute(
         .bind(refreshHash, refreshHash)
         .run()
         .catch(() => undefined);
-    }
-
-    if (session.ok && session.authUser) {
-      await logActivity(db, session.authUser.id, 'signout', 'Signed out', undefined, request);
     }
 
     return withCors(

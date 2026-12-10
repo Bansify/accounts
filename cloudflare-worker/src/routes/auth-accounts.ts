@@ -27,7 +27,7 @@ export async function handleAuthAccountsRoute(
   // ----------------------------------------------------------------- /auth/me
   if (route === '/auth/me' && request.method === 'GET') {
     const reqUrl = new URL(request.url);
-    const cached = await readEdgeMeCache(request, reqUrl);
+    const cached = await readEdgeMeCache(request, reqUrl, env);
     if (cached) return withCors(cached);
 
     const inspected = await inspectBrowserAccounts(request, db, env);
@@ -81,7 +81,7 @@ export async function handleAuthAccountsRoute(
 
     const headers: [string, string][] = Array.from(cookieSet).map((c) => ['Set-Cookie', c]);
     const response = withCors(json(body, 200, headers));
-    await writeEdgeMeCache(request, reqUrl, response);
+    await writeEdgeMeCache(request, reqUrl, response, env);
     return response;
   }
 

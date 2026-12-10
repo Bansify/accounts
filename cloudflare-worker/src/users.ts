@@ -149,8 +149,8 @@ export async function logActivity(
       )
       .run();
 
-    // Amortize activity history pruning to ~10% of writes instead of hitting D1 twice on every login.
-    if (Math.random() < 0.1) {
+    // Amortize activity history pruning to ~20% of writes, retaining the latest 25 security events per user.
+    if (Math.random() < 0.2) {
       await db
         .prepare(
           `DELETE FROM account_activity
@@ -159,7 +159,7 @@ export async function logActivity(
                 SELECT id FROM account_activity
                  WHERE user_id = ?
                  ORDER BY created_at DESC
-                 LIMIT 100
+                 LIMIT 25
               )`,
         )
         .bind(userId, userId)
