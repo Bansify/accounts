@@ -104,19 +104,19 @@ export async function handleAuthSessionRoute(
       if (creds?.sessionId) sessionIdsToDelete.add(creds.sessionId);
     }
 
-    for (const rt of refreshTokensToRevoke) {
-      const refreshHash = await sha256Hex(rt);
-      await db
-        .prepare('UPDATE auth_refresh_tokens SET revoked = 1 WHERE token_hash = ?')
-        .bind(refreshHash)
-        .run()
-        .catch(() => undefined);
-    }
-
     for (const sid of sessionIdsToDelete) {
       await db
         .prepare('DELETE FROM user_sessions WHERE id = ?')
         .bind(sid)
+        .run()
+        .catch(() => undefined);
+    }
+
+    for (const rt of refreshTokensToRevoke) {
+      const refreshHash = await sha256Hex(rt);
+      await db
+        .prepare('DELETE FROM user_sessions WHERE refresh_token_hash = ? OR prev_token_hash = ?')
+        .bind(refreshHash, refreshHash)
         .run()
         .catch(() => undefined);
     }

@@ -48,10 +48,7 @@ export async function ensurePreviewAccount(root, environment) {
     if (response.status !== 201) throw new Error('Local preview account creation failed. Check local configuration; no remote service was used.');
     // Do not retain the setup-only signup session/refresh credentials.
     const user = await db.prepare('SELECT id FROM users WHERE username = ?').bind(config.username).first();
-    await db.batch([
-      db.prepare('DELETE FROM auth_refresh_tokens WHERE user_id = ?').bind(user.id),
-      db.prepare('DELETE FROM user_sessions WHERE user_id = ?').bind(user.id),
-    ]);
+    await db.prepare('DELETE FROM user_sessions WHERE user_id = ?').bind(user.id).run();
     return { created: true, databasePath };
   } finally { db.close(); }
 }

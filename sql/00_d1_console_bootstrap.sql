@@ -1,7 +1,20 @@
+CREATE TABLE IF NOT EXISTS auth_schema_versions (version TEXT PRIMARY KEY);
+
+CREATE TABLE IF NOT EXISTS used_nonces (
+  jti TEXT PRIMARY KEY,
+  expires_at TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_used_nonces_expiry ON used_nonces (expires_at);
+
 CREATE TABLE IF NOT EXISTS users (
   id TEXT PRIMARY KEY,
   username TEXT NOT NULL UNIQUE COLLATE NOCASE,
   password_hash TEXT NOT NULL,
+  google_sub TEXT,
+  google_email TEXT,
+  created_passwordless INTEGER NOT NULL DEFAULT 0,
+  password_changed_at TEXT,
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
   updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
   CONSTRAINT username_length CHECK (length(username) BETWEEN 3 AND 24),
@@ -9,6 +22,7 @@ CREATE TABLE IF NOT EXISTS users (
 );
 
 CREATE INDEX IF NOT EXISTS idx_users_username ON users (username);
+CREATE INDEX IF NOT EXISTS idx_users_google_sub ON users (google_sub) WHERE google_sub IS NOT NULL;
 
 CREATE TABLE IF NOT EXISTS profiles (
   id TEXT PRIMARY KEY REFERENCES users (id) ON DELETE CASCADE,
@@ -16,6 +30,8 @@ CREATE TABLE IF NOT EXISTS profiles (
   first_name TEXT NOT NULL DEFAULT '',
   last_name TEXT NOT NULL DEFAULT '',
   recovery_email TEXT,
+  recovery_email_verified INTEGER NOT NULL DEFAULT 0,
+  recovery_token_jti TEXT,
   phone_number TEXT,
   avatar_url TEXT,
   date_of_birth TEXT,
@@ -38,24 +54,18 @@ CREATE TABLE IF NOT EXISTS user_sessions (
   os TEXT,
   ip_address TEXT,
   remember_me INTEGER NOT NULL DEFAULT 0,
+  refresh_token_hash TEXT,
+  prev_token_hash TEXT,
+  prev_grace_until TEXT,
+  expires_at TEXT,
   last_active TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
   is_current INTEGER NOT NULL DEFAULT 0,
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
 );
 
 CREATE INDEX IF NOT EXISTS idx_user_sessions_user_id ON user_sessions (user_id, last_active DESC);
-
-CREATE TABLE IF NOT EXISTS auth_refresh_tokens (
-  token_hash TEXT PRIMARY KEY,
-  user_id TEXT NOT NULL REFERENCES users (id) ON DELETE CASCADE,
-  session_id TEXT REFERENCES user_sessions (id) ON DELETE CASCADE,
-  expires_at TEXT NOT NULL,
-  revoked INTEGER NOT NULL DEFAULT 0,
-  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
-);
-
-CREATE INDEX IF NOT EXISTS idx_auth_refresh_user ON auth_refresh_tokens (user_id);
-CREATE INDEX IF NOT EXISTS idx_auth_refresh_session ON auth_refresh_tokens (session_id);
+CREATE INDEX IF NOT EXISTS idx_user_sessions_refresh ON user_sessions (refresh_token_hash) WHERE refresh_token_hash IS NOT NULL;
+CREATE INDEX IF NOT EXISTS idx_user_sessions_prev ON user_sessions (prev_token_hash) WHERE prev_token_hash IS NOT NULL;
 
 CREATE TABLE IF NOT EXISTS password_reset_tokens (
   token_hash TEXT PRIMARY KEY,
@@ -164,28 +174,6 @@ ON CONFLICT (id) DO UPDATE SET
   is_core = excluded.is_core;
 
 SELECT id, name, redirect_uris FROM ecosystem_apps WHERE redirect_uris != '[]';
-
--- WebAuthn passkeys and short-lived, single-use challenges.
-CREATE TABLE IF NOT EXISTS auth_passkeys (
-    id TEXT PRIMARY KEY, credential_id TEXT NOT NULL UNIQUE,
-    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    public_key BLOB NOT NULL, counter INTEGER NOT NULL, transports TEXT NOT NULL,
-    name TEXT NOT NULL, created_at TEXT NOT NULL, last_used_at TEXT,
-    version TEXT NOT NULL, last_proof TEXT
-  );
-
-CREATE INDEX IF NOT EXISTS idx_passkeys_user ON auth_passkeys(user_id);
-
-CREATE TABLE IF NOT EXISTS auth_passkey_challenges (
-    token_hash TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    kind TEXT NOT NULL, challenge TEXT NOT NULL, origin TEXT NOT NULL, rp_id TEXT NOT NULL,
-    session_id TEXT REFERENCES user_sessions(id) ON DELETE CASCADE,
-    password_hash_snapshot TEXT NOT NULL, factor_version TEXT,
-    remember_me INTEGER NOT NULL DEFAULT 1, add_mode INTEGER NOT NULL DEFAULT 0,
-    expires_at TEXT NOT NULL, attempts INTEGER NOT NULL DEFAULT 0, used_by TEXT
-  );
-
-CREATE INDEX IF NOT EXISTS idx_passkey_challenge_expiry ON auth_passkey_challenges(expires_at);
 
 -- Durable grant-bound OAuth credentials. Old unbound tokens require fresh consent.
 CREATE TABLE IF NOT EXISTS oauth_credential_bindings (

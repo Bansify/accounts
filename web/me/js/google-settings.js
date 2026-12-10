@@ -1,4 +1,4 @@
-/** Explicit many-to-many Google methods; never link or merge by matching email. */
+/** Single Google sign-in link management; never link or merge by matching email. */
 import { stageConfirmation } from './modal-shell.js';
 import { modal, el, getDialogUser, notifyUpdated } from './dialogs.js';
 import { credentialField, securityPost } from './security-credential.js';
@@ -10,13 +10,13 @@ import { parsePageAuthuser } from '../../js/authuser.js';
 export async function openGoogleSettings() {
   const owner = getDialogUser(), selector = parsePageAuthuser();
   if (!owner) return;
-  modal({ title: 'Google accounts', body: '<p role="status">Loading connected methods and provider availability…</p>' });
+  modal({ title: 'Google account', body: '<p role="status">Loading connected Google account and provider availability…</p>' });
   const initialGeneration = el('dialog-root')?.dataset.dialogGeneration;
-  const [loaded, provider] = await Promise.all([googleApi('links'), googleApi('status')]);
+  const [loaded, provider] = await Promise.all([googleApi('links'), googleApi('config')]);
   if (owner.id !== getDialogUser()?.id || selector !== parsePageAuthuser() ||
     initialGeneration !== el('dialog-root')?.dataset.dialogGeneration) return;
   if (!loaded.ok || !Array.isArray(loaded.data?.links)) {
-    modal({ title: 'Google accounts', body: '<p role="alert">Could not load Google methods. Existing sign-in methods are unchanged.</p><button type="button" class="btn btn-tonal" id="retry-google">Retry</button>' });
+    modal({ title: 'Google account', body: '<p role="alert">Could not load Google sign-in status. Existing sign-in settings are unchanged.</p><button type="button" class="btn btn-tonal" id="retry-google">Retry</button>' });
     el('retry-google').addEventListener('click', openGoogleSettings); return;
   }
   if (loaded.data.user_id !== owner.id) return toast('The selected account changed. Please reopen Google settings.', 'error');
@@ -28,15 +28,15 @@ export async function openGoogleSettings() {
     <div class="device-meta">Connected ${escapeHtml(formatDate(link.created_at))}${link.is_recovery ? ' · Also your recovery email' : ''}</div></div></div>
     <button type="button" class="btn btn-ghost btn-sm" data-google-remove="${index}"
       ${!passwordSet && links.length === 1 ? 'disabled aria-disabled="true"' : ''}>Remove</button></div>`).join('');
-  const root = modal({ title: 'Google accounts',
-    sub: 'Each connected Google account can sign in to this same Bansify Account. Connect only accounts you control.',
-    body: `<form id="google-method-form"><p>Review methods → Verify this account → Choose a Google account → Return here to confirm the connection.</p>${!available ? '<p role="status">Google linking is not available on this site right now. Existing methods are unchanged; try again later or use another registered method.</p>' : ''}${rows || '<p>No Google accounts connected.</p>'}
-      <p>${links.length} of ${limit} Google accounts connected.</p>
-      ${!passwordSet && links.length === 1 ? '<p>Add a password before removing the last Google account.</p>' : ''}
-      <p>Removing a method signs out other devices and invalidates pending security proofs. It does not change your recovery email. A removed Google email can still receive password-reset messages if it remains your recovery address. Change that address separately if it is compromised.</p>
+  const root = modal({ title: 'Google account',
+    sub: 'Connect one Google account to sign in to this Bansify Account. Connect only an account you control.',
+    body: `<form id="google-method-form"><p>Review connection → Verify this account → Choose a Google account → Return here to confirm.</p>${!available ? '<p role="status">Google linking is not available on this site right now. Existing settings are unchanged; try again later.</p>' : ''}${rows || '<p>No Google account connected.</p>'}
+      <p>${links.length} of ${limit} Google account connected.</p>
+      ${!passwordSet && links.length === 1 ? '<p>Add a password before removing your Google account.</p>' : ''}
+      <p>Removing a connected Google account signs out other devices and invalidates pending security proofs. It does not change your recovery email. A removed Google email can still receive password-reset messages if it remains your recovery address.</p>
       ${credentialField(account, 'google-method-password')}
       <p id="google-method-error" class="text-danger" role="alert"></p>
-      <button type="submit" class="btn btn-primary" id="google-method-add" ${links.length >= limit || !available ? 'disabled' : ''}>Add Google account</button>
+      <button type="submit" class="btn btn-primary" id="google-method-add" ${links.length >= limit || !available ? 'disabled' : ''}>Connect Google account</button>
       </form>`,
   });
   const generation = root.dataset.dialogGeneration;

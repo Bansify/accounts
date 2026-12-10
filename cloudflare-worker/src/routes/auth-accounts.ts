@@ -107,11 +107,9 @@ export async function handleAuthAccountsRoute(
       .bind(username)
       .first();
     if (!profile?.recovery_email) return genericOk();
-    const eligible = await db.prepare(`SELECT id FROM users WHERE id = ?
-      AND password_hash NOT LIKE '!no-password:%' AND (
-        NOT EXISTS (SELECT 1 FROM auth_google_account_origins WHERE user_id = users.id AND created_passwordless = 1) OR
-        EXISTS (SELECT 1 FROM verified_recovery_emails v JOIN profiles p ON p.id = v.user_id
-          WHERE v.user_id = users.id AND v.email = p.recovery_email))`).bind(profile.id).first();
+    const eligible = await db.prepare(`SELECT u.id FROM users u JOIN profiles p ON p.id = u.id
+      WHERE u.id = ? AND u.password_hash NOT LIKE '!no-password:%'
+        AND (u.created_passwordless = 0 OR p.recovery_email_verified = 1)`).bind(profile.id).first();
     if (!eligible) return genericOk();
 
     const rawReset = randomToken();
@@ -167,24 +165,20 @@ export async function handleAuthAccountsRoute(
     // Randomly salted newHash is this transaction's winner marker. Every subsequent
     // write requires it, so a concurrent loser cannot revoke sessions or consume links.
     const results = await authQuery(() => db.batch([
-      db.prepare(`UPDATE users SET password_hash = ?, updated_at = ? WHERE id = ?
+      db.prepare(`UPDATE users SET password_hash = ?, password_changed_at = ?, updated_at = ? WHERE id = ?
         AND password_hash NOT LIKE '!no-password:%' AND (
-          NOT EXISTS (SELECT 1 FROM auth_google_account_origins WHERE user_id = users.id AND created_passwordless = 1) OR
-          EXISTS (SELECT 1 FROM verified_recovery_emails v JOIN profiles p ON p.id = v.user_id
-            WHERE v.user_id = users.id AND v.email = p.recovery_email))
+          created_passwordless = 0 OR
+          EXISTS (SELECT 1 FROM profiles p WHERE p.id = users.id AND p.recovery_email_verified = 1))
         AND EXISTS (SELECT 1 FROM password_reset_tokens WHERE token_hash = ?
           AND user_id = ? AND used = 0 AND expires_at > ?) RETURNING id`)
-        .bind(newHash, applyTime, userId, tokenHash, userId, applyTime),
+        .bind(newHash, applyTime, applyTime, userId, tokenHash, userId, applyTime),
       db.prepare(`UPDATE password_reset_tokens SET used = 1 WHERE user_id = ?
-        AND EXISTS (SELECT 1 FROM users WHERE id = ? AND password_hash = ?)`)
-        .bind(userId, userId, newHash),
-      db.prepare(`UPDATE auth_refresh_tokens SET revoked = 1 WHERE user_id = ?
         AND EXISTS (SELECT 1 FROM users WHERE id = ? AND password_hash = ?)`)
         .bind(userId, userId, newHash),
       db.prepare(`DELETE FROM user_sessions WHERE user_id = ?
         AND EXISTS (SELECT 1 FROM users WHERE id = ? AND password_hash = ?)`)
         .bind(userId, userId, newHash),
-      db.prepare(`DELETE FROM recovery_email_changes WHERE user_id = ?
+      db.prepare(`UPDATE profiles SET recovery_token_jti = NULL WHERE id = ?
         AND EXISTS (SELECT 1 FROM users WHERE id = ? AND password_hash = ?)`)
         .bind(userId, userId, newHash),
     ]));

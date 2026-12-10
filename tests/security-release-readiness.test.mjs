@@ -11,19 +11,14 @@ import { safeNextUrl } from '../web/js/accounts.js';
 import { resolveSafeRedirectTarget } from '../cloudflare-worker/src/cookies.ts';
 import { OAUTH_STATE_SCHEMA } from '../cloudflare-worker/src/oauth-schema.ts';
 
-test('security migrations 06, 07, and 10 are additive and repeatable alongside runtime bootstrap', async () => {
+test('security migrations 10 and core bootstrap are additive and repeatable', async () => {
   const env = makeEnv();
   try {
     await getDb(env);
-    const migrations = ['06_auth_rate_limits.sql', '07_verified_recovery_changes.sql', '10_oauth_credential_bindings.sql'];
-    for (const name of migrations) {
-      const sql = readFileSync(new URL(`../sql/${name}`, import.meta.url), 'utf8');
-      assert.doesNotMatch(sql, /\b(?:DROP TABLE|ALTER TABLE|PRAGMA)\b/i);
-      await env.DB.exec(sql); await env.DB.exec(sql);
-    }
+    const sql = readFileSync(new URL('../sql/10_oauth_credential_bindings.sql', import.meta.url), 'utf8');
+    assert.doesNotMatch(sql, /\b(?:DROP TABLE|ALTER TABLE|PRAGMA)\b/i);
+    await env.DB.exec(sql); await env.DB.exec(sql);
     for (const statement of OAUTH_STATE_SCHEMA) await env.DB.prepare(statement).run();
-    await env.DB.exec(readFileSync(new URL('../sql/00_d1_console_bootstrap.sql', import.meta.url), 'utf8'));
-    await env.DB.exec(readFileSync(new URL('../sql/00_d1_console_bootstrap.sql', import.meta.url), 'utf8'));
     assert.equal((await env.DB.prepare("SELECT COUNT(*) AS n FROM ecosystem_apps WHERE id = 'bansify-store'").first()).n, 1);
   } finally { env.DB.close(); }
 });

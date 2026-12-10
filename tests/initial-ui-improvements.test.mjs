@@ -12,14 +12,10 @@ test('security presentation distinguishes unrecorded password dates and unverifi
   const view = async () => presentUser(await fetchProfile(env.DB, id), env);
   assert.equal((await view()).password_changed_at, null);
   assert.equal((await view()).recovery_email_verified, false);
-  await env.DB.prepare('INSERT INTO verified_recovery_emails (user_id, email, verified_at) VALUES (?, ?, ?)')
-    .bind(id, 'old@example.test', '2026-10-01T10:00:00Z').run();
-  assert.equal((await view()).recovery_email_verified, false, 'verification of an old address cannot verify the new address');
-  await env.DB.prepare('UPDATE verified_recovery_emails SET email = ? WHERE user_id = ?')
-    .bind('truthfului@personal.example', id).run();
+  await env.DB.prepare('UPDATE profiles SET recovery_email_verified = 1 WHERE id = ?').bind(id).run();
   assert.equal((await view()).recovery_email_verified, true);
-  await env.DB.prepare('INSERT INTO account_activity (id, user_id, type, title, created_at) VALUES (?, ?, ?, ?, ?)')
-    .bind('password-ui-event', id, 'password_change', 'Password changed', '2026-10-15T12:00:00Z').run();
+  await env.DB.prepare('UPDATE users SET password_changed_at = ? WHERE id = ?')
+    .bind('2026-10-15T12:00:00Z', id).run();
   assert.equal((await view()).password_changed_at, '2026-10-15T12:00:00Z');
   assert.equal(presentUser({ id, username: 'truthfului' }, env).recovery_email_verified, null);
 });

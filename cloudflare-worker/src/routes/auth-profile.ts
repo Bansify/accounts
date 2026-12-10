@@ -65,7 +65,7 @@ export async function handleAuthProfileRoute(
       const password = String(body.current_password || '');
       const account = await db.prepare('SELECT password_hash FROM users WHERE id = ?')
         .bind(session.authUser.id).first();
-      if (!account || !(await confirmAccountCredential(request, db, session.authUser.id, session.authUser.sessionId, password, account.password_hash))) {
+      if (!account || !(await confirmAccountCredential(request, db, env, session.authUser.id, session.authUser.sessionId, password, account.password_hash))) {
         return withCors(apiError('Verify your identity to change your phone number', 400));
       }
       actionGate = { sql: `EXISTS (SELECT 1 FROM users u JOIN user_sessions s ON s.user_id = u.id
@@ -173,10 +173,7 @@ export async function handleAuthProfileRoute(
     const sessionId = String(body.session_id || '');
     if (!sessionId) return withCors(apiError('session_id is required'));
 
-    await db.batch([
-      db.prepare('UPDATE auth_refresh_tokens SET revoked = 1 WHERE session_id = ? AND user_id = ?').bind(sessionId, session.authUser.id),
-      db.prepare('DELETE FROM user_sessions WHERE id = ? AND user_id = ?').bind(sessionId, session.authUser.id),
-    ]);
+    await db.prepare('DELETE FROM user_sessions WHERE id = ? AND user_id = ?').bind(sessionId, session.authUser.id).run();
 
     await logActivity(
       db,
@@ -194,10 +191,7 @@ export async function handleAuthProfileRoute(
     if (!session.ok || !session.authUser) return withCors(apiError('Please sign in first', 401));
 
     const currentSid = session.authUser.sessionId || getCookie(request, 'gothwad_sid') || '';
-    await db.batch([
-      db.prepare('UPDATE auth_refresh_tokens SET revoked = 1 WHERE user_id = ? AND session_id != ?').bind(session.authUser.id, currentSid),
-      db.prepare('DELETE FROM user_sessions WHERE user_id = ? AND id != ?').bind(session.authUser.id, currentSid),
-    ]);
+    await db.prepare('DELETE FROM user_sessions WHERE user_id = ? AND id != ?').bind(session.authUser.id, currentSid).run();
 
     await logActivity(
       db,
@@ -350,7 +344,7 @@ export async function handleAuthProfileRoute(
       .prepare('SELECT password_hash FROM users WHERE id = ? LIMIT 1')
       .bind(userId)
       .first();
-    if (!userRow || !(await confirmAccountCredential(request, db, userId, session.authUser.sessionId || '', password, String(userRow.password_hash)))) {
+    if (!userRow || !(await confirmAccountCredential(request, db, env, userId, session.authUser.sessionId || '', password, String(userRow.password_hash)))) {
       return withCors(apiError('Credential verification failed', 400));
     }
 

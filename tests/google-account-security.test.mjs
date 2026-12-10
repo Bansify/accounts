@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { seedAccount } from './helpers/multi-account-harness.mjs';
-import { googleEnv, GoogleJar, mockGoogle, googleAccount, verifyGoogle, beginGoogle, googlePost, reauth, sha256Hex } from './helpers/google-harness.mjs';
+import { expiredProofCookie, googleEnv, GoogleJar, mockGoogle, googleAccount, verifyGoogle, beginGoogle, googlePost, reauth, sha256Hex } from './helpers/google-harness.mjs';
 
 const addPassword = (env, jar) => googlePost(env, jar, 'add-password', { new_password: 'NewStrongPassword!456' });
 
@@ -33,7 +33,7 @@ test('Google reauthentication is bound to linked subject, session, credential sn
   assert.equal((await addPassword(env, other.jar)).status, 400);
   const good = await owner.jar.fetch(env, '/api/auth/google/status?reauth=1');
   assert.equal((await good.json()).ready, true);
-  await env.DB.prepare("UPDATE auth_google_tickets SET expires_at = '2000-01-01' WHERE purpose = 'reauth'").run();
+  owner.jar.cookies.set('gothwad_google_reauth', await expiredProofCookie(env, 'google_reauth'));
   assert.equal((await addPassword(env, owner.jar)).status, 400);
   await reauth(env, owner.jar);
   await env.DB.prepare("UPDATE users SET password_hash = '!no-password:changed-security-state' WHERE id = ?").bind(owner.data.user.id).run();
@@ -67,8 +67,8 @@ test('explicit password-verified linking can share Google without transferring e
   const jar = new GoogleJar(native.jar);
   const flow = await beginGoogle(env, jar, { purpose: 'link', current_password: native.password });
   assert.doesNotMatch((await jar.fetch(env, flow.callback, { origin: null })).headers.get('Location'), /error=1/);
-  const links = (await env.DB.prepare('SELECT user_id FROM auth_google_methods').all()).results;
-  assert.deepEqual(new Set(links.map(link => link.user_id)), new Set([owner.data.user.id, native.data.user.id]));
+  const links = (await env.DB.prepare('SELECT id FROM users WHERE google_sub IS NOT NULL').all()).results;
+  assert.deepEqual(new Set(links.map(link => link.id)), new Set([owner.data.user.id, native.data.user.id]));
   assert.equal((await owner.jar.fetch(env, '/api/auth/me')).status, 200);
 });
 
@@ -82,7 +82,6 @@ test('Google-only users can change phone identifiers and delete their account wi
   await reauth(env, owner.jar);
   assert.equal((await googlePost(env, owner.jar, 'delete-account')).status, 200);
   assert.equal((await env.DB.prepare('SELECT COUNT(*) AS n FROM users').first()).n, 0);
-  assert.equal((await env.DB.prepare('SELECT COUNT(*) AS n FROM auth_google_methods').first()).n, 0);
 });
 
 test('forgot/reset password cannot silently set a Google-only password or trust an unverified third-party recovery mailbox', async t => {
@@ -99,7 +98,7 @@ test('forgot/reset password cannot silently set a Google-only password or trust 
   assert.equal((await addPassword(env, owner.jar)).status, 200);
   await requestReset();
   assert.equal((await env.DB.prepare('SELECT COUNT(*) AS n FROM password_reset_tokens').first()).n, 1);
-  assert.equal((await env.DB.prepare('SELECT COUNT(*) AS n FROM verified_recovery_emails').first()).n, 0);
+  assert.equal((await env.DB.prepare('SELECT recovery_email_verified FROM profiles WHERE id = ?').bind(owner.data.user.id).first()).recovery_email_verified, 0);
 });
 
 test('Google-only recovery replacement requires Google proof and email confirmation, not password creation', async t => {
@@ -117,10 +116,10 @@ test('Google-only recovery replacement requires Google proof and email confirmat
   await reauth(env, owner.jar);
   assert.equal((await googlePost(env, owner.jar, 'recovery-email/request', body)).status, 200);
   assert.equal((await (await owner.jar.fetch(env, '/api/auth/me')).json()).user.recovery_email, 'verified@gmail.com');
-  const pending = await env.DB.prepare('SELECT token_hash FROM recovery_email_changes').first();
-  assert.ok(pending);
+  const pending = await env.DB.prepare('SELECT recovery_token_jti FROM profiles WHERE id = ?').bind(owner.data.user.id).first();
+  assert.ok(pending?.recovery_token_jti);
   const mail = JSON.stringify(emails[0]);
-  const match = mail.match(/token=([a-f0-9]{64})/); assert.ok(match);
+  const match = mail.match(/token=([A-Za-z0-9._-]+)/); assert.ok(match);
   assert.equal((await googlePost(env, owner.jar, 'recovery-email/verify', { token: match[1] })).status, 200);
   const profile = (await (await owner.jar.fetch(env, '/api/auth/me')).json()).user;
   assert.equal(profile.recovery_email, body.recovery_email); assert.equal(profile.has_password, false);

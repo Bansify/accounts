@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { signJwt } from '../cloudflare-worker/src/crypto.ts';
 import { BrowserJar, makeEnv, seedAccount } from './helpers/multi-account-harness.mjs';
 
 async function fixture(t, configured = true) {
@@ -34,13 +34,11 @@ async function address(env) {
   return (await env.DB.prepare('SELECT recovery_email FROM profiles WHERE username = ?').bind('recoveryowner').first()).recovery_email;
 }
 
-test('recovery schema migration is idempotent and legacy addresses are not marked verified', async (t) => {
-  const { env } = await fixture(t);
-  const sql = readFileSync(new URL('../sql/07_verified_recovery_changes.sql', import.meta.url), 'utf8');
-  await env.DB.exec(sql);
-  await env.DB.exec(sql);
-  assert.equal((await env.DB.prepare('SELECT COUNT(*) AS n FROM verified_recovery_emails').first()).n, 0);
-  assert.equal(await address(env), 'recoveryowner@personal.example');
+test('new accounts start with unverified recovery addresses in profiles', async (t) => {
+  const { env, owner } = await fixture(t);
+  const row = await env.DB.prepare('SELECT recovery_email, recovery_email_verified FROM profiles WHERE id = ?').bind(owner.data.user.id).first();
+  assert.equal(row.recovery_email_verified, 0);
+  assert.equal(row.recovery_email, 'recoveryowner@personal.example');
 });
 
 test('existing session alone cannot replace recovery through generic profile updates or the new flow', async (t) => {
@@ -70,7 +68,7 @@ test('missing or failing email delivery leaves actual recovery unchanged and nev
   assert.equal(failed.status, 503);
   assert.doesNotMatch(await failed.text(), /token|https:\/\//);
   assert.equal(await address(env), 'recoveryowner@personal.example');
-  assert.equal((await env.DB.prepare('SELECT COUNT(*) AS n FROM recovery_email_changes').first()).n, 0);
+  assert.equal((await env.DB.prepare('SELECT recovery_token_jti FROM profiles WHERE id = ?').bind(owner.data.user.id).first()).recovery_token_jti, null);
 });
 
 test('replacement stays pending until verification, then notifies previous address and invalidates old reset links', async (t) => {
@@ -82,8 +80,9 @@ test('replacement stays pending until verification, then notifies previous addre
   const token = tokenFrom(sent[0]);
   assert.equal(responseText.includes(token), false);
   assert.equal(await address(env), 'recoveryowner@personal.example');
-  const row = await env.DB.prepare('SELECT * FROM recovery_email_changes').first();
-  assert.notEqual(row.token_hash, token);
+  const row = await env.DB.prepare('SELECT recovery_token_jti FROM profiles WHERE id = ?').bind(owner.data.user.id).first();
+  assert.ok(row.recovery_token_jti);
+  assert.notEqual(row.recovery_token_jti, token);
   await env.DB.prepare('INSERT INTO password_reset_tokens (token_hash, user_id, expires_at) VALUES (?, ?, ?)')
     .bind('old-reset-link-hash', owner.data.user.id, new Date(Date.now() + 60_000).toISOString()).run();
   const verified = await verify(env, token);
@@ -91,7 +90,7 @@ test('replacement stays pending until verification, then notifies previous addre
   assert.equal((await verified.json()).notification_sent, true);
   assert.equal(await address(env), 'replacement@example.test');
   assert.equal(sent[1].to[0], 'recoveryowner@personal.example');
-  assert.equal((await env.DB.prepare('SELECT email FROM verified_recovery_emails WHERE user_id = ?').bind(owner.data.user.id).first()).email, 'replacement@example.test');
+  assert.equal((await env.DB.prepare('SELECT recovery_email_verified FROM profiles WHERE id = ?').bind(owner.data.user.id).first()).recovery_email_verified, 1);
   assert.equal((await env.DB.prepare('SELECT used FROM password_reset_tokens WHERE token_hash = ?').bind('old-reset-link-hash').first()).used, 1);
   assert.equal((await verify(env, token)).status, 400);
 });
@@ -103,8 +102,11 @@ test('superseded and expired links cannot activate a recovery address', async (t
   await requestChange(env, owner, 'second@example.test');
   const second = tokenFrom(sent[1]);
   assert.equal((await verify(env, first)).status, 400);
-  await env.DB.prepare('UPDATE recovery_email_changes SET expires_at = ?').bind(new Date(0).toISOString()).run();
-  assert.equal((await verify(env, second)).status, 400);
+  const expiredToken = await signJwt({
+    typ: 'recovery_email_change', jti: 'expired-jti', uid: owner.data.user.id, sid: 'sid',
+    new_email: 'second@example.test', prev_email: 'recoveryowner@personal.example', pw: 'pw', exp: 1,
+  }, env.JWT_SECRET);
+  assert.equal((await verify(env, expiredToken)).status, 400);
   assert.equal(await address(env), 'recoveryowner@personal.example');
 });
 
@@ -139,7 +141,7 @@ test('verification storage failure rolls back token use and profile update, perm
   assert.equal((await verify(env, token)).status, 503);
   env.DB.batch = original;
   assert.equal(await address(env), 'recoveryowner@personal.example');
-  assert.equal((await env.DB.prepare('SELECT consumed_by FROM recovery_email_changes').first()).consumed_by, null);
+  assert.ok((await env.DB.prepare('SELECT recovery_token_jti FROM profiles WHERE id = ?').bind(owner.data.user.id).first()).recovery_token_jti);
   assert.equal((await verify(env, token)).status, 200);
 });
 

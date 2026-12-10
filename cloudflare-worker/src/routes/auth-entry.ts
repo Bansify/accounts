@@ -194,8 +194,9 @@ export async function handleAuthEntryRoute(
         db
           .prepare(
             `INSERT INTO user_sessions (
-               id, user_id, device_name, browser, os, ip_address, remember_me, last_active, is_current, created_at
-             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, ?)`,
+               id, user_id, device_name, browser, os, ip_address, remember_me,
+               refresh_token_hash, expires_at, last_active, is_current, created_at
+             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?)`,
           )
           .bind(
             sessionId,
@@ -205,15 +206,11 @@ export async function handleAuthEntryRoute(
             ua.os,
             request.headers.get('CF-Connecting-IP') || '',
             remember ? 1 : 0,
+            refreshHash,
+            refreshExpiresAt,
             nowIso,
             nowIso,
           ),
-        db
-          .prepare(
-            `INSERT INTO auth_refresh_tokens (token_hash, user_id, session_id, expires_at, revoked, created_at)
-             VALUES (?, ?, ?, ?, 0, ?)`,
-          )
-          .bind(refreshHash, userId, sessionId, refreshExpiresAt, nowIso),
       ]);
     } catch (err: any) {
       if (String(err?.message || '').toLowerCase().includes('unique')) {

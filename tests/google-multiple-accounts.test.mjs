@@ -1,11 +1,7 @@
-/** Multiple Gothwad accounts per verified Google subject, without merging credentials. */
+/** Multiple Bansify accounts per verified Google subject, with 1 Google link per Bansify account. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { createLocalD1 } from '../tools/local-d1.mjs';
-import { getDb } from '../cloudflare-worker/src/db.ts';
-import { GOOGLE_ISSUER } from '../cloudflare-worker/src/google-oidc.ts';
-import { googleEnv, GoogleJar, mockGoogle, googleAccount, googlePost, verifyGoogle, reauth, onboarding } from './helpers/google-harness.mjs';
+import { expiredProofCookie, googleEnv, GoogleJar, mockGoogle, googleAccount, googlePost, verifyGoogle, reauth, onboarding } from './helpers/google-harness.mjs';
 
 const status = async (env, jar) => (await jar.fetch(env, '/api/auth/google/status')).json();
 const select = (env, jar, id) => googlePost(env, jar, 'google/finish', { action: 'select', account_id: id });
@@ -47,18 +43,17 @@ test('foreign subjects, matching emails and expired proofs cannot select another
   assert.equal((await stranger.fetch(env, '/api/auth/me')).status, 401);
   const visitor = new GoogleJar(); await verifyGoogle(env, visitor, {}, { email: 'changed@gmail.com' });
   assert.equal((await status(env, visitor)).accounts[0].id, first.data.user.id);
-  await env.DB.prepare("UPDATE auth_google_tickets SET expires_at = '2000-01-01' WHERE purpose = 'auth'").run();
+  visitor.cookies.set('gothwad_google_pending', await expiredProofCookie(env, 'google_pending'));
   assert.equal((await select(env, visitor, first.data.user.id)).status, 401);
 });
 
-test('one browser-bound proof has one creation winner even though a subject may now own multiple accounts', async t => {
+test('one browser-bound proof has one creation winner even though a subject may own multiple accounts', async t => {
   mockGoogle(t); const env = googleEnv(); const jar = new GoogleJar(); await verifyGoogle(env, jar);
   const results = await Promise.all(['racefirst', 'racesecond'].map(username =>
     googlePost(env, jar, 'google/finish', onboarding(username))));
   assert.deepEqual(results.map(r => r.status).sort(), [200, 401]);
-  for (const table of ['users', 'profiles', 'auth_google_methods']) {
-    assert.equal((await env.DB.prepare(`SELECT COUNT(*) AS n FROM ${table}`).first()).n, 1);
-  }
+  assert.equal((await env.DB.prepare('SELECT COUNT(*) AS n FROM users').first()).n, 1);
+  assert.equal((await env.DB.prepare('SELECT COUNT(*) AS n FROM profiles').first()).n, 1);
 });
 
 test('simultaneous account selections consume only one proof and issue only one session', async t => {
@@ -103,27 +98,4 @@ test('add-mode keeps separate browser slots and the six-session maximum still re
   const listed = await (await jar.fetch(env, '/api/auth/accounts')).json();
   assert.equal(listed.accounts[0].username, first.data.user.username);
   assert.equal(listed.accounts[1].username, second.data.user.username);
-});
-
-test('SQL 12 and runtime upgrade preserve legacy identity metadata and import it only once', async () => {
-  const db = createLocalD1(':memory:');
-  await db.exec(readFileSync('sql/01_core_schema.sql', 'utf8'));
-  await db.exec(readFileSync('sql/11_google_identities.sql', 'utf8'));
-  await db.prepare("INSERT INTO users (id, username, password_hash) VALUES ('legacy-user', 'legacygoogle', '!no-password:legacy')").run();
-  await db.prepare("INSERT INTO profiles (id, username, first_name, last_name) VALUES ('legacy-user', 'legacygoogle', 'Legacy', 'User')").run();
-  await db.prepare(`INSERT INTO auth_external_identities (issuer, subject, user_id, provider_email, created_at, created_passwordless)
-    VALUES (?, 'legacy-subject', 'legacy-user', 'legacy@gmail.com', '2020-01-01', 1)`).bind(GOOGLE_ISSUER).run();
-  await db.exec(readFileSync('sql/10_oauth_credential_bindings.sql', 'utf8'));
-  await db.exec(readFileSync('migrations/0014_first_party_native.sql', 'utf8'));
-  await getDb(googleEnv({ DB: db }));
-  const expected = await db.prepare('SELECT * FROM auth_external_identities').first();
-  assert.deepEqual(await db.prepare('SELECT * FROM auth_external_account_links').first(), expected);
-  const migration = readFileSync('sql/12_google_account_links.sql', 'utf8');
-  await db.exec(migration); await db.exec(migration);
-  assert.equal((await db.prepare('SELECT COUNT(*) AS n FROM auth_external_account_links').first()).n, 1);
-  assert.deepEqual(await db.prepare('SELECT * FROM auth_external_identities').first(), expected);
-  await db.prepare("DELETE FROM auth_external_account_links WHERE user_id = 'legacy-user'").run();
-  await db.exec(migration);
-  assert.equal((await db.prepare('SELECT COUNT(*) AS n FROM auth_external_account_links').first()).n, 0, 'A later removed link must not be silently resurrected');
-  db.close();
 });

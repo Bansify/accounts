@@ -44,12 +44,9 @@ export function presentUser(profile: Record<string, any> | null | undefined, env
 
 export async function fetchProfile(db: D1Database, userId: string): Promise<Record<string, any> | null> {
   return db.prepare(`SELECT p.*, (u.password_hash NOT LIKE '!no-password:%') AS has_password,
-    (SELECT a.created_at FROM account_activity a WHERE a.user_id = p.id
-      AND a.type IN ('password_change', 'password_reset') ORDER BY a.created_at DESC LIMIT 1) AS password_changed_at,
-    EXISTS (SELECT 1 FROM verified_recovery_emails v WHERE v.user_id = p.id
-      AND lower(v.email) = lower(p.recovery_email)) AS recovery_email_verified,
-    EXISTS (SELECT 1 FROM auth_google_methods e WHERE e.user_id = p.id
-      AND e.issuer = 'https://accounts.google.com') AS google_linked
+    u.password_changed_at AS password_changed_at,
+    (u.google_sub IS NOT NULL) AS google_linked,
+    u.google_email AS google_email
     FROM profiles p JOIN users u ON u.id = p.id WHERE p.id = ?`).bind(userId).first();
 }
 

@@ -30,6 +30,7 @@ export async function completeSignIn(
   const now = new Date().toISOString();
   const refresh = randomToken();
   const hash = await sha256Hex(refresh);
+  const refreshExpiresAt = new Date(Date.now() + REFRESH_TOKEN_TTL_MS).toISOString();
   const ua = parseUserAgent(request.headers.get('User-Agent') || '');
   const prefix = gate?.statements || [];
   const predicate = gate?.sql || '1';
@@ -37,15 +38,12 @@ export async function completeSignIn(
   const statements = [
     ...prefix,
     db.prepare(`INSERT INTO user_sessions
-      (id, user_id, device_name, browser, os, ip_address, remember_me, last_active, is_current, created_at)
-      SELECT ?, ?, ?, ?, ?, ?, ?, ?, 1, ?
+      (id, user_id, device_name, browser, os, ip_address, remember_me, refresh_token_hash, expires_at, last_active, is_current, created_at)
+      SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?
       WHERE EXISTS (SELECT 1 FROM users WHERE id = ? AND password_hash = ?) AND (${predicate}) RETURNING id`)
       .bind(sessionId, account.userId, ua.device_name, ua.browser, ua.os,
-        request.headers.get('CF-Connecting-IP') || '', remember ? 1 : 0, now, now,
+        request.headers.get('CF-Connecting-IP') || '', remember ? 1 : 0, hash, refreshExpiresAt, now, now,
         account.userId, account.passwordHash, ...predicateBindings),
-    db.prepare(`INSERT INTO auth_refresh_tokens (token_hash, user_id, session_id, expires_at, revoked, created_at)
-      SELECT ?, ?, ?, ?, 0, ? WHERE EXISTS (SELECT 1 FROM user_sessions WHERE id = ? AND user_id = ?)`)
-      .bind(hash, account.userId, sessionId, new Date(Date.now() + REFRESH_TOKEN_TTL_MS).toISOString(), now, sessionId, account.userId),
   ];
   const results = await authQuery(() => db.batch(statements));
   if (!results[prefix.length].results?.length) {

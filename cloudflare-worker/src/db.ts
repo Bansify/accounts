@@ -10,77 +10,68 @@
 import { FIRST_PARTY_COLUMNS } from './first-party.ts';
 import type { D1Database, D1PreparedStatement, Env } from './types.ts';
 import { OAUTH_STATE_SCHEMA } from './oauth-schema.ts';
-import { GOOGLE_METHOD_SCHEMA } from './google-method-schema.ts';
-import { GOOGLE_SCHEMA, GOOGLE_ACCOUNT_SCHEMA } from './google-schema.ts';
 
 const initializedDbs = new WeakMap<object, Promise<void>>();
 
 const BOOTSTRAP_STATEMENTS: string[] = [
-  ...GOOGLE_SCHEMA,
   ...OAUTH_STATE_SCHEMA,
-  `CREATE TABLE IF NOT EXISTS recovery_email_changes (
-    token_hash TEXT PRIMARY KEY,
-    user_id TEXT NOT NULL UNIQUE REFERENCES users(id) ON DELETE CASCADE,
-    session_id TEXT NOT NULL REFERENCES user_sessions(id) ON DELETE CASCADE,
-    new_email TEXT NOT NULL, previous_email TEXT,
-    password_hash_snapshot TEXT NOT NULL, expires_at TEXT NOT NULL, consumed_by TEXT
+  `CREATE TABLE IF NOT EXISTS auth_schema_versions (version TEXT PRIMARY KEY)`,
+  `CREATE TABLE IF NOT EXISTS used_nonces (
+    jti TEXT PRIMARY KEY,
+    expires_at TEXT NOT NULL
   )`,
-  `CREATE TABLE IF NOT EXISTS verified_recovery_emails (
-    user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
-    email TEXT NOT NULL, verified_at TEXT NOT NULL
-  )`,
-  `CREATE TABLE IF NOT EXISTS auth_rate_limits (
-    bucket TEXT PRIMARY KEY, hits INTEGER NOT NULL, expires_at INTEGER NOT NULL
-  )`,
-  `CREATE INDEX IF NOT EXISTS idx_auth_rate_limits_expiry ON auth_rate_limits (expires_at)`,
+  `CREATE INDEX IF NOT EXISTS idx_used_nonces_expiry ON used_nonces (expires_at)`,
   `CREATE TABLE IF NOT EXISTS users (
-    id            TEXT PRIMARY KEY,
-    username      TEXT NOT NULL UNIQUE COLLATE NOCASE,
-    password_hash TEXT NOT NULL,
-    created_at    TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
-    updated_at    TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+    id                   TEXT PRIMARY KEY,
+    username             TEXT NOT NULL UNIQUE COLLATE NOCASE,
+    password_hash        TEXT NOT NULL,
+    google_sub           TEXT,
+    google_email         TEXT,
+    created_passwordless INTEGER NOT NULL DEFAULT 0,
+    password_changed_at  TEXT,
+    created_at           TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+    updated_at           TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
   )`,
   `CREATE INDEX IF NOT EXISTS idx_users_username ON users (username)`,
+  `CREATE INDEX IF NOT EXISTS idx_users_google_sub ON users (google_sub) WHERE google_sub IS NOT NULL`,
   `CREATE TABLE IF NOT EXISTS profiles (
-    id                  TEXT PRIMARY KEY REFERENCES users (id) ON DELETE CASCADE,
-    username            TEXT NOT NULL UNIQUE COLLATE NOCASE,
-    first_name          TEXT NOT NULL DEFAULT '',
-    last_name           TEXT NOT NULL DEFAULT '',
-    recovery_email      TEXT,
-    phone_number        TEXT,
-    avatar_url          TEXT,
-    date_of_birth       TEXT,
-    gender              TEXT,
-    two_factor_enabled  INTEGER NOT NULL DEFAULT 0,
-    storage_used_bytes  INTEGER NOT NULL DEFAULT 0,
-    storage_limit_bytes INTEGER NOT NULL DEFAULT 16106127360,
-    created_at          TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
-    updated_at          TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+    id                      TEXT PRIMARY KEY REFERENCES users (id) ON DELETE CASCADE,
+    username                TEXT NOT NULL UNIQUE COLLATE NOCASE,
+    first_name              TEXT NOT NULL DEFAULT '',
+    last_name               TEXT NOT NULL DEFAULT '',
+    recovery_email          TEXT,
+    recovery_email_verified INTEGER NOT NULL DEFAULT 0,
+    recovery_token_jti      TEXT,
+    phone_number            TEXT,
+    avatar_url              TEXT,
+    date_of_birth           TEXT,
+    gender                  TEXT,
+    two_factor_enabled      INTEGER NOT NULL DEFAULT 0,
+    storage_used_bytes      INTEGER NOT NULL DEFAULT 0,
+    storage_limit_bytes     INTEGER NOT NULL DEFAULT 16106127360,
+    created_at              TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+    updated_at              TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
   )`,
   `CREATE INDEX IF NOT EXISTS idx_profiles_phone ON profiles (phone_number) WHERE phone_number IS NOT NULL`,
   `CREATE TABLE IF NOT EXISTS user_sessions (
-    id          TEXT PRIMARY KEY,
-    user_id     TEXT NOT NULL REFERENCES users (id) ON DELETE CASCADE,
-    device_name TEXT NOT NULL DEFAULT 'Unknown device',
-    browser     TEXT NOT NULL DEFAULT 'Unknown',
-    os          TEXT,
-    ip_address  TEXT,
-    remember_me INTEGER NOT NULL DEFAULT 0,
-    last_active TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
-    is_current  INTEGER NOT NULL DEFAULT 0,
-    created_at  TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+    id                 TEXT PRIMARY KEY,
+    user_id            TEXT NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+    device_name        TEXT NOT NULL DEFAULT 'Unknown device',
+    browser            TEXT NOT NULL DEFAULT 'Unknown',
+    os                 TEXT,
+    ip_address         TEXT,
+    remember_me        INTEGER NOT NULL DEFAULT 0,
+    refresh_token_hash TEXT,
+    prev_token_hash    TEXT,
+    prev_grace_until   TEXT,
+    expires_at         TEXT,
+    last_active        TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+    is_current         INTEGER NOT NULL DEFAULT 0,
+    created_at         TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
   )`,
   `CREATE INDEX IF NOT EXISTS idx_user_sessions_user_id ON user_sessions (user_id, last_active DESC)`,
-  `CREATE TABLE IF NOT EXISTS auth_refresh_tokens (
-    token_hash TEXT PRIMARY KEY,
-    user_id    TEXT NOT NULL REFERENCES users (id) ON DELETE CASCADE,
-    session_id TEXT REFERENCES user_sessions (id) ON DELETE CASCADE,
-    expires_at TEXT NOT NULL,
-    revoked    INTEGER NOT NULL DEFAULT 0,
-    created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
-  )`,
-  `CREATE INDEX IF NOT EXISTS idx_auth_refresh_user ON auth_refresh_tokens (user_id)`,
-  `CREATE INDEX IF NOT EXISTS idx_auth_refresh_session ON auth_refresh_tokens (session_id)`,
+  `CREATE INDEX IF NOT EXISTS idx_user_sessions_refresh ON user_sessions (refresh_token_hash) WHERE refresh_token_hash IS NOT NULL`,
+  `CREATE INDEX IF NOT EXISTS idx_user_sessions_prev ON user_sessions (prev_token_hash) WHERE prev_token_hash IS NOT NULL`,
   `CREATE TABLE IF NOT EXISTS password_reset_tokens (
     token_hash TEXT PRIMARY KEY,
     user_id    TEXT NOT NULL REFERENCES users (id) ON DELETE CASCADE,
@@ -234,8 +225,6 @@ export async function getDb(env: Env): Promise<D1Database> {
 
       const statements = [
         ...BOOTSTRAP_STATEMENTS.map((sql) => env.DB.prepare(sql)),
-        ...GOOGLE_ACCOUNT_SCHEMA.map((sql) => env.DB.prepare(sql)),
-        ...GOOGLE_METHOD_SCHEMA.map((sql) => env.DB.prepare(sql)),
         ...buildDefaultCallbackSeedStatements(env.DB, env.APP_DOMAIN),
         env.DB.prepare("INSERT OR IGNORE INTO auth_schema_versions (version) VALUES ('core_v1_bootstrapped')"),
       ];

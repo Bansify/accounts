@@ -364,25 +364,21 @@ export async function handleAuthSwitchRoute(
     const rtToRevoke = targetCreds?.refreshToken || (isLegacySingleSlot ? getCookie(request, 'gothwad_rt') : null);
     const sidToRevoke = targetCreds?.sessionId || (isLegacySingleSlot ? getCookie(request, 'gothwad_sid') : null);
 
-    if (rtToRevoke) {
-      const rtHash = await sha256Hex(rtToRevoke);
-      await authQuery(() =>
-        db.prepare('UPDATE auth_refresh_tokens SET revoked = 1 WHERE token_hash = ?').bind(rtHash).run(),
-      );
-    }
     if (sidToRevoke) {
       const sessRow = await authQuery(() =>
         db.prepare('SELECT user_id FROM user_sessions WHERE id = ? LIMIT 1').bind(sidToRevoke).first(),
       );
       await authQuery(() =>
-        db.batch([
-          db.prepare('UPDATE auth_refresh_tokens SET revoked = 1 WHERE session_id = ?').bind(sidToRevoke),
-          db.prepare('DELETE FROM user_sessions WHERE id = ?').bind(sidToRevoke),
-        ]),
+        db.prepare('DELETE FROM user_sessions WHERE id = ?').bind(sidToRevoke).run(),
       );
       if (sessRow?.user_id) {
         await logActivity(db, String(sessRow.user_id), 'signout', 'Signed out', undefined, request);
       }
+    } else if (rtToRevoke) {
+      const rtHash = await sha256Hex(rtToRevoke);
+      await authQuery(() =>
+        db.prepare('DELETE FROM user_sessions WHERE refresh_token_hash = ? OR prev_token_hash = ?').bind(rtHash, rtHash).run(),
+      );
     }
 
     const remaining = await inspectBrowserAccounts(request, db, env, { excludeSlot: slotParam });

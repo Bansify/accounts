@@ -45,7 +45,7 @@ test('bootstrapped DB executes zero write statements on subsequent cold starts',
   }
 });
 
-test('refresh rotation prunes expired and stale revoked tokens instead of leaking rows', async () => {
+test('refresh rotation updates existing session row cleanly in 1 row without leaking refresh rows', async () => {
   const env = makeEnv();
   try {
     const seeded = await seedAccount(env, { username: 'pruneuser', firstName: 'Prune', lastName: 'User' });
@@ -53,20 +53,14 @@ test('refresh rotation prunes expired and stale revoked tokens instead of leakin
     assert.ok(slotCreds?.refreshToken);
 
     const userId = seeded.data.user.id;
-    const staleDate = new Date(Date.now() - 3600_000).toISOString();
-    await env.DB.prepare(
-      'INSERT INTO auth_refresh_tokens (token_hash, user_id, session_id, expires_at, revoked, created_at) VALUES (?, ?, NULL, ?, 1, ?)',
-    ).bind(await sha256Hex('old-revoked-token'), userId, staleDate, staleDate).run();
-
-    const before = await env.DB.prepare('SELECT COUNT(*) AS n FROM auth_refresh_tokens WHERE user_id = ?').bind(userId).first();
-    assert.equal(before.n, 2);
+    const before = await env.DB.prepare('SELECT COUNT(*) AS n FROM user_sessions WHERE user_id = ?').bind(userId).first();
+    assert.equal(before.n, 1);
 
     const rotated = await rotateSessionRefreshToken(env.DB, env, slotCreds.refreshToken, slotCreds.sessionId);
     assert.ok(rotated);
 
-    const after = await env.DB.prepare('SELECT COUNT(*) AS n FROM auth_refresh_tokens WHERE user_id = ? AND created_at <= ?')
-      .bind(userId, staleDate).first();
-    assert.equal(after.n, 0, 'Stale revoked tokens must be pruned during rotation');
+    const after = await env.DB.prepare('SELECT COUNT(*) AS n FROM user_sessions WHERE user_id = ?').bind(userId).first();
+    assert.equal(after.n, 1, 'Session refresh rotation must reuse the single user_sessions row');
   } finally {
     env.DB.close();
   }
