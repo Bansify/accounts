@@ -31,17 +31,31 @@
 -- Stores only UUID, lowercase username, and PBKDF2-SHA256 password hash.
 -- Zero email columns!
 
+CREATE TABLE IF NOT EXISTS auth_schema_versions (version TEXT PRIMARY KEY);
+
+CREATE TABLE IF NOT EXISTS used_nonces (
+  jti        TEXT PRIMARY KEY,
+  expires_at TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_used_nonces_expiry ON used_nonces (expires_at);
+
 CREATE TABLE IF NOT EXISTS users (
-  id            TEXT PRIMARY KEY,
-  username      TEXT NOT NULL UNIQUE COLLATE NOCASE,
-  password_hash TEXT NOT NULL,
-  created_at    TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
-  updated_at    TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+  id                   TEXT PRIMARY KEY,
+  username             TEXT NOT NULL UNIQUE COLLATE NOCASE,
+  password_hash        TEXT NOT NULL,
+  google_sub           TEXT,
+  google_email         TEXT,
+  created_passwordless INTEGER NOT NULL DEFAULT 0,
+  password_changed_at  TEXT,
+  created_at           TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+  updated_at           TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
   CONSTRAINT username_length CHECK (length(username) BETWEEN 3 AND 24),
   CONSTRAINT username_lowercase CHECK (username = lower(username))
 );
 
 CREATE INDEX IF NOT EXISTS idx_users_username ON users (username);
+CREATE INDEX IF NOT EXISTS idx_users_google_sub ON users (google_sub) WHERE google_sub IS NOT NULL;
 
 
 -- -----------------------------------------------------------------------------
@@ -51,20 +65,22 @@ CREATE INDEX IF NOT EXISTS idx_users_username ON users (username);
 -- recovery address for password resets (never the user's primary Gothwad email).
 
 CREATE TABLE IF NOT EXISTS profiles (
-  id                  TEXT PRIMARY KEY REFERENCES users (id) ON DELETE CASCADE,
-  username            TEXT NOT NULL UNIQUE COLLATE NOCASE,
-  first_name          TEXT NOT NULL DEFAULT '',
-  last_name           TEXT NOT NULL DEFAULT '',
-  recovery_email      TEXT,
-  phone_number        TEXT,
-  avatar_url          TEXT,
-  date_of_birth       TEXT,                          -- 'YYYY-MM-DD' ya NULL
-  gender              TEXT,                          -- 'Male' | 'Female' | 'Other' | 'Rather not say' | NULL
-  two_factor_enabled  INTEGER NOT NULL DEFAULT 0,    -- 0 = false, 1 = true
-  storage_used_bytes  INTEGER NOT NULL DEFAULT 0,
-  storage_limit_bytes INTEGER NOT NULL DEFAULT 16106127360, -- 15 GB default quota
-  created_at          TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
-  updated_at          TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+  id                      TEXT PRIMARY KEY REFERENCES users (id) ON DELETE CASCADE,
+  username                TEXT NOT NULL UNIQUE COLLATE NOCASE,
+  first_name              TEXT NOT NULL DEFAULT '',
+  last_name               TEXT NOT NULL DEFAULT '',
+  recovery_email          TEXT,
+  recovery_email_verified INTEGER NOT NULL DEFAULT 0,
+  recovery_token_jti      TEXT,
+  phone_number            TEXT,
+  avatar_url              TEXT,
+  date_of_birth           TEXT,                          -- 'YYYY-MM-DD' or NULL
+  gender                  TEXT,                          -- 'Male' | 'Female' | 'Other' | 'Rather not say' | NULL
+  two_factor_enabled      INTEGER NOT NULL DEFAULT 0,    -- 0 = false, 1 = true
+  storage_used_bytes      INTEGER NOT NULL DEFAULT 0,
+  storage_limit_bytes     INTEGER NOT NULL DEFAULT 16106127360, -- 15 GB default quota
+  created_at              TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+  updated_at              TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
   CONSTRAINT gender_values CHECK (
     gender IS NULL OR gender IN ('Male', 'Female', 'Other', 'Rather not say')
   )
@@ -74,44 +90,31 @@ CREATE INDEX IF NOT EXISTS idx_profiles_phone ON profiles (phone_number) WHERE p
 
 
 -- -----------------------------------------------------------------------------
--- 3. USER_SESSIONS — Active Logged-In Devices (Security Tab -> Your Devices)
+-- 3. USER_SESSIONS — Active Logged-In Devices & Consolidated Refresh Rotation
 -- -----------------------------------------------------------------------------
 -- Signing out a device from the dashboard deletes its row immediately, revoking
 -- all associated access and refresh tokens in real time.
 
 CREATE TABLE IF NOT EXISTS user_sessions (
-  id          TEXT PRIMARY KEY,
-  user_id     TEXT NOT NULL REFERENCES users (id) ON DELETE CASCADE,
-  device_name TEXT NOT NULL DEFAULT 'Unknown device',
-  browser     TEXT NOT NULL DEFAULT 'Unknown',
-  os          TEXT,
-  ip_address  TEXT,
-  remember_me INTEGER NOT NULL DEFAULT 0,
-  last_active TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
-  is_current  INTEGER NOT NULL DEFAULT 0,
-  created_at  TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+  id                 TEXT PRIMARY KEY,
+  user_id            TEXT NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+  device_name        TEXT NOT NULL DEFAULT 'Unknown device',
+  browser            TEXT NOT NULL DEFAULT 'Unknown',
+  os                 TEXT,
+  ip_address         TEXT,
+  remember_me        INTEGER NOT NULL DEFAULT 0,
+  refresh_token_hash TEXT,
+  prev_token_hash    TEXT,
+  prev_grace_until   TEXT,
+  expires_at         TEXT,
+  last_active        TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+  is_current         INTEGER NOT NULL DEFAULT 0,
+  created_at         TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
 );
 
 CREATE INDEX IF NOT EXISTS idx_user_sessions_user_id ON user_sessions (user_id, last_active DESC);
-
-
--- -----------------------------------------------------------------------------
--- 4. AUTH_REFRESH_TOKENS — Account Session Refresh Tokens (Hashed Only!)
--- -----------------------------------------------------------------------------
--- Stores SHA-256 hashes of browser slot / `X-Gothwad-Refresh` tokens.
--- `ON DELETE CASCADE` on `session_id` revokes the refresh token on device sign-out.
-
-CREATE TABLE IF NOT EXISTS auth_refresh_tokens (
-  token_hash TEXT PRIMARY KEY,                       -- SHA-256(raw_refresh_token)
-  user_id    TEXT NOT NULL REFERENCES users (id) ON DELETE CASCADE,
-  session_id TEXT REFERENCES user_sessions (id) ON DELETE CASCADE,
-  expires_at TEXT NOT NULL,
-  revoked    INTEGER NOT NULL DEFAULT 0,
-  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
-);
-
-CREATE INDEX IF NOT EXISTS idx_auth_refresh_user ON auth_refresh_tokens (user_id);
-CREATE INDEX IF NOT EXISTS idx_auth_refresh_session ON auth_refresh_tokens (session_id);
+CREATE INDEX IF NOT EXISTS idx_user_sessions_refresh ON user_sessions (refresh_token_hash) WHERE refresh_token_hash IS NOT NULL;
+CREATE INDEX IF NOT EXISTS idx_user_sessions_prev ON user_sessions (prev_token_hash) WHERE prev_token_hash IS NOT NULL;
 
 
 -- -----------------------------------------------------------------------------

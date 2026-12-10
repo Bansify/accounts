@@ -371,7 +371,6 @@ test('full account lifecycle: signup, pure username DB, domain switch, signin vi
     'users',
     'profiles',
     'user_sessions',
-    'auth_refresh_tokens',
     'password_reset_tokens',
     'app_authorizations',
     'oauth_auth_codes',

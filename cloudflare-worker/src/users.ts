@@ -33,7 +33,7 @@ export function presentUser(profile: Record<string, any> | null | undefined, env
     avatar_url: resolveAvatarUrl(profile.avatar_url, env),
     date_of_birth: profile.date_of_birth || null,
     gender: profile.gender || null,
-    two_factor_enabled: !!profile.two_factor_enabled,
+    two_factor_enabled: false,
     has_password: profile.has_password !== 0 && profile.has_password !== false,
     google_linked: !!profile.google_linked,
     storage_used_bytes: Number(profile.storage_used_bytes || 0),
@@ -44,12 +44,9 @@ export function presentUser(profile: Record<string, any> | null | undefined, env
 
 export async function fetchProfile(db: D1Database, userId: string): Promise<Record<string, any> | null> {
   return db.prepare(`SELECT p.*, (u.password_hash NOT LIKE '!no-password:%') AS has_password,
-    (SELECT MAX(a.created_at) FROM account_activity a WHERE a.user_id = p.id
-      AND a.type IN ('password_change', 'password_reset')) AS password_changed_at,
-    EXISTS (SELECT 1 FROM verified_recovery_emails v WHERE v.user_id = p.id
-      AND lower(v.email) = lower(p.recovery_email)) AS recovery_email_verified,
-    EXISTS (SELECT 1 FROM auth_google_methods e WHERE e.user_id = p.id
-      AND e.issuer = 'https://accounts.google.com') AS google_linked
+    u.password_changed_at AS password_changed_at,
+    (u.google_sub IS NOT NULL) AS google_linked,
+    u.google_email AS google_email
     FROM profiles p JOIN users u ON u.id = p.id WHERE p.id = ?`).bind(userId).first();
 }
 
@@ -152,19 +149,22 @@ export async function logActivity(
       )
       .run();
 
-    await db
-      .prepare(
-        `DELETE FROM account_activity
-          WHERE user_id = ?
-            AND id NOT IN (
-              SELECT id FROM account_activity
-               WHERE user_id = ?
-               ORDER BY created_at DESC
-               LIMIT 100
-            )`,
-      )
-      .bind(userId, userId)
-      .run();
+    // Amortize activity history pruning to ~10% of writes instead of hitting D1 twice on every login.
+    if (Math.random() < 0.1) {
+      await db
+        .prepare(
+          `DELETE FROM account_activity
+            WHERE user_id = ?
+              AND id NOT IN (
+                SELECT id FROM account_activity
+                 WHERE user_id = ?
+                 ORDER BY created_at DESC
+                 LIMIT 100
+              )`,
+        )
+        .bind(userId, userId)
+        .run();
+    }
   } catch {
     // Telemetry must never fail the primary user action
   }

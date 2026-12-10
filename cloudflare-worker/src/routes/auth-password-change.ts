@@ -5,7 +5,6 @@ import type { D1Database, Env, ResponseWrapper } from '../types.ts';
 import { apiError, json, readJson } from '../http.ts';
 import { hashPassword } from '../crypto.ts';
 import { resolveSession } from '../sessions.ts';
-import { authorizeActionMfa } from '../mfa-proofs.ts';
 import { logActivity } from '../users.ts';
 
 export async function handlePasswordChangeRoute(request: Request, db: D1Database, env: Env,
@@ -25,23 +24,20 @@ export async function handlePasswordChangeRoute(request: Request, db: D1Database
   if (!account || adding === hasPassword(account.password_hash)) {
     return withCors(apiError(adding ? 'A password is already set. Use Change password.' : 'No password is set. Use Add password.', 409));
   }
-  if (!(await confirmAccountCredential(request, db, userId, sid, current, account.password_hash))) {
+  if (!(await confirmAccountCredential(request, db, env, userId, sid, current, account.password_hash))) {
     return withCors(apiError('Confirm your current password or verify with Google again.', 400));
   }
-  const proof = await authorizeActionMfa(db, env, userId, String(body.mfa_code || '').trim());
-  if (!proof) return withCors(json({ error: 'mfa_required', message: 'Enter a fresh authenticator code or unused recovery code.' }, 400));
   const hash = await hashPassword(next);
+  const now = new Date().toISOString();
   // The randomly salted new password hash marks this transaction's mutation winner.
   const won = 'EXISTS (SELECT 1 FROM users WHERE id = ? AND password_hash = ?)';
   const params = [userId, hash];
   const results = await db.batch([
-    db.prepare(`UPDATE users SET password_hash = ?, updated_at = ? WHERE id = ? AND password_hash = ?
-      AND (${proof.sql}) AND EXISTS (SELECT 1 FROM user_sessions WHERE id = ? AND user_id = ?) RETURNING id`)
-      .bind(hash, new Date().toISOString(), userId, account.password_hash, ...proof.bindings, sid, userId),
-    db.prepare(`UPDATE auth_refresh_tokens SET revoked = 1 WHERE user_id = ? AND (session_id IS NULL OR session_id <> ?) AND (${won})`)
-      .bind(userId, sid, ...params),
+    db.prepare(`UPDATE users SET password_hash = ?, password_changed_at = ?, updated_at = ? WHERE id = ? AND password_hash = ?
+      AND EXISTS (SELECT 1 FROM user_sessions WHERE id = ? AND user_id = ?) RETURNING id`)
+      .bind(hash, now, now, userId, account.password_hash, sid, userId),
     db.prepare(`DELETE FROM user_sessions WHERE user_id = ? AND id <> ? AND (${won})`).bind(userId, sid, ...params),
-    db.prepare(`DELETE FROM recovery_email_changes WHERE user_id = ? AND (${won})`).bind(userId, ...params),
+    db.prepare(`UPDATE profiles SET recovery_token_jti = NULL WHERE id = ? AND (${won})`).bind(userId, ...params),
     db.prepare(`UPDATE password_reset_tokens SET used = 1 WHERE user_id = ? AND used = 0 AND (${won})`).bind(userId, ...params),
   ]);
   if (!results[0].results?.length) return withCors(apiError('Security state changed. Verify again before retrying.', 409));

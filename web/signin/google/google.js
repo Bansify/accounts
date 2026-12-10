@@ -1,7 +1,6 @@
 /** Google account choice and passwordless onboarding; proofs stay in HttpOnly cookies. */
 import { bindFormSubmit, isActiveForm } from '../../js/form-submit.js';
 import { googleApi } from '../../js/google-auth.js';
-import { api } from '../../js/api.js';
 import { gothwadEmail } from '../../js/config.js';
 import { escapeHtml, setBusy } from '../../js/common.js';
 
@@ -17,21 +16,12 @@ if (!document.getElementById('google-chooser')) {
 } else {
   const el = id => document.getElementById(id);
   const params = new URLSearchParams(location.search);
-  let challenge = null, next = '', accounts = [];
+  let next = '', accounts = [];
   function fail(message) {
     el('google-error').textContent = message;
     if (message) el('google-message').textContent = 'Sign-in could not continue.';
   }
   function complete(data) {
-    if (data.mfa_required) {
-      challenge = data.challenge;
-      el('google-chooser').hidden = true;
-      el('google-onboarding').hidden = true;
-      el('google-mfa').hidden = false;
-      el('google-message').textContent = 'Enter your local authenticator or unused recovery code to finish signing in.';
-      el('google-mfa-code').focus();
-      return;
-    }
     location.replace(next || `/u/${Number.isInteger(data.authuser) ? data.authuser : 0}/me`);
     return true;
   }
@@ -112,15 +102,6 @@ if (!document.getElementById('google-chooser')) {
     return finish({ action: 'create', username: el('google-username').value, first_name: el('google-first').value,
       last_name: el('google-last').value, gender: el('google-gender').value,
       confirm_recovery_email: el('google-confirm-recovery').checked, accept_terms: el('google-terms').checked }, el('google-create'));
-  });
-  bindFormSubmit(el('google-mfa'), async () => {
-    fail('');
-    const button = el('google-verify');
-    setBusy(button, true, 'Verifying...');
-    const result = await api.post('/auth/mfa/verify', { challenge, code: el('google-mfa-code').value.trim() });
-    setBusy(button, false);
-    if (!result.ok) return fail(result.error || 'Verification failed.');
-    return complete(result.data);
   });
   init().catch(() => fail('Could not finish Google sign-in. Please try again.'));
 }

@@ -105,11 +105,11 @@ test('Turnstile fails closed for missing keys/tokens, rejects hostname/action mi
   } finally { f.env.DB.close(); }
 });
 
-test('authorize, decision, signin, signup, token, revoke and mobile have persistent strict limits and no forwarded-IP bypass', async () => {
+test('authorize, decision, signin, signup, token and revoke have persistent strict limits and no forwarded-IP bypass', async () => {
   const f = await nativeFixture();
   try {
     for (const [route, method] of [['/oauth/authorize', 'GET'], ['/oauth/decision', 'POST'], ['/oauth/authorize/decision', 'POST'],
-      ['/auth/signin', 'POST'], ['/auth/signup', 'POST'], ['/oauth/token', 'POST'], ['/oauth/revoke', 'POST'], ['/mobile/profile', 'PATCH']]) {
+      ['/auth/signin', 'POST'], ['/auth/signup', 'POST'], ['/oauth/token', 'POST'], ['/oauth/revoke', 'POST']]) {
       const policy = authRateLimitPolicy(method, route);
       assert.ok(policy && policy.limit <= 120, route);
     }

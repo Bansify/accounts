@@ -113,15 +113,3 @@ test('OAuth refresh rotation has a live binding and one-use semantics', async ()
     assert.equal((await refresh(f, rotated.refresh_token)).status, 200);
   } finally { f.env.DB.close(); }
 });
-
-test('OAuth existing access credentials are invalidated when authenticator MFA is enabled', async () => {
-  const f = await fixture();
-  try {
-    const { TEST_MFA_KEY, enroll } = await import('./helpers/mfa-harness.mjs');
-    f.env.MFA_ENCRYPTION_KEY = TEST_MFA_KEY;
-    const issued = await tokens(f);
-    await enroll(f.env, f.owner);
-    assert.equal((await userinfo(f, issued.access_token)).status, 401);
-    assert.equal((await refresh(f, issued.refresh_token)).status, 400);
-  } finally { f.env.DB.close(); }
-});

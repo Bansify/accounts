@@ -1,7 +1,7 @@
 /** Real SQLite/browser/session integration; only Google's HTTP provider is simulated. */
 import assert from 'node:assert/strict';
 import { BrowserJar, makeEnv } from './multi-account-harness.mjs';
-import { b64url, randomToken, sha256Hex } from '../../cloudflare-worker/src/crypto.ts';
+import { b64url, randomToken, sha256Hex, signJwt } from '../../cloudflare-worker/src/crypto.ts';
 
 export class GoogleJar extends BrowserJar {
   constructor(source) { super(); if (source) this.cookies = new Map(source.cookies); }
@@ -87,8 +87,11 @@ export async function googleAccount(env, jar = new GoogleJar(), overrides = {}, 
 }
 export async function reauth(env, jar, overrides = {}) { return verifyGoogle(env, jar, { purpose: 'reauth' }, overrides); }
 export const googlePost = (env, jar, path, body = {}) => jar.fetch(env, '/api/auth/' + path, { method: 'POST', body });
-export async function ticketCount(env) { return (await env.DB.prepare('SELECT COUNT(*) AS n FROM auth_google_tickets').first()).n; }
-export { sha256Hex };
+export function hasPendingTicket(jar) { return Boolean(jar.cookies.get('gothwad_google_pending')); }
+export async function expiredProofCookie(env, typ = 'google_pending') {
+  return signJwt({ typ, jti: randomToken().slice(0, 32), sub: 'expired-sub', exp: 1 }, env.JWT_SECRET);
+}
+export { sha256Hex, signJwt };
 /** Browser QA can register the simulated provider's next authorization-code response. */
 export function planGoogleCode(code, env, challenge, tokenClaims) {
   codes.set(code, { env, challenge, claims: tokenClaims });

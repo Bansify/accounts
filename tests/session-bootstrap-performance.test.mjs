@@ -73,7 +73,7 @@ for (const selector of [null, '0', '5']) {
       Array.from({ length: 6 }, (_, index) => `bootstrap${index}`));
     assert.deepEqual(body.accounts.map((account) => account.authuser), [0, 1, 2, 3, 4, 5]);
     assert.equal(stats.queries.filter((sql) => sql.includes('JOIN user_sessions')).length, 6);
-    assert.equal(stats.queries.filter((sql) => sql.includes('FROM profiles p JOIN users u ON u.id = p.id')).length, 7);
+    assert.equal(stats.queries.filter((sql) => sql.includes('FROM profiles p JOIN users u ON u.id = p.id')).length, 6);
     assert.equal(stats.peak, 6);
     // An explicit tab selector must not overwrite another tab's active cookie.
     assert.equal(browser.cookies.get('gothwad_active'), activeBefore);
@@ -139,13 +139,13 @@ for (const selector of [null, '0']) {
     assert.equal(body.user.username, `bootstrap${selector ?? 1}`);
     assert.equal(body.accounts.length, 2);
     assert.equal(browser.cookies.get('gothwad_active'), 'b');
-    assert.equal(stats.queries.filter((sql) => sql.includes('UPDATE auth_refresh_tokens')).length, 2);
+    assert.equal(stats.queries.filter((sql) => sql.includes('UPDATE user_sessions')).length, 2);
     for (const [index, slot] of ['a', 'b'].entries()) {
       const credentials = decodeSlotCredentials(browser.cookies.get(`gothwad_sess_${slot}`));
       assert.notEqual(credentials.refreshToken, oldRefreshTokens[index]);
     }
     stats.queries.length = 0;
     assert.equal((await browser.fetch(env, '/api/auth/me')).status, 200);
-    assert.equal(stats.queries.filter((sql) => sql.includes('UPDATE auth_refresh_tokens')).length, 0);
+    assert.equal(stats.queries.filter((sql) => sql.includes('UPDATE user_sessions')).length, 0);
   });
 }

@@ -3,7 +3,6 @@ export function homeRecommendations(user) {
   const items = [];
   if (!user.recovery_email) items.push({ title: 'Add a recovery email', detail: 'Choose an address you can access if you need account recovery.', dialog: 'recovery', action: 'Add email' });
   else if (user.recovery_email_verified !== true) items.push({ title: 'Check your recovery email', detail: 'Verification of the current address is not confirmed.', dialog: 'recovery', action: 'Review email' });
-  if (user.two_factor_enabled === false) items.push({ title: 'Consider 2-Step Verification', detail: 'An optional authenticator adds another step when signing in.', target: 'btn-mfa-settings', action: 'Review option' });
   return items;
 }
 

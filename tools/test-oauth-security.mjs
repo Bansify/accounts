@@ -109,12 +109,8 @@ async function createFixture({ callback = native, secret = null, failSql, raceSq
     .bind('test-user', 'tester', 'OAuth', 'Test', nowIso, nowIso)
     .run();
   await rawDb
-    .prepare('INSERT INTO user_sessions (id, user_id, device_name, browser, last_active, is_current, created_at) VALUES (?, ?, ?, ?, ?, 1, ?)')
-    .bind('test-session-id', 'test-user', 'Chrome on Linux', 'Chrome', nowIso, nowIso)
-    .run();
-  await rawDb
-    .prepare('INSERT INTO auth_refresh_tokens (token_hash, user_id, session_id, expires_at, revoked, created_at) VALUES (?, ?, ?, ?, 0, ?)')
-    .bind(sha256('old-refresh'), 'test-user', 'test-session-id', futureIso, nowIso)
+    .prepare('INSERT INTO user_sessions (id, user_id, device_name, browser, refresh_token_hash, expires_at, last_active, is_current, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?)')
+    .bind('test-session-id', 'test-user', 'Chrome on Linux', 'Chrome', sha256('old-refresh'), futureIso, nowIso, nowIso)
     .run();
   await rawDb
     .prepare('UPDATE ecosystem_apps SET redirect_uris = ?, secret_hash = ? WHERE id = ?')

@@ -26,7 +26,6 @@ import {
 } from '../cookies.ts';
 import { fetchProfile, logActivity, presentUser } from '../users.ts';
 import { resolveSession } from '../sessions.ts';
-import { authorizeActionMfa, type ActionGate } from '../mfa-proofs.ts';
 import { handlePasswordChangeRoute } from './auth-password-change.ts';
 import { inspectBrowserAccounts, pickMostRecentSlot } from '../browser-slots.ts';
 
@@ -48,7 +47,7 @@ export async function handleAuthProfileRoute(
     const body = await readJson(request);
     const sets: string[] = [];
     const values: unknown[] = [];
-    let actionGate: ActionGate = { sql: '1', bindings: [] };
+    let actionGate: { sql: string; bindings: unknown[] } = { sql: '1', bindings: [] };
 
     if (typeof body.first_name === 'string') {
       sets.push('first_name = ?');
@@ -66,16 +65,12 @@ export async function handleAuthProfileRoute(
       const password = String(body.current_password || '');
       const account = await db.prepare('SELECT password_hash FROM users WHERE id = ?')
         .bind(session.authUser.id).first();
-      if (!account || !(await confirmAccountCredential(request, db, session.authUser.id, session.authUser.sessionId, password, account.password_hash))) {
+      if (!account || !(await confirmAccountCredential(request, db, env, session.authUser.id, session.authUser.sessionId, password, account.password_hash))) {
         return withCors(apiError('Verify your identity to change your phone number', 400));
       }
-      const proofGate = await authorizeActionMfa(db, env, session.authUser.id, String(body.mfa_code || '').trim());
-      if (!proofGate) {
-        return withCors(json({ error: 'mfa_required', message: 'Enter a fresh authenticator code or unused recovery code.' }, 400));
-      }
-      actionGate = { sql: `(${proofGate.sql}) AND EXISTS (SELECT 1 FROM users u JOIN user_sessions s ON s.user_id = u.id
+      actionGate = { sql: `EXISTS (SELECT 1 FROM users u JOIN user_sessions s ON s.user_id = u.id
         WHERE u.id = ? AND u.password_hash = ? AND s.id = ?)`,
-        bindings: [...proofGate.bindings, session.authUser.id, account.password_hash, session.authUser.sessionId] };
+        bindings: [session.authUser.id, account.password_hash, session.authUser.sessionId] };
       sets.push('phone_number = ?');
       values.push(body.phone_number.trim() || null);
     }
@@ -178,10 +173,7 @@ export async function handleAuthProfileRoute(
     const sessionId = String(body.session_id || '');
     if (!sessionId) return withCors(apiError('session_id is required'));
 
-    await db.batch([
-      db.prepare('UPDATE auth_refresh_tokens SET revoked = 1 WHERE session_id = ? AND user_id = ?').bind(sessionId, session.authUser.id),
-      db.prepare('DELETE FROM user_sessions WHERE id = ? AND user_id = ?').bind(sessionId, session.authUser.id),
-    ]);
+    await db.prepare('DELETE FROM user_sessions WHERE id = ? AND user_id = ?').bind(sessionId, session.authUser.id).run();
 
     await logActivity(
       db,
@@ -199,10 +191,7 @@ export async function handleAuthProfileRoute(
     if (!session.ok || !session.authUser) return withCors(apiError('Please sign in first', 401));
 
     const currentSid = session.authUser.sessionId || getCookie(request, 'gothwad_sid') || '';
-    await db.batch([
-      db.prepare('UPDATE auth_refresh_tokens SET revoked = 1 WHERE user_id = ? AND session_id != ?').bind(session.authUser.id, currentSid),
-      db.prepare('DELETE FROM user_sessions WHERE user_id = ? AND id != ?').bind(session.authUser.id, currentSid),
-    ]);
+    await db.prepare('DELETE FROM user_sessions WHERE user_id = ? AND id != ?').bind(session.authUser.id, currentSid).run();
 
     await logActivity(
       db,
@@ -355,17 +344,13 @@ export async function handleAuthProfileRoute(
       .prepare('SELECT password_hash FROM users WHERE id = ? LIMIT 1')
       .bind(userId)
       .first();
-    if (!userRow || !(await confirmAccountCredential(request, db, userId, session.authUser.sessionId || '', password, String(userRow.password_hash)))) {
+    if (!userRow || !(await confirmAccountCredential(request, db, env, userId, session.authUser.sessionId || '', password, String(userRow.password_hash)))) {
       return withCors(apiError('Credential verification failed', 400));
     }
 
-    const proofGate = await authorizeActionMfa(db, env, userId, String(body.mfa_code || '').trim());
-    if (!proofGate) {
-      return withCors(json({ error: 'mfa_required', message: 'Enter a fresh authenticator code or unused recovery code.' }, 400));
-    }
-    const deleted = await db.prepare(`DELETE FROM users WHERE id = ? AND password_hash = ? AND (${proofGate.sql})
+    const deleted = await db.prepare(`DELETE FROM users WHERE id = ? AND password_hash = ?
       AND EXISTS (SELECT 1 FROM user_sessions WHERE id = ? AND user_id = ?) RETURNING id`)
-      .bind(userId, userRow.password_hash, ...proofGate.bindings, session.authUser.sessionId, userId).first();
+      .bind(userId, userRow.password_hash, session.authUser.sessionId, userId).first();
     if (!deleted) return withCors(apiError('Security state changed. Verify again before retrying.', 409));
     if (env.AVATARS_BUCKET) {
       await env.AVATARS_BUCKET.delete(`avatars/${userId}`).catch(() => undefined);

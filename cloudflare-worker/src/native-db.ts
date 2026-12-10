@@ -23,6 +23,11 @@ export async function getNativeDb(env: Env): Promise<D1Database> {
         if (/no such column|has no column named|no column named/i.test(message)) throw new NativeMigrationRequiredError();
         throw error;
       }
+      // Skip trigger DDL and seed writes once migration 15 is recorded on this database.
+      const seeded = await db.prepare(
+        "SELECT version FROM auth_schema_versions WHERE version = '15_bansify_store_client' LIMIT 1",
+      ).first().catch(() => null);
+      if (seeded) return;
       await db.batch([
         ...FIRST_PARTY_CERT_SCHEMA.map(sql => db.prepare(sql)),
         ...firstPartySeeds(db, env.APP_DOMAIN),

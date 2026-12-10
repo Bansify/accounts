@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { b64url } from '../cloudflare-worker/src/crypto.ts';
 import { googleConfig, validateGoogleIdToken } from '../cloudflare-worker/src/google-oidc.ts';
-import { googleEnv, mockGoogle, googleJwt, claims, GoogleJar, beginGoogle, ticketCount } from './helpers/google-harness.mjs';
+import { googleEnv, mockGoogle, googleJwt, claims, GoogleJar, beginGoogle, hasPendingTicket } from './helpers/google-harness.mjs';
 
 test('OIDC verifies Google signature, issuer, audience, authorized party, nonce, subject and fresh lifetime', async t => {
   mockGoogle(t); const env = googleEnv();
@@ -47,7 +47,7 @@ test('invalid nonce or provider claims in a callback fail closed with no tickets
     const flow = await beginGoogle(env, jar, {}, override);
     const response = await jar.fetch(env, flow.callback, { origin: null });
     assert.match(response.headers.get('Location'), /error=1/);
-    assert.equal(await ticketCount(env), 0);
+    assert.equal(hasPendingTicket(jar), false);
     assert.equal((await env.DB.prepare('SELECT COUNT(*) AS n FROM user_sessions').first()).n, 0);
   }
 });

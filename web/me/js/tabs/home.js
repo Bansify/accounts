@@ -21,7 +21,6 @@ function bindActions() {
     if (!button) return;
     showSection('security', { focus: true, target: button.dataset.target });
     if (button.dataset.dialog) (await import('../dialogs.js')).openDialog(button.dataset.dialog);
-    else if (button.dataset.target === 'btn-mfa-settings') (await import('../mfa-settings.js')).openMfaSettings();
   });
   document.getElementById('btn-copy-email')?.addEventListener('click', async () => {
     const email = document.getElementById('home-email').textContent;

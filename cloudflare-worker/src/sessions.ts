@@ -20,7 +20,6 @@ import {
   type SlotCredentials,
 } from './types.ts';
 import { authQuery } from './db.ts';
-import { mfaSessionSql } from './mfa-policy.ts';
 import {
   getSigningSecret,
   issueSessionAccessToken,
@@ -68,49 +67,35 @@ export async function rotateSessionRefreshToken(
   return authQuery(async () => {
     const hash = await sha256Hex(rawRefreshToken);
     const nowIso = new Date().toISOString();
+    const newRefresh = randomToken();
+    const newRefreshHash = await sha256Hex(newRefresh);
+    const newExpiresAt = new Date(Date.now() + REFRESH_TOKEN_TTL_MS).toISOString();
+    const graceUntil = new Date(Date.now() + 10_000).toISOString();
 
-    const consumed = await db
+    const updated = await db
       .prepare(
-        `UPDATE auth_refresh_tokens
-            SET revoked = 1
-          WHERE token_hash = ? AND revoked = 0 AND expires_at > ?
-          RETURNING user_id, session_id`,
+        `UPDATE user_sessions
+            SET prev_token_hash = refresh_token_hash,
+                prev_grace_until = ?,
+                refresh_token_hash = ?,
+                expires_at = ?,
+                last_active = ?
+          WHERE refresh_token_hash = ?
+            AND (expires_at IS NULL OR expires_at > ?)
+          RETURNING id, user_id`,
       )
-      .bind(hash, nowIso)
+      .bind(graceUntil, newRefreshHash, newExpiresAt, nowIso, hash, nowIso)
       .first();
 
-    if (!consumed?.user_id) return null;
+    if (!updated?.user_id || !updated?.id) return null;
 
-    const userId = String(consumed.user_id);
+    const userId = String(updated.user_id);
+    const sid = String(updated.id) || fallbackSessionId || null;
     const userRow = await db
       .prepare('SELECT id, username FROM users WHERE id = ? LIMIT 1')
       .bind(userId)
       .first();
     if (!userRow?.username) return null;
-
-    const sid = (consumed.session_id ? String(consumed.session_id) : null) || fallbackSessionId || null;
-    if (sid) {
-      const updatedSession = await db
-        .prepare(`UPDATE user_sessions SET last_active = ? WHERE id = ? AND user_id = ?
-          AND ${mfaSessionSql('user_sessions.user_id', 'user_sessions.id')} RETURNING id`)
-        .bind(nowIso, sid, userId)
-        .first();
-      if (!updatedSession) return null;
-    }
-
-    if (!sid && await db.prepare('SELECT user_id FROM auth_mfa_factors WHERE user_id = ? AND enabled = 1').bind(userId).first()) return null;
-
-    const newRefresh = randomToken();
-    const newRefreshHash = await sha256Hex(newRefresh);
-    const newExpiresAt = new Date(Date.now() + REFRESH_TOKEN_TTL_MS).toISOString();
-
-    await db
-      .prepare(
-        `INSERT INTO auth_refresh_tokens (token_hash, user_id, session_id, expires_at, revoked, created_at)
-         VALUES (?, ?, ?, ?, 0, ?)`,
-      )
-      .bind(newRefreshHash, userId, sid, newExpiresAt, nowIso)
-      .run();
 
     const username = String(userRow.username);
     const newAccess = await issueSessionAccessToken(env, { userId, username, sessionId: sid });
@@ -157,9 +142,9 @@ export async function validateCredentialsAgainstDb(
           ? await db.prepare(
               `SELECT u.id, u.username FROM users u
                JOIN user_sessions s ON s.user_id = u.id
-               WHERE u.id = ? AND s.id = ? AND ${mfaSessionSql('u.id', 's.id')} LIMIT 1`,
+               WHERE u.id = ? AND s.id = ? LIMIT 1`,
             ).bind(userId, tokenSid).first()
-          : await db.prepare(`SELECT id, username FROM users WHERE id = ? AND ${mfaSessionSql('users.id', 'NULL')} LIMIT 1`).bind(userId).first();
+          : await db.prepare('SELECT id, username FROM users WHERE id = ? LIMIT 1').bind(userId).first();
         if (!userRow?.username) return null;
         return {
           id: userId,
@@ -190,43 +175,31 @@ export async function validateCredentialsAgainstDb(
 
     const graceUser = await authQuery(async () => {
       const hash = await sha256Hex(refreshToken);
-      const prevRow = await db
-        .prepare('SELECT user_id, session_id FROM auth_refresh_tokens WHERE token_hash = ? LIMIT 1')
-        .bind(hash)
-        .first();
-      if (!prevRow?.user_id || !prevRow?.session_id) return null;
-
-      const userId = String(prevRow.user_id);
-      const sid = String(prevRow.session_id);
       const nowIso = new Date().toISOString();
-      // Browser multi-account cookies (`gothwad_sess_*` / `gothwad_rt`) are shared across tabs &
-      // subdomains (`accounts.` + `mail.`). As long as the underlying `user_sessions` row AND an
-      // unexpired sibling token are still active in D1, never kick a sibling tab out!
-      const siblingQuery = creds.cookieSlot
-        ? db
+      const row = creds.cookieSlot
+        ? await db
             .prepare(
-              `SELECT token_hash FROM auth_refresh_tokens
-                WHERE user_id = ? AND session_id = ? AND revoked = 0 AND expires_at > ?
+              `SELECT s.id AS sid, u.id AS user_id, u.username
+                 FROM user_sessions s JOIN users u ON u.id = s.user_id
+                WHERE s.prev_token_hash = ?
+                  AND (s.expires_at IS NULL OR s.expires_at > ?)
                 LIMIT 1`,
             )
-            .bind(userId, sid, nowIso)
-        : db
+            .bind(hash, nowIso)
+            .first()
+        : await db
             .prepare(
-              `SELECT token_hash FROM auth_refresh_tokens
-                WHERE user_id = ? AND session_id = ? AND revoked = 0 AND created_at >= ?
+              `SELECT s.id AS sid, u.id AS user_id, u.username
+                 FROM user_sessions s JOIN users u ON u.id = s.user_id
+                WHERE s.prev_token_hash = ?
+                  AND s.prev_grace_until > ?
+                  AND (s.expires_at IS NULL OR s.expires_at > ?)
                 LIMIT 1`,
             )
-            .bind(userId, sid, new Date(Date.now() - 10_000).toISOString());
-
-      const [sessRow, freshSibling, userRow] = await Promise.all([
-        db.prepare(`SELECT id FROM user_sessions WHERE id = ? AND user_id = ?
-          AND ${mfaSessionSql('user_sessions.user_id', 'user_sessions.id')} LIMIT 1`).bind(sid, userId).first(),
-        siblingQuery.first(),
-        db.prepare('SELECT id, username FROM users WHERE id = ? LIMIT 1').bind(userId).first(),
-      ]);
-
-      if (!sessRow || !freshSibling || !userRow?.username) return null;
-      return { id: userId, username: String(userRow.username), sessionId: sid };
+            .bind(hash, nowIso, nowIso)
+            .first();
+      if (!row?.user_id || !row?.username || !row?.sid) return null;
+      return { id: String(row.user_id), username: String(row.username), sessionId: String(row.sid) };
     });
 
     if (graceUser) {

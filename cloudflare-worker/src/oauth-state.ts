@@ -67,8 +67,15 @@ export async function exchangeOAuthCredential(db: D1Database, env: Env,
   }
   const result = await db.batch(statements);
   if (!result[0].results?.length) return null;
-  await db.prepare(`DELETE FROM oauth_credential_bindings WHERE credential_hash IN (
-    SELECT credential_hash FROM oauth_credential_bindings WHERE expires_at <= ? LIMIT 100)`).bind(now).run();
+  const staleCutoff = new Date(Date.now() - 10 * 60_000).toISOString();
+  await db.batch([
+    db.prepare(`DELETE FROM oauth_credential_bindings WHERE credential_hash IN (
+      SELECT credential_hash FROM oauth_credential_bindings WHERE expires_at <= ? LIMIT 100)`).bind(now),
+    db.prepare(`DELETE FROM oauth_auth_codes WHERE code IN (
+      SELECT code FROM oauth_auth_codes WHERE expires_at <= ? OR (used = 1 AND created_at <= ?) LIMIT 50)`).bind(now, staleCutoff),
+    db.prepare(`DELETE FROM oauth_refresh_tokens WHERE id IN (
+      SELECT id FROM oauth_refresh_tokens WHERE expires_at <= ? OR (revoked = 1 AND created_at <= ?) LIMIT 50)`).bind(now, staleCutoff),
+  ]);
   return { access_token: access, token_type: 'Bearer', expires_in: ACCESS_TOKEN_TTL_SECONDS,
     scope: scopes.join(' '), ...(refresh ? { refresh_token: refresh } : {}) };
 }

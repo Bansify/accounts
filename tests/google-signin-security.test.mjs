@@ -1,18 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { getDb } from '../cloudflare-worker/src/db.ts';
 import { verifyPassword } from '../cloudflare-worker/src/crypto.ts';
 import { seedAccount, makeEnv } from './helpers/multi-account-harness.mjs';
 import { GoogleJar, googleEnv, mockGoogle, beginGoogle, verifyGoogle, googleAccount, googlePost,
-  onboarding, ticketCount, sha256Hex } from './helpers/google-harness.mjs';
+  onboarding, hasPendingTicket, expiredProofCookie } from './helpers/google-harness.mjs';
 
-test('Google is opt-in and unavailable without both credentials; additive migration is idempotent', async () => {
+test('Google is opt-in and unavailable without both credentials', async () => {
   const env = makeEnv(); const jar = new GoogleJar();
   assert.deepEqual(await (await jar.fetch(env, '/api/auth/google/config')).json(), { enabled: false });
   assert.equal((await googlePost(env, jar, 'google/start')).status, 503);
-  await env.DB.exec(readFileSync('sql/11_google_identities.sql', 'utf8'));
-  await env.DB.exec(readFileSync('sql/11_google_identities.sql', 'utf8'));
+  await getDb(env);
   assert.equal((await env.DB.prepare('SELECT COUNT(*) AS n FROM users').first()).n, 0);
 });
 
@@ -29,7 +27,7 @@ test('authorization uses minimal scopes, S256 PKCE, a nonce and host-only HttpOn
   const stranger = new GoogleJar();
   const rejected = await stranger.fetch(env, flow.callback, { origin: null });
   assert.match(rejected.headers.get('Location'), /error=1/);
-  assert.equal(await ticketCount(env), 0);
+  assert.equal(hasPendingTicket(stranger), false);
   const accepted = await jar.fetch(env, flow.callback, { origin: null });
   assert.doesNotMatch(accepted.headers.get('Location'), /error=1/);
   assert.equal(accepted.headers.get('Referrer-Policy'), 'no-referrer');
@@ -43,11 +41,10 @@ test('callback has one atomic winner, rejects expiry/replay and never creates a 
   const cookie = jar.headerValue();
   const responses = await Promise.all([0, 1].map(() => jar.fetch(env, flow.callback, { headers: { Cookie: cookie }, origin: null })));
   assert.equal(responses.filter(r => !r.headers.get('Location').includes('error=1')).length, 1);
-  assert.equal(await ticketCount(env), 1);
+  assert.equal(hasPendingTicket(jar), true);
   assert.equal((await env.DB.prepare('SELECT COUNT(*) AS n FROM user_sessions').first()).n, 0);
   const expired = await beginGoogle(env, jar);
-  await env.DB.prepare("UPDATE auth_google_flows SET expires_at = '2000-01-01' WHERE state_hash = ?")
-    .bind(await sha256Hex(expired.auth.searchParams.get('state'))).run();
+  jar.cookies.set('gothwad_google_flow', await expiredProofCookie(env, 'google_flow'));
   assert.match((await jar.fetch(env, expired.callback, { origin: null })).headers.get('Location'), /error=1/);
 });
 
@@ -86,9 +83,8 @@ test('separate fresh proofs can create distinct usernames for one Google identit
   const results = await Promise.all([googlePost(env, left, 'google/finish', onboarding('googleleft')),
     googlePost(env, right, 'google/finish', onboarding('googleright'))]);
   assert.deepEqual(results.map(r => r.status), [200, 200]);
-  for (const table of ['users', 'profiles', 'auth_google_methods']) {
-    assert.equal((await env.DB.prepare(`SELECT COUNT(*) AS n FROM ${table}`).first()).n, 2);
-  }
+  assert.equal((await env.DB.prepare('SELECT COUNT(*) AS n FROM users WHERE google_sub IS NOT NULL').first()).n, 2);
+  assert.equal((await env.DB.prepare('SELECT COUNT(*) AS n FROM profiles').first()).n, 2);
 });
 
 test('identity uses issuer/subject, not matching email; returning Google users keep the same internal ID', async t => {
@@ -124,11 +120,15 @@ test('Google add-mode honors the six-slot maximum without creating another accou
 
 test('expired onboarding proof cannot create an account', async t => {
   mockGoogle(t); const env = googleEnv(); const jar = new GoogleJar(); await verifyGoogle(env, jar);
-  await env.DB.prepare("UPDATE auth_google_tickets SET expires_at = '2000-01-01'").run();
+  jar.cookies.set('gothwad_google_pending', await expiredProofCookie(env, 'google_pending'));
   assert.equal((await googlePost(env, jar, 'google/finish', onboarding())).status, 401);
 });
 
-test('bootstrap can initialize the additive schema without any provider configuration', async () => {
+test('bootstrap initializes users.google_sub and used_nonces without provider configuration', async () => {
   const env = makeEnv(); await getDb(env);
-  assert.ok(await env.DB.prepare("SELECT name FROM sqlite_master WHERE name = 'auth_external_identities'").first());
+  assert.ok(await env.DB.prepare("SELECT name FROM sqlite_master WHERE name = 'used_nonces'").first());
+  const cols = (await env.DB.prepare('PRAGMA table_info(users)').all()).results.map(c => c.name);
+  assert.ok(cols.includes('google_sub'));
+  assert.ok(cols.includes('google_email'));
+  assert.ok(cols.includes('created_passwordless'));
 });

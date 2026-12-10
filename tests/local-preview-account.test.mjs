@@ -35,7 +35,6 @@ test('opt-in preview creates a hashed local account once and preserves existing 
   assert.notEqual(user.password_hash, settings.LOCAL_PREVIEW_PASSWORD);
   assert.equal(await verifyPassword(settings.LOCAL_PREVIEW_PASSWORD, user.password_hash), true);
   assert.equal((await db.prepare('SELECT COUNT(*) AS n FROM user_sessions').first()).n, 0);
-  assert.equal((await db.prepare('SELECT COUNT(*) AS n FROM auth_refresh_tokens').first()).n, 0);
   await db.prepare("UPDATE profiles SET first_name = 'Edited locally' WHERE id = ?").bind(user.id).run();
   assert.equal((await ensurePreviewAccount(root, settings)).created, false);
   assert.equal((await db.prepare('SELECT COUNT(*) AS n FROM users').first()).n, 1);

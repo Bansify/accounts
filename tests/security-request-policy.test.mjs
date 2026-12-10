@@ -46,8 +46,7 @@ test('hostile browser mutations are rejected before database access across auth 
   for (const path of ['/auth/signin', '/auth/signup', '/auth/refresh', '/auth/signout',
     '/auth/update-profile', '/auth/change-password', '/auth/delete-account',
     '/auth/forgot-password', '/auth/reset-password', '/auth/recovery-email/request',
-    '/auth/recovery-email/verify', '/auth/mfa/enroll', '/auth/mfa/confirm',
-    '/auth/mfa/verify', '/auth/mfa/disable', '/auth/mfa/recovery-codes', '/oauth/decision', '/oauth/token']) {
+    '/auth/recovery-email/verify', '/oauth/decision', '/oauth/token']) {
     for (const evidence of [
       { Origin: 'https://evil.example' }, { Origin: 'null' },
       { Referer: 'https://evil.example/attack' }, { 'Sec-Fetch-Site': 'cross-site' },
