@@ -8,18 +8,16 @@ service is required by the core stack. Provider quotas still apply.
 ## Features and boundaries
 
 - Native password authentication and passwordless Google onboarding with explicit
-  identity linking; one Google identity may authorize multiple separate accounts.
-  Returning users choose an existing account or Add new; no implicit sign-in or
-  automatic email-based merge. Each Gothwad account can also connect up to three
-  Google accounts, with verified add/remove controls in Security. SQL 12/13 preserve
-  existing links; removal protects the last method and signs out other devices.
-- Optional authenticator MFA, recovery codes and user-verified passkeys.
+  identity linking (max **1 connected Google account** per Bansify account,
+  backed directly on `users` with stateless signed PKCE/ticket cookies).
 - Six HttpOnly parent-domain account slots, `/u/0..5` per-tab routing and the
   shared Universal Account Menu in `web/widget/`.
-- Username-only primary identities, profile/avatars, device revocation, export,
-  account deletion and OAuth 2.0 with S256 PKCE.
-- First-party-only OAuth clients, release-key/App Links discovery, scoped Android
-  Accounts APIs and atomic native revocation. See [native backend and rollout](docs/NATIVE_ACCOUNTS.md).
+- Username-only primary identities, profile/avatars (`user_avatars` D1 + edge cache,
+  with optional R2 migration documented in [Avatars R2 plan](docs/AVATARS_R2.md)),
+  consolidated device session revocation, export, account deletion, and OAuth 2.0
+  with S256 PKCE for web/TWA/native apps (`/.well-known/assetlinks.json` is static).
+- In-memory/Edge Cache auth rate limiting and single-query profile loading for
+  low D1 free-tier read/write utilization (see [Simplification plan](docs/SIMPLIFICATION_PLAN.md)).
 - No session/OAuth credentials in browser storage. Secrets remain server-side.
 - New usernames use 3–24 lowercase letters and numbers only; no dots, dashes or
   underscores. Historical usernames still work for sign-in/recovery. The optional
@@ -83,8 +81,8 @@ npm run check
 
 Build checks verify CSS and entry bundles. Tests cover authentication, OAuth,
 SSO/cookies, regression behavior, module links, English-only text and file sizes.
-See [local tools](tools/README.md) for optional local-only Chromium, MFA/passkey
-Worker checks, and the standalone widget preview (`npm run preview:menu`, port 3010).
+See [local tools](tools/README.md) for optional local-only Chromium checks and the
+standalone widget preview (`npm run preview:menu`, port 3010).
 
 ## Documentation
 

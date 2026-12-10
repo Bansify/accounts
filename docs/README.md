@@ -10,7 +10,9 @@ tracks next work. Historical test counts and dated audits are not current releas
 |---|---|
 | [Setup](SETUP.md) | Pages, Worker, dedicated D1 and private configuration |
 | [Architecture](ARCHITECTURE.md) | Runtime modules, identity and cookie contracts |
-| [Google sign-in](GOOGLE_SIGN_IN.md) | Passwordless onboarding, explicit linking, setup and limitations |
+| [Simplification plan](SIMPLIFICATION_PLAN.md) | 4-phase D1 optimization & architecture simplification plan |
+| [Avatars R2 plan](AVATARS_R2.md) | Deferred R2 bucket migration guide for `user_avatars` |
+| [Google sign-in](GOOGLE_SIGN_IN.md) | Passwordless onboarding, explicit single linking, setup and limitations |
 | [Session startup](SESSION_STARTUP_PERFORMANCE.md) | Identity/bootstrap performance and remaining verification |
 | [Entry performance](AUTH_ENTRY_PERFORMANCE.md) | Entry bundles, fonts and local measurement limits |
 | [Worker troubleshooting](WORKER_BUILD_TROUBLESHOOTING.md) | Diagnose Worker builds separately from Pages |

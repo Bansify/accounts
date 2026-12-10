@@ -17,21 +17,12 @@ All database tables live inside the dedicated **Cloudflare D1** database (`accou
 
 | # | File | Purpose |
 |---|------|---------|
-| 0 | `00_d1_console_bootstrap.sql` | Legacy base bootstrap; apply later migrations too (Zero `PRAGMA` statements — remote Cloudflare D1 compatible) |
-| 1 | `01_core_schema.sql` | `users` (pure username + PBKDF2-SHA256 hash), `profiles`, `user_sessions`, `auth_refresh_tokens`, `password_reset_tokens`, `ecosystem_apps`, `app_authorizations`, `oauth_auth_codes`, `oauth_refresh_tokens` |
-| 2 | `02_account_activity.sql` | `account_activity` (Google-style Security & Recent Activity feed, auto-trimmed to latest 100 entries per user) |
-| 3 | `03_avatars_storage.sql` | `user_avatars` (256×256 profile photo storage in D1 + Cloudflare Edge CDN cache; optional R2 drop-in support) |
-| 4 | `04_bansify_store_oauth_migration.sql` | Registers `bansify-store` web + Android OAuth callbacks and migrates legacy grants |
-| 5 | `05_bansify_store_android_oauth.sql` | Ensures native Android callbacks (`bansifystore://oauth/callback`) stay registered without dropping web URLs |
-
-| 6 | `06_auth_rate_limits.sql` | Persistent bounded authentication rate limits |
-| 7 | `07_verified_recovery_changes.sql` | Verified recovery-address changes |
-| 8 | `08_authenticator_mfa.sql` | Optional authenticator MFA and recovery codes |
-| 9 | `09_passkeys.sql` | User-verified WebAuthn credentials |
+| 0 | `00_d1_console_bootstrap.sql` | Consolidated schema bootstrap (13 tables, zero `PRAGMA` statements) |
+| 1 | `01_core_schema.sql` | `users` (including single `google_sub` link, `password_changed_at`), `profiles` (`recovery_email_verified`, `recovery_token_jti`), `user_sessions` (consolidated refresh hash + grace rotation), `used_nonces`, `password_reset_tokens`, `ecosystem_apps`, `app_authorizations`, `oauth_auth_codes`, `oauth_refresh_tokens` |
+| 2 | `02_account_activity.sql` | `account_activity` (auto-trimmed to latest 100 entries per user) |
+| 3 | `03_avatars_storage.sql` | `user_avatars` (256x256 photo storage in D1 + Edge CDN cache; R2 guide in `docs/AVATARS_R2.md`) |
 | 10 | `10_oauth_credential_bindings.sql` | OAuth credential snapshots and revocation bindings |
-| 11 | `11_google_identities.sql` | Google flow/proof tickets and legacy identity metadata |
-| 12 | `12_google_account_links.sql` | Many accounts per Google subject; non-destructive, one-time legacy import |
-| 13 | `13_google_signin_methods.sql` | Many-to-many Google methods, immutable origins and versioned security proofs; preserves SQL 12 rows |
+| 14–18 | `migrations/0014..0018` | First-party OAuth clients (`0014`–`0017`) and schema simplification/drop cleanup (`0018_simplify_accounts.sql`) |
 
 SQL 12 runs after core tables and SQL 11. It retains all legacy identity rows and
 copies their metadata to `auth_external_account_links`. A schema-version marker
