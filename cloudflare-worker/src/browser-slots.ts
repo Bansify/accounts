@@ -116,6 +116,7 @@ export async function inspectBrowserAccounts(
       lastUsedAt: prevMeta?.lastUsedAt || nowIso,
       creds: updatedCreds,
       rotated: !!check.rotated,
+      profile,
     };
     return { cookies, dropped: false, validSlot };
   }));
@@ -181,6 +182,7 @@ export async function inspectBrowserAccounts(
           lastUsedAt: legacyUsedAt,
           creds: promotedCreds,
           rotated: !!legacyCheck.rotated,
+          profile,
         });
         droppedAnySlot = true;
       }

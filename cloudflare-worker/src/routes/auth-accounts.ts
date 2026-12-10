@@ -15,6 +15,7 @@ import { clearAllAuthCookies } from '../cookies.ts';
 import { fetchProfile, logActivity, presentUser, sendResetEmail } from '../users.ts';
 import { resolveSession } from '../sessions.ts';
 import { inspectBrowserAccounts, toPublicAccountSummary } from '../browser-slots.ts';
+import { readEdgeMeCache, writeEdgeMeCache } from '../edge-cache.ts';
 
 export async function handleAuthAccountsRoute(
   request: Request,
@@ -25,6 +26,10 @@ export async function handleAuthAccountsRoute(
 ): Promise<Response | null> {
   // ----------------------------------------------------------------- /auth/me
   if (route === '/auth/me' && request.method === 'GET') {
+    const reqUrl = new URL(request.url);
+    const cached = await readEdgeMeCache(request, reqUrl);
+    if (cached) return withCors(cached);
+
     const inspected = await inspectBrowserAccounts(request, db, env);
     const session = await resolveSession(request, db, env, inspected);
     if (!session.ok || !session.authUser) {
@@ -37,7 +42,14 @@ export async function handleAuthAccountsRoute(
       );
     }
 
-    const profile = await authQuery(() => fetchProfile(db, session.authUser!.id));
+    const resolvedSlot =
+      (session.slot && inspected.validSlots.find((s) => s.slot === session.slot)) ||
+      inspected.validSlots.find((s) => s.userId === session.authUser!.id);
+    // Reuse the profile loaded during slot inspection instead of running a duplicate query.
+    const profile =
+      resolvedSlot && 'profile' in resolvedSlot
+        ? resolvedSlot.profile ?? null
+        : await authQuery(() => fetchProfile(db, session.authUser!.id));
     const username = profile?.username || session.authUser.username;
     if (!username) {
       return withCors(
@@ -51,9 +63,6 @@ export async function handleAuthAccountsRoute(
     // boots with 1 single request instead of 2 sequential D1 calls!
     for (const c of inspected.cookiesToSet) cookieSet.add(c);
 
-    const resolvedSlot =
-      (session.slot && inspected.validSlots.find((s) => s.slot === session.slot)) ||
-      inspected.validSlots.find((s) => s.userId === session.authUser!.id);
     const authuser = resolvedSlot ? Math.max(0, inspected.validSlots.indexOf(resolvedSlot)) : 0;
 
     const body: Record<string, any> = {
@@ -71,7 +80,9 @@ export async function handleAuthAccountsRoute(
     }
 
     const headers: [string, string][] = Array.from(cookieSet).map((c) => ['Set-Cookie', c]);
-    return withCors(json(body, 200, headers));
+    const response = withCors(json(body, 200, headers));
+    await writeEdgeMeCache(request, reqUrl, response);
+    return response;
   }
 
   // ---------------------------------------------------- /auth/forgot-password

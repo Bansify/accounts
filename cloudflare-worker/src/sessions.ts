@@ -103,14 +103,26 @@ export async function rotateSessionRefreshToken(
     const newRefresh = randomToken();
     const newRefreshHash = await sha256Hex(newRefresh);
     const newExpiresAt = new Date(Date.now() + REFRESH_TOKEN_TTL_MS).toISOString();
+    const graceCutoffIso = new Date(Date.now() - 10 * 60_000).toISOString();
 
-    await db
-      .prepare(
-        `INSERT INTO auth_refresh_tokens (token_hash, user_id, session_id, expires_at, revoked, created_at)
-         VALUES (?, ?, ?, ?, 0, ?)`,
-      )
-      .bind(newRefreshHash, userId, sid, newExpiresAt, nowIso)
-      .run();
+    await db.batch([
+      db
+        .prepare(
+          `INSERT INTO auth_refresh_tokens (token_hash, user_id, session_id, expires_at, revoked, created_at)
+           VALUES (?, ?, ?, ?, 0, ?)`,
+        )
+        .bind(newRefreshHash, userId, sid, newExpiresAt, nowIso),
+      db
+        .prepare(
+          `DELETE FROM auth_refresh_tokens
+            WHERE token_hash IN (
+              SELECT token_hash FROM auth_refresh_tokens
+               WHERE user_id = ? AND (expires_at <= ? OR (revoked = 1 AND created_at <= ?))
+               LIMIT 50
+            )`,
+        )
+        .bind(userId, nowIso, graceCutoffIso),
+    ]);
 
     const username = String(userRow.username);
     const newAccess = await issueSessionAccessToken(env, { userId, username, sessionId: sid });

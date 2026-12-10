@@ -119,6 +119,7 @@ export interface VerifiedBrowserSlot {
   lastUsedAt: string;
   creds: SlotCredentials;
   rotated: boolean;
+  profile?: Record<string, any> | null;
 }
 
 export interface SessionUser {

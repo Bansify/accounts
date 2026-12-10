@@ -229,18 +229,25 @@ export async function getDb(env: Env): Promise<D1Database> {
   const key = env.DB as unknown as object;
   let pending = initializedDbs.get(key);
   if (!pending) {
-    const statements = [
-      ...BOOTSTRAP_STATEMENTS.map((sql) => env.DB.prepare(sql)),
-      ...GOOGLE_ACCOUNT_SCHEMA.map((sql) => env.DB.prepare(sql)),
-      ...GOOGLE_METHOD_SCHEMA.map((sql) => env.DB.prepare(sql)),
-      ...buildDefaultCallbackSeedStatements(env.DB, env.APP_DOMAIN),
-    ];
-    pending = env.DB.batch(statements)
-      .then(() => undefined)
-      .catch((err) => {
-        initializedDbs.delete(key);
-        throw err instanceof DatabaseUnavailableError ? err : new DatabaseUnavailableError();
-      });
+    pending = (async () => {
+      // Skip 35+ DDL and seed writes in production once the schema is already initialized.
+      const ready = await env.DB.prepare(
+        "SELECT version FROM auth_schema_versions WHERE version IN ('15_bansify_store_client', 'core_v1_bootstrapped') LIMIT 1",
+      ).first().catch(() => null);
+      if (ready) return;
+
+      const statements = [
+        ...BOOTSTRAP_STATEMENTS.map((sql) => env.DB.prepare(sql)),
+        ...GOOGLE_ACCOUNT_SCHEMA.map((sql) => env.DB.prepare(sql)),
+        ...GOOGLE_METHOD_SCHEMA.map((sql) => env.DB.prepare(sql)),
+        ...buildDefaultCallbackSeedStatements(env.DB, env.APP_DOMAIN),
+        env.DB.prepare("INSERT OR IGNORE INTO auth_schema_versions (version) VALUES ('core_v1_bootstrapped')"),
+      ];
+      await env.DB.batch(statements);
+    })().catch((err) => {
+      initializedDbs.delete(key);
+      throw err instanceof DatabaseUnavailableError ? err : new DatabaseUnavailableError();
+    });
     initializedDbs.set(key, pending);
   }
   await pending;
