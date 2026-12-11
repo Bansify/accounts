@@ -26,7 +26,7 @@ test('early identity discovery and concurrent consumers share one request', asyn
     calls++;
     assert.equal(url, '/api/auth/me');
     assert.equal(options.headers['Content-Type'], undefined);
-    assert.equal(options.headers['X-Gothwad-Authuser'], '0');
+    assert.equal(options.headers['X-Bansify-Authuser'], '0');
     assert.equal(options.credentials, 'include');
     return new Promise((resolve) => { finish = resolve; });
   });
@@ -55,7 +55,7 @@ test('a completed early request is reused when the dashboard modules finish load
 test('a different tab selector never consumes the initial account snapshot', async (t) => {
   const selectors = [];
   browser(t, async (url, options) => {
-    selectors.push(options.headers['X-Gothwad-Authuser']);
+    selectors.push(options.headers['X-Bansify-Authuser']);
     return sessionResponse();
   });
   primeSession();

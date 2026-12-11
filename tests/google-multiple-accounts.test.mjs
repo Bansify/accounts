@@ -43,7 +43,7 @@ test('foreign subjects, matching emails and expired proofs cannot select another
   assert.equal((await stranger.fetch(env, '/api/auth/me')).status, 401);
   const visitor = new GoogleJar(); await verifyGoogle(env, visitor, {}, { email: 'changed@gmail.com' });
   assert.equal((await status(env, visitor)).accounts[0].id, first.data.user.id);
-  visitor.cookies.set('gothwad_google_pending', await expiredProofCookie(env, 'google_pending'));
+  visitor.cookies.set('bansify_google_pending', await expiredProofCookie(env, 'google_pending'));
   assert.equal((await select(env, visitor, first.data.user.id)).status, 401);
 });
 
@@ -71,31 +71,41 @@ test('shared Google does not share security reauthentication proofs or account d
   const plain = new GoogleJar(); await verifyGoogle(env, plain);
   assert.equal((await select(env, plain, second.data.user.id)).status, 200);
   await reauth(env, second.jar);
-  const stolen = second.jar.cookies.get('gothwad_google_reauth');
-  first.jar.cookies.set('gothwad_google_reauth', stolen);
+  const stolen = second.jar.cookies.get('bansify_google_reauth');
+  first.jar.cookies.set('bansify_google_reauth', stolen);
   assert.equal((await googlePost(env, first.jar, 'add-password', { new_password: 'aaaaaaaa' })).status, 400);
   assert.equal((await googlePost(env, second.jar, 'delete-account')).status, 200);
   await verifyGoogle(env, plain);
   assert.deepEqual((await status(env, plain)).accounts.map(a => a.id), [first.data.user.id]);
 });
 
-test('add-mode keeps separate browser slots and the six-session maximum still rejects a seventh creation', async t => {
+test('add-mode keeps separate browser slots and the five-session / five-per-Google maximum rejects a sixth creation', async t => {
   mockGoogle(t); const env = googleEnv(); const first = await googleAccount(env), second = await createSecond(env);
   const jar = first.jar;
   await verifyGoogle(env, jar, { add: true });
   assert.equal((await select(env, jar, second.data.user.id)).status, 200);
   assert.equal((await (await jar.fetch(env, '/api/auth/accounts')).json()).accounts.length, 2);
-  for (let i = 2; i < 6; i++) {
+  for (let i = 2; i < 5; i++) {
     await verifyGoogle(env, jar, { add: true });
     assert.equal((await googlePost(env, jar, 'google/finish', onboarding(`googleslot${i}`))).status, 200);
   }
   await verifyGoogle(env, jar, { add: true });
-  assert.equal((await googlePost(env, jar, 'google/finish', onboarding('googleseventh'))).status, 409);
-  assert.equal((await env.DB.prepare('SELECT COUNT(*) AS n FROM users').first()).n, 6);
+  assert.equal((await googlePost(env, jar, 'google/finish', onboarding('googlesixth'))).status, 409);
+  assert.equal((await env.DB.prepare('SELECT COUNT(*) AS n FROM users').first()).n, 5);
   const selected = await select(env, jar, first.data.user.id);
   assert.equal(selected.status, 200, 'Existing signed-in account can be selected at capacity');
   assert.equal((await selected.json()).authuser, 0, 'Selecting an existing account preserves its public index');
   const listed = await (await jar.fetch(env, '/api/auth/accounts')).json();
   assert.equal(listed.accounts[0].username, first.data.user.username);
   assert.equal(listed.accounts[1].username, second.data.user.username);
+
+  // Even from a fresh browser jar (0 local slots), the 6th account for the same Google identity is blocked.
+  const freshJar = new GoogleJar();
+  await verifyGoogle(env, freshJar);
+  const freshStatus = await (await freshJar.fetch(env, '/api/auth/google/status')).json();
+  assert.equal(freshStatus.max_accounts, 5);
+  assert.equal(freshStatus.can_create_account, false);
+  const sixthCreate = await googlePost(env, freshJar, 'google/finish', onboarding('googlesixthfresh'));
+  assert.equal(sixthCreate.status, 409);
+  assert.equal((await sixthCreate.json()).error, 'google_account_limit');
 });

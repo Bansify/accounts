@@ -6,7 +6,7 @@ import { renderDataFailure } from '../data-failure.js';
 
 import { formatBytes, formatDate, escapeHtml, toast } from '../../../js/common.js';
 import { getActivity } from '../store.js';
-import { gothwadEmail } from '../../../js/config.js';
+import { bansifyEmail } from '../../../js/config.js';
 import { renderAvatar } from '../avatar.js';
 import { activityRow } from './activity.js';
 import { homeRecommendations, storageSummary } from '../home-summary.js';
@@ -43,10 +43,10 @@ export function renderUserEverywhere(user) {
   renderAvatar(document.getElementById('home-avatar'), user);
   document.getElementById('home-name').textContent =
     `Welcome, ${user.first_name || user.username}`;
-  document.getElementById('home-email').textContent = gothwadEmail(user.username);
+  document.getElementById('home-email').textContent = bansifyEmail(user.username);
 
   // Stats
-  document.getElementById('home-stat-email').textContent = gothwadEmail(user.username);
+  document.getElementById('home-stat-email').textContent = bansifyEmail(user.username);
   document.getElementById('home-stat-username').textContent = `@${user.username}`;
   document.getElementById('home-stat-created').textContent = user.created_at
     ? formatDate(user.created_at)

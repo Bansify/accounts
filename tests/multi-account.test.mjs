@@ -22,7 +22,7 @@ test('1 & 2. Two accounts signed in -> GET /api/auth/accounts lists both & POST 
     body: { identifier: 'pawan', password: 'StrongPassword!123', remember: true },
   });
   assert.equal(loginA.status, 200);
-  assert.equal(browser.cookies.get('gothwad_active'), 'a');
+  assert.equal(browser.cookies.get('bansify_active'), 'a');
 
   const loginB = await browser.fetch(env, '/api/auth/signin?add=1', {
     method: 'POST',
@@ -30,9 +30,9 @@ test('1 & 2. Two accounts signed in -> GET /api/auth/accounts lists both & POST 
     body: { identifier: 'work', password: 'StrongPassword!123', remember: true, add: true },
   });
   assert.equal(loginB.status, 200);
-  assert.equal(browser.cookies.get('gothwad_active'), 'b');
+  assert.equal(browser.cookies.get('bansify_active'), 'b');
 
-  const rawAccountsCookie = browser.cookies.get('gothwad_accounts');
+  const rawAccountsCookie = browser.cookies.get('bansify_accounts');
   assert.match(rawAccountsCookie, /^v1\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/);
   const decodedEntries = await verifyAccountsCookieValue(rawAccountsCookie, env);
   assert.equal(decodedEntries.length, 2);
@@ -157,8 +157,8 @@ test('3. Switch to a slot whose session was revoked -> 409 account_not_signed_in
   assert.equal(switchDead.status, 409);
   assert.deepEqual(await switchDead.json(), { error: 'account_not_signed_in' });
 
-  assert.equal(browser.cookies.has('gothwad_sess_b'), false);
-  const updatedCookieList = await verifyAccountsCookieValue(browser.cookies.get('gothwad_accounts'), env);
+  assert.equal(browser.cookies.has('bansify_sess_b'), false);
+  const updatedCookieList = await verifyAccountsCookieValue(browser.cookies.get('bansify_accounts'), env);
   assert.deepEqual(updatedCookieList.map((e) => e.slot), ['a']);
 
   const meStillAlice = await browser.fetch(env, '/api/auth/me');
@@ -194,8 +194,8 @@ test('4 & 5. Sign out one account keeps the other signed in; signing out last ac
   assert.equal(signOutBJson.activeId, 'a');
   assert.equal(signOutBJson.accounts.length, 1);
   assert.equal(signOutBJson.accounts[0].username, 'primary');
-  assert.equal(browser.cookies.has('gothwad_sess_b'), false);
-  assert.equal(browser.cookies.get('gothwad_active'), 'a');
+  assert.equal(browser.cookies.has('bansify_sess_b'), false);
+  assert.equal(browser.cookies.get('bansify_active'), 'a');
 
   const meAfterFirstSignout = await browser.fetch(env, '/api/auth/me');
   assert.equal(meAfterFirstSignout.status, 200);
@@ -221,7 +221,7 @@ test('4 & 5. Sign out one account keeps the other signed in; signing out last ac
   assert.deepEqual(await accountsAfterAllOut.json(), { authenticated: false });
 });
 
-test('6. Tampered gothwad_accounts cookie (1-byte flip in signature or payload) -> treated as absent, legacy fallback works, zero 500s', async () => {
+test('6. Tampered bansify_accounts cookie (1-byte flip in signature or payload) -> treated as absent, legacy fallback works, zero 500s', async () => {
   const env = makeEnv();
   await seedAccount(env, { username: 'intact', firstName: 'Intact', lastName: 'Session' });
 
@@ -232,12 +232,12 @@ test('6. Tampered gothwad_accounts cookie (1-byte flip in signature or payload) 
     body: { identifier: 'intact', password: 'StrongPassword!123', remember: true },
   });
 
-  const validSigned = browser.cookies.get('gothwad_accounts');
+  const validSigned = browser.cookies.get('bansify_accounts');
   const [ver, payloadB64, sigB64] = validSigned.split('.');
 
   const flippedChar = sigB64[0] === 'A' ? 'B' : 'A';
-  browser.cookies.set('gothwad_accounts', `${ver}.${payloadB64}.${flippedChar}${sigB64.slice(1)}`);
-  assert.equal(await verifyAccountsCookieValue(browser.cookies.get('gothwad_accounts'), env), null);
+  browser.cookies.set('bansify_accounts', `${ver}.${payloadB64}.${flippedChar}${sigB64.slice(1)}`);
+  assert.equal(await verifyAccountsCookieValue(browser.cookies.get('bansify_accounts'), env), null);
 
   const meWithTamperedSig = await browser.fetch(env, '/api/auth/me');
   assert.equal(meWithTamperedSig.status, 200);
@@ -248,12 +248,46 @@ test('6. Tampered gothwad_accounts cookie (1-byte flip in signature or payload) 
   assert.equal((await healedRes.json()).accounts[0].username, 'intact');
 
   const legacyPlusGarbage = new BrowserJar();
-  legacyPlusGarbage.cookies.set('gothwad_at', browser.cookies.get('gothwad_at'));
-  legacyPlusGarbage.cookies.set('gothwad_rt', browser.cookies.get('gothwad_rt'));
-  legacyPlusGarbage.cookies.set('gothwad_sid', browser.cookies.get('gothwad_sid'));
-  legacyPlusGarbage.cookies.set('gothwad_accounts', 'v1.corrupted_payload_bytes.bad_hmac');
+  legacyPlusGarbage.cookies.set('bansify_at', browser.cookies.get('bansify_at'));
+  legacyPlusGarbage.cookies.set('bansify_rt', browser.cookies.get('bansify_rt'));
+  legacyPlusGarbage.cookies.set('bansify_sid', browser.cookies.get('bansify_sid'));
+  legacyPlusGarbage.cookies.set('bansify_accounts', 'v1.corrupted_payload_bytes.bad_hmac');
 
   const meLegacyWithGarbage = await legacyPlusGarbage.fetch(env, '/api/auth/me');
   assert.equal(meLegacyWithGarbage.status, 200);
   assert.equal((await meLegacyWithGarbage.json()).user.username, 'intact');
+});
+
+test('Backwards compatibility & multi-account redirect: legacy gothwad_* cookies work cleanly and isInternalAccountHubPath recognizes full hub URLs', async () => {
+  const { isInternalAccountHubPath } = await import('../web/js/authuser.js');
+  assert.equal(isInternalAccountHubPath('/u/0/me'), true);
+  assert.equal(isInternalAccountHubPath('https://accounts.bansify.com/u/0/me'), true);
+  assert.equal(isInternalAccountHubPath('https://accounts.bansify.com/me#security'), true);
+  assert.equal(isInternalAccountHubPath('https://mail.bansify.com/u/0/inbox'), false);
+  assert.equal(isInternalAccountHubPath('https://accounts.bansify.com/oauth/authorize'), false);
+
+  const env = makeEnv();
+  const seeded = await seedAccount(env, { username: 'legacygothwad', firstName: 'Legacy', lastName: 'User' });
+  const legacyJar = new BrowserJar();
+  legacyJar.cookies.set('gothwad_at', seeded.jar.cookies.get('bansify_at'));
+  legacyJar.cookies.set('gothwad_rt', seeded.jar.cookies.get('bansify_rt'));
+  legacyJar.cookies.set('gothwad_sid', seeded.jar.cookies.get('bansify_sid'));
+
+  const meRes = await legacyJar.fetch(env, '/api/auth/me');
+  assert.equal(meRes.status, 200);
+  assert.equal((await meRes.json()).user.username, 'legacygothwad');
+  assert.equal(legacyJar.cookies.has('bansify_sess_a'), true);
+  assert.equal(legacyJar.cookies.has('bansify_accounts'), true);
+
+  // Signing into a second account even without `?add=1` preserves existing browser slot instead of wiping it.
+  await seedAccount(env, { username: 'thirduser', firstName: 'Third', lastName: 'User' });
+  const noAddRes = await legacyJar.fetch(env, '/api/auth/signin', {
+    method: 'POST',
+    origin: 'https://accounts.bansify.com',
+    body: { identifier: 'thirduser', password: 'StrongPassword!123', remember: true },
+  });
+  assert.equal(noAddRes.status, 200);
+  const noAddJson = await noAddRes.json();
+  assert.equal(noAddJson.authuser, 1);
+  assert.equal(noAddJson.activeId, 'b');
 });

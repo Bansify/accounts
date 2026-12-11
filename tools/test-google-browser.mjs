@@ -118,7 +118,7 @@ try {
   const profile = await page.evaluate(async () => (await fetch('/api/auth/me')).json());
   assert.equal(profile.user.has_password, true); assert.equal(profile.user.google_linked, true);
   const storage = await page.evaluate(() => ({ local: { ...localStorage }, session: { ...sessionStorage }, cookies: document.cookie }));
-  assert.doesNotMatch(JSON.stringify(storage), /access_token|refresh_token|gothwad_google_|gothwad_sess_|SyntheticGooglePassword/);
+  assert.doesNotMatch(JSON.stringify(storage), /access_token|refresh_token|bansify_google_|bansify_sess_|gothwad_google_|gothwad_sess_|SyntheticGooglePassword/);
   await openMethods();
   await addBackup(false);
   await page.locator('[data-close-modal]').click();

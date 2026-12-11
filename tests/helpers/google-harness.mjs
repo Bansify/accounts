@@ -7,12 +7,12 @@ export class GoogleJar extends BrowserJar {
   constructor(source) { super(); if (source) this.cookies = new Map(source.cookies); }
   ingest(response) {
     for (const cookie of response.headers.getSetCookie()) {
-      assert.match(cookie, /^gothwad_[a-z_]+=/);
+      assert.match(cookie, /^bansify_[a-z_]+=/);
       assert.match(cookie, /; Path=\//);
       assert.match(cookie, /; HttpOnly/);
       assert.match(cookie, /; SameSite=Lax/);
       assert.match(cookie, /; Secure/);
-      if (cookie.startsWith('gothwad_google_')) assert.doesNotMatch(cookie, /; Domain=/i);
+      if (cookie.startsWith('bansify_google_')) assert.doesNotMatch(cookie, /; Domain=/i);
       else assert.match(cookie, /; Domain=\.bansify\.com/);
     }
     super.ingest(response, { verifyMailContract: false });
@@ -87,7 +87,7 @@ export async function googleAccount(env, jar = new GoogleJar(), overrides = {}, 
 }
 export async function reauth(env, jar, overrides = {}) { return verifyGoogle(env, jar, { purpose: 'reauth' }, overrides); }
 export const googlePost = (env, jar, path, body = {}) => jar.fetch(env, '/api/auth/' + path, { method: 'POST', body });
-export function hasPendingTicket(jar) { return Boolean(jar.cookies.get('gothwad_google_pending')); }
+export function hasPendingTicket(jar) { return Boolean(jar.cookies.get('bansify_google_pending')); }
 export async function expiredProofCookie(env, typ = 'google_pending') {
   return signJwt({ typ, jti: randomToken().slice(0, 32), sub: 'expired-sub', exp: 1 }, env.JWT_SECRET);
 }

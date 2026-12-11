@@ -7,7 +7,7 @@
  *   - All sessions live exclusively in `HttpOnly; Secure; SameSite=Lax; Domain=.APP_DOMAIN`
  *     cookies managed by the Accounts Worker.
  *   - Whenever the current tab URL is `/u/<n>/...` or carries `?authuser=<n>`, every
- *     API call automatically attaches `X-Gothwad-Authuser: <n>` so parallel tabs
+ *     API call automatically attaches `X-Bansify-Authuser: <n>` so parallel tabs
  *     (`/u/0/me` and `/u/1/me`) operate completely independently!
  * =============================================================================
  */
@@ -23,10 +23,13 @@ export function getTokens() {
 export function clearTokens() {
   try {
     sessionStorage.removeItem('gothwad_tokens');
+    sessionStorage.removeItem('bansify_tokens');
   } catch { /* sandboxed / private browsing */ }
   try {
     localStorage.removeItem('gothwad_accounts');
     localStorage.removeItem('gothwad_active_account');
+    localStorage.removeItem('bansify_accounts');
+    localStorage.removeItem('bansify_active_account');
   } catch { /* sandboxed / private browsing */ }
 }
 
@@ -35,8 +38,8 @@ clearTokens();
 export function buildAuthHeaders(extra = {}) {
   const headers = { ...extra };
   const pageAuthuser = parsePageAuthuser();
-  if (pageAuthuser !== null && headers['X-Gothwad-Authuser'] === undefined) {
-    headers['X-Gothwad-Authuser'] = pageAuthuser;
+  if (pageAuthuser !== null && headers['X-Bansify-Authuser'] === undefined && headers['X-Gothwad-Authuser'] === undefined) {
+    headers['X-Bansify-Authuser'] = pageAuthuser;
   }
   return headers;
 }

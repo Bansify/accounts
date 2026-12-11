@@ -1,7 +1,7 @@
 /**
  * =============================================================================
  * GOOGLE-GRADE MULTI-ACCOUNT SWITCHER ROUTES
- *   - `GET  /auth/accounts`              -> Ordered `accounts` (`authuser: 0..5`)
+ *   - `GET  /auth/accounts`              -> Ordered `accounts` (`authuser: 0..4`)
  *   - `POST /auth/switch`                -> Switch by `{ id }` OR `{ authuser }`
  *   - `GET  /auth/switch?authuser=&next=`-> First-party top-level cross-app jump
  *   - `POST /auth/accounts/:id/signout`  -> Single-slot signout without wiping all
@@ -10,7 +10,6 @@
 
 import {
   ACCOUNTS_COOKIE_NAME,
-  ACTIVE_COOKIE_NAME,
   type AccountCookieEntry,
   type AccountSlot,
   type D1Database,
@@ -25,8 +24,13 @@ import { issueSessionAccessToken, sha256Hex } from '../crypto.ts';
 import {
   clearAllAuthCookies,
   decodeSlotCredentials,
+  getAccountsCookie,
+  getActiveCookie,
   getCookie,
+  getLegacyTokenCookies,
+  getSlotCookie,
   isAccountSlot,
+  legacySlotCookieName,
   makeAccountsCookie,
   makeActiveCookie,
   makeCookie,
@@ -63,12 +67,16 @@ async function activateBrowserSlot(
     }
   | { ok: false; pruneCookies: string[] }
 > {
-  const rawTargetCookie = getCookie(request, slotCookieName(targetId));
+  const rawTargetCookie = getSlotCookie(request, targetId);
   const targetCreds = decodeSlotCredentials(rawTargetCookie);
   if (!targetCreds) {
+    const prune = [makeCookie(request, env, slotCookieName(targetId), '', 0)];
+    if (getCookie(request, legacySlotCookieName(targetId)) !== null) {
+      prune.push(makeCookie(request, env, legacySlotCookieName(targetId), '', 0));
+    }
     return {
       ok: false,
-      pruneCookies: [makeCookie(request, env, slotCookieName(targetId), '', 0)],
+      pruneCookies: prune,
     };
   }
 
@@ -85,7 +93,10 @@ async function activateBrowserSlot(
   const resolvedUser = rotated?.user || fallbackValid?.authUser;
   if (!resolvedUser) {
     const pruneCookies: string[] = [makeCookie(request, env, slotCookieName(targetId), '', 0)];
-    const existingEntries = await verifyAccountsCookieValue(getCookie(request, ACCOUNTS_COOKIE_NAME), env);
+    if (getCookie(request, legacySlotCookieName(targetId)) !== null) {
+      pruneCookies.push(makeCookie(request, env, legacySlotCookieName(targetId), '', 0));
+    }
+    const existingEntries = await verifyAccountsCookieValue(getAccountsCookie(request), env);
     if (existingEntries) {
       const remainingEntries = existingEntries.filter((e) => e.slot !== targetId);
       if (remainingEntries.length > 0) {
@@ -116,7 +127,7 @@ async function activateBrowserSlot(
   };
 
   const inspectedOthers = await inspectBrowserAccounts(request, db, env, { excludeSlot: targetId });
-  const existingEntries = await verifyAccountsCookieValue(getCookie(request, ACCOUNTS_COOKIE_NAME), env);
+  const existingEntries = await verifyAccountsCookieValue(getAccountsCookie(request), env);
   const prevOrder = new Map<AccountSlot, number>();
   (existingEntries || []).forEach((e, idx) => prevOrder.set(e.slot, idx));
   const prevTargetMeta = (existingEntries || []).find((e) => e.slot === targetId);
@@ -210,7 +221,7 @@ export async function handleAuthSwitchRoute(
       );
     }
 
-    const requestedActive = getCookie(request, ACTIVE_COOKIE_NAME);
+    const requestedActive = getActiveCookie(request);
     let activeSlotInfo = inspected.validSlots.find((s) => s.slot === requestedActive);
     const cookies = [...inspected.cookiesToSet];
 
@@ -352,17 +363,18 @@ export async function handleAuthSwitchRoute(
       return withCors(json({ error: 'invalid_account_id', message: 'Invalid account slot' }, 400));
     }
 
-    const rawTargetSlot = getCookie(request, slotCookieName(slotParam));
+    const rawTargetSlot = getSlotCookie(request, slotParam);
     const targetCreds = decodeSlotCredentials(rawTargetSlot);
-    const currentActive = getCookie(request, ACTIVE_COOKIE_NAME);
+    const currentActive = getActiveCookie(request);
+    const legacyTokens = getLegacyTokenCookies(request);
     const isLegacySingleSlot =
       !targetCreds &&
       slotParam === 'a' &&
       !isAccountSlot(currentActive) &&
-      (getCookie(request, 'gothwad_at') || getCookie(request, 'gothwad_rt'));
+      (legacyTokens.at || legacyTokens.rt);
 
-    const rtToRevoke = targetCreds?.refreshToken || (isLegacySingleSlot ? getCookie(request, 'gothwad_rt') : null);
-    const sidToRevoke = targetCreds?.sessionId || (isLegacySingleSlot ? getCookie(request, 'gothwad_sid') : null);
+    const rtToRevoke = targetCreds?.refreshToken || (isLegacySingleSlot ? legacyTokens.rt : null);
+    const sidToRevoke = targetCreds?.sessionId || (isLegacySingleSlot ? legacyTokens.sid : null);
 
     if (sidToRevoke) {
       await authQuery(() =>
@@ -411,6 +423,9 @@ export async function handleAuthSwitchRoute(
     const outCookies: string[] = [
       ...remAuxCookies,
       makeCookie(request, env, slotCookieName(slotParam), '', 0),
+      ...(getCookie(request, legacySlotCookieName(slotParam)) !== null
+        ? [makeCookie(request, env, legacySlotCookieName(slotParam), '', 0)]
+        : []),
       makeActiveCookie(request, env, nextActive.slot),
       ...sessionCookies(request, env, {
         access_token: nextActive.creds.accessToken,

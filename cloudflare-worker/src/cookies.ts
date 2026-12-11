@@ -2,17 +2,25 @@ import { authenticatedProxy } from './sso-policy.ts';
 import { isTrustedOrigin } from './origins.ts';
 /**
  * =============================================================================
- * SUBDOMAIN SSO COOKIES, MULTI-ACCOUNT SLOTS (`a`..`f`) & CSRF VERIFICATION
+ * SUBDOMAIN SSO COOKIES, MULTI-ACCOUNT SLOTS (`a`..`e`) & CSRF VERIFICATION
  * =============================================================================
- * Every cookie matches `^gothwad_[a-z_]+=` (Mail proxy allowlist) and slot
- * session cookies strictly match `^gothwad_sess_[a-z]$`.
+ * Every cookie matches `^bansify_[a-z_]+=` (legacy `gothwad_*` read fallback)
+ * and slot session cookies strictly match `^bansify_sess_[a-z]$`.
  */
 
 import {
+  ACCESS_COOKIE_NAME,
   ACCOUNT_SLOTS,
   ACCOUNTS_COOKIE_NAME,
   ACTIVE_COOKIE_NAME,
+  LEGACY_ACCESS_COOKIE_NAME,
+  LEGACY_ACCOUNTS_COOKIE_NAME,
+  LEGACY_ACTIVE_COOKIE_NAME,
+  LEGACY_REFRESH_COOKIE_NAME,
+  LEGACY_SID_COOKIE_NAME,
   MULTI_ACCOUNT_MAX_AGE,
+  REFRESH_COOKIE_NAME,
+  SID_COOKIE_NAME,
   type AccountCookieEntry,
   type AccountSlot,
   type Env,
@@ -56,21 +64,27 @@ export function sessionCookies(
 ): string[] {
   const maxAge = tokens.remember ? MULTI_ACCOUNT_MAX_AGE : null;
   const cookies = [
-    makeCookie(request, env, 'gothwad_at', tokens.access_token, tokens.remember ? ACCESS_TOKEN_TTL_SECONDS : null),
-    makeCookie(request, env, 'gothwad_rt', tokens.refresh_token, maxAge),
+    makeCookie(request, env, ACCESS_COOKIE_NAME, tokens.access_token, tokens.remember ? ACCESS_TOKEN_TTL_SECONDS : null),
+    makeCookie(request, env, REFRESH_COOKIE_NAME, tokens.refresh_token, maxAge),
   ];
   if (tokens.session_id) {
-    cookies.push(makeCookie(request, env, 'gothwad_sid', tokens.session_id, maxAge));
+    cookies.push(makeCookie(request, env, SID_COOKIE_NAME, tokens.session_id, maxAge));
   }
   return cookies;
 }
 
 export function clearCookies(request: Request, env: Env): string[] {
-  return [
-    makeCookie(request, env, 'gothwad_at', '', 0),
-    makeCookie(request, env, 'gothwad_rt', '', 0),
-    makeCookie(request, env, 'gothwad_sid', '', 0),
+  const cookies = [
+    makeCookie(request, env, ACCESS_COOKIE_NAME, '', 0),
+    makeCookie(request, env, REFRESH_COOKIE_NAME, '', 0),
+    makeCookie(request, env, SID_COOKIE_NAME, '', 0),
   ];
+  for (const legacyName of [LEGACY_ACCESS_COOKIE_NAME, LEGACY_REFRESH_COOKIE_NAME, LEGACY_SID_COOKIE_NAME]) {
+    if (getCookie(request, legacyName) !== null) {
+      cookies.push(makeCookie(request, env, legacyName, '', 0));
+    }
+  }
+  return cookies;
 }
 
 export function getCookie(request: Request, name: string): string | null {
@@ -84,7 +98,53 @@ export function isAccountSlot(value: unknown): value is AccountSlot {
 }
 
 export function slotCookieName(slot: AccountSlot): string {
+  return `bansify_sess_${slot}`;
+}
+
+export function legacySlotCookieName(slot: AccountSlot): string {
   return `gothwad_sess_${slot}`;
+}
+
+export function getSlotCookie(request: Request, slot: AccountSlot): string | null {
+  return getCookie(request, slotCookieName(slot)) ?? getCookie(request, legacySlotCookieName(slot));
+}
+
+export function getActiveCookie(request: Request): string | null {
+  return getCookie(request, ACTIVE_COOKIE_NAME) ?? getCookie(request, LEGACY_ACTIVE_COOKIE_NAME);
+}
+
+export function getAccountsCookie(request: Request): string | null {
+  return getCookie(request, ACCOUNTS_COOKIE_NAME) ?? getCookie(request, LEGACY_ACCOUNTS_COOKIE_NAME);
+}
+
+export function getLegacyTokenCookies(request: Request): {
+  at: string | null;
+  rt: string | null;
+  sid: string | null;
+} {
+  return {
+    at: getCookie(request, ACCESS_COOKIE_NAME) ?? getCookie(request, LEGACY_ACCESS_COOKIE_NAME),
+    rt: getCookie(request, REFRESH_COOKIE_NAME) ?? getCookie(request, LEGACY_REFRESH_COOKIE_NAME),
+    sid: getCookie(request, SID_COOKIE_NAME) ?? getCookie(request, LEGACY_SID_COOKIE_NAME),
+  };
+}
+
+export function clearLegacyAuthCookiesIfPresent(request: Request, env: Env): string[] {
+  const names = [
+    LEGACY_ACCESS_COOKIE_NAME,
+    LEGACY_REFRESH_COOKIE_NAME,
+    LEGACY_SID_COOKIE_NAME,
+    LEGACY_ACTIVE_COOKIE_NAME,
+    LEGACY_ACCOUNTS_COOKIE_NAME,
+    ...ACCOUNT_SLOTS.map((s) => legacySlotCookieName(s)),
+  ];
+  const out: string[] = [];
+  for (const name of names) {
+    if (getCookie(request, name) !== null) {
+      out.push(makeCookie(request, env, name, '', 0));
+    }
+  }
+  return out;
 }
 
 export function encodeSlotCredentials(creds: SlotCredentials): string {
@@ -120,7 +180,11 @@ export function makeSlotSessionCookie(
   );
 }
 
-async function computeAccountsCookieHmac(payloadB64: string, secret: string): Promise<Uint8Array> {
+async function computeAccountsCookieHmac(
+  payloadB64: string,
+  secret: string,
+  prefix = 'bansify_accounts:v1:',
+): Promise<Uint8Array> {
   const enc = new TextEncoder();
   const cryptoKey = await crypto.subtle.importKey(
     'raw',
@@ -129,7 +193,7 @@ async function computeAccountsCookieHmac(payloadB64: string, secret: string): Pr
     false,
     ['sign'],
   );
-  const sig = await crypto.subtle.sign('HMAC', cryptoKey, enc.encode(`gothwad_accounts:v1:${payloadB64}`));
+  const sig = await crypto.subtle.sign('HMAC', cryptoKey, enc.encode(`${prefix}${payloadB64}`));
   return new Uint8Array(sig);
 }
 
@@ -149,9 +213,16 @@ export async function verifyAccountsCookieValue(
     if (parts.length !== 3 || parts[0] !== 'v1' || !parts[1] || !parts[2]) return null;
     if (!/^[A-Za-z0-9_-]+$/.test(parts[1]) || !/^[A-Za-z0-9_-]+$/.test(parts[2])) return null;
 
+    const secret = getSigningSecret(env);
     const providedSig = b64urlToBytes(parts[2]);
-    const expectedSig = await computeAccountsCookieHmac(parts[1], getSigningSecret(env));
-    if (providedSig.length === 0 || !timingSafeBytesEqual(providedSig, expectedSig)) return null;
+    const expectedSig = await computeAccountsCookieHmac(parts[1], secret, 'bansify_accounts:v1:');
+    const legacySig = await computeAccountsCookieHmac(parts[1], secret, 'gothwad_accounts:v1:');
+    if (
+      providedSig.length === 0 ||
+      (!timingSafeBytesEqual(providedSig, expectedSig) && !timingSafeBytesEqual(providedSig, legacySig))
+    ) {
+      return null;
+    }
 
     const jsonText = new TextDecoder('utf-8', { fatal: true }).decode(b64urlToBytes(parts[1]));
     const parsed = JSON.parse(jsonText);
@@ -199,12 +270,15 @@ export function clearAllAuthCookies(request: Request, env: Env): string[] {
       cookies.push(makeCookie(request, env, slotCookieName(slot), '', 0));
     }
   }
+  cookies.push(...clearLegacyAuthCookiesIfPresent(request, env));
   return cookies;
 }
 
-export function isTrustedGothwadOrigin(rawOrigin: string, request: Request, env: Env): boolean {
+export function isTrustedBansifyOrigin(rawOrigin: string, request: Request, env: Env): boolean {
   return isTrustedOrigin(rawOrigin, request, env, true);
 }
+
+export const isTrustedGothwadOrigin = isTrustedBansifyOrigin;
 
 export function verifyCsrfOrigin(
   request: Request,

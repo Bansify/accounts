@@ -1,4 +1,4 @@
-import { GothwadAccountMenu } from '/widget/account-menu.js';
+import { BansifyAccountMenu } from '/widget/account-menu.js';
 
 const samples = [
   { id: 'a', authuser: 0, username: 'alex', firstName: 'Alex', lastName: 'Stone' },
@@ -6,7 +6,6 @@ const samples = [
   { id: 'c', authuser: 2, username: 'work', firstName: 'Work', lastName: 'Account' },
   { id: 'd', authuser: 3, username: 'design', firstName: 'Design', lastName: 'Lab' },
   { id: 'e', authuser: 4, username: 'personal', firstName: 'Personal', lastName: 'Account' },
-  { id: 'f', authuser: 5, username: 'archive', firstName: 'Archive', lastName: 'Team' },
 ].map((account) => ({ ...account, email: `${account.username}@example.com` }));
 let accounts = samples.slice(0, 3);
 let activeId = 'a';
@@ -20,7 +19,7 @@ function openMenu() {
   if (!current) return;
   activeId = current.id;
   anchor.textContent = current.firstName[0] + current.lastName[0];
-  GothwadAccountMenu.open({ user: current, accounts, activeId, authuser: current.authuser }, {
+  BansifyAccountMenu.open({ user: current, accounts, activeId, authuser: current.authuser }, {
     theme,
     accountsWebOrigin: location.origin,
     ecosystemName: 'Bansify',
@@ -40,9 +39,9 @@ function openMenu() {
     onError: notify,
   });
   // Prevent navigating to sign-in from this local design-only fixture.
-  GothwadAccountMenu.layerEl.querySelector('[data-gw-action="add-account"]').addEventListener('click', (event) => {
+  BansifyAccountMenu.layerEl.querySelector('[data-gw-action="add-account"]').addEventListener('click', (event) => {
     event.preventDefault();
-    if (accounts.length >= 6) return;
+    if (accounts.length >= 5) return;
     accounts.push(samples.find((sample) => !accounts.some((account) => account.id === sample.id)));
     notify('Preview: one sample account added.');
     openMenu();
@@ -64,6 +63,6 @@ document.querySelectorAll('[data-count]').forEach((button) => button.addEventLis
   openMenu();
 }));
 document.getElementById('host-app').addEventListener('change', (event) => { host = event.target.value; openMenu(); });
-anchor.addEventListener('click', () => GothwadAccountMenu.isOpen() ? GothwadAccountMenu.close() : openMenu());
+anchor.addEventListener('click', () => BansifyAccountMenu.isOpen() ? BansifyAccountMenu.close() : openMenu());
 document.getElementById('open-menu').addEventListener('click', openMenu);
 openMenu();

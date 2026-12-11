@@ -55,8 +55,8 @@ globalThis.fetch = async (input, init = {}) => {
 };
 
 const { api, clearTokens } = await import('../web/js/api.js');
-const { GOTHWAD_CONFIG } = await import('../web/js/config.js');
-GOTHWAD_CONFIG.API_URL = baseOrigin;
+const { BANSIFY_CONFIG } = await import('../web/js/config.js');
+BANSIFY_CONFIG.API_URL = baseOrigin;
 
 let fails = 0;
 const check = (name, cond) => {
@@ -76,14 +76,14 @@ const signup = await api.post('/auth/signup', {
   password: pw,
   recovery_email: `${uname}@personal.example`,
 });
-check('signup ok + HttpOnly cookies set', signup.ok && jar.has('gothwad_sess_a') && jar.has('gothwad_active'));
+check('signup ok + HttpOnly cookies set', signup.ok && jar.has('bansify_sess_a') && jar.has('bansify_active'));
 check('zero tokens stored in sessionStorage/localStorage', memSession.size === 0 && memLocal.size === 0);
 
-// 2) Simulate expired 1h access JWT inside both `gothwad_at` and `gothwad_sess_a` while keeping valid refresh token
-jar.set('gothwad_at', 'EXPIRED.DEAD.JWT');
-const slotParts = jar.get('gothwad_sess_a').split('~');
+// 2) Simulate expired 1h access JWT inside both `bansify_at` and `bansify_sess_a` while keeping valid refresh token
+jar.set('bansify_at', 'EXPIRED.DEAD.JWT');
+const slotParts = jar.get('bansify_sess_a').split('~');
 slotParts[1] = 'EXPIRED.DEAD.JWT';
-jar.set('gothwad_sess_a', slotParts.join('~'));
+jar.set('bansify_sess_a', slotParts.join('~'));
 
 // 3) Fire parallel browser-identical calls (topbar + dashboard + connected apps)
 const [a, b, c] = await Promise.all([
@@ -98,7 +98,7 @@ check(`parallel apps ok=${c.data?.ok}`, c.ok && c.data?.ok === true);
 // 4) Confirm access cookie rotated cleanly
 check(
   'cookies rotated (fresh HttpOnly access cookie)',
-  !!jar.get('gothwad_at') && jar.get('gothwad_at') !== 'EXPIRED.DEAD.JWT',
+  !!jar.get('bansify_at') && jar.get('bansify_at') !== 'EXPIRED.DEAD.JWT',
 );
 
 // 5) Second parallel wave uses rotated cookie with zero extra refresh

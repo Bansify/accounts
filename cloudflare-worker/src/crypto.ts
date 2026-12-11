@@ -115,7 +115,7 @@ export function randomToken(): string {
 export function getSigningSecret(env: Env): string {
   const configured = (env.JWT_SECRET || '').trim();
   if (configured) return configured;
-  if (env.DEV_MODE === 'true') return 'gothwad-dev-mode-only-jwt-secret';
+  if (env.DEV_MODE === 'true') return 'bansify-dev-mode-only-jwt-secret';
   throw new DatabaseUnavailableError(
     "Missing Worker secret 'JWT_SECRET'. Run `npx wrangler secret put JWT_SECRET` or add it in Cloudflare Dashboard -> Variables and Secrets.",
   );

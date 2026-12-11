@@ -38,12 +38,12 @@ export async function loadConnectedApps(authuser = Number(parsePageAuthuser() ||
   try {
     const data = await getAuthorizations(); if (!current()) return;
     const { included, connected, available } = buildAppGroups(data);
-    const services = document.getElementById('gothwad-services-list'), grants = document.getElementById('connected-list'), catalog = document.getElementById('apps-grid');
+    const services = document.getElementById('bansify-services-list'), grants = document.getElementById('connected-list'), catalog = document.getElementById('apps-grid');
     if (services) services.innerHTML = included.map(app => includedRow(app, authuser)).join('') || '<p>No included services were returned.</p>';
     if (grants) {
       grants.innerHTML = connected.map(grantRow).join('') || '<p>No optional apps have a permission grant for this account.</p>';
       grants.querySelectorAll('[data-disconnect]').forEach(button => button.addEventListener('click', () => confirmDisconnect(connected.find(app => app.id === button.dataset.disconnect))));
     }
     if (catalog) catalog.innerHTML = available.map(app => `<div class="app-card">${appInfo(app)}<p class="text-sm text-muted">Not connected. Availability has not been checked.</p></div>`).join('') || '<p>No other catalog entries.</p>';
-  } catch { if (current()) ['connected-list', 'gothwad-services-list', 'apps-grid'].forEach(id => renderDataFailure(id, () => loadConnectedApps(authuser))); }
+  } catch { if (current()) ['connected-list', 'bansify-services-list', 'apps-grid'].forEach(id => renderDataFailure(id, () => loadConnectedApps(authuser))); }
 }

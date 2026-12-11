@@ -1,7 +1,7 @@
 (function () {
   var theme = 'dark';
   try {
-    var stored = localStorage.getItem('gothwad-theme');
+    var stored = localStorage.getItem('bansify-theme') || localStorage.getItem('gothwad-theme');
     theme = stored === 'light' ? 'light' : 'dark';
   } catch (e) { /* dark default */ }
 

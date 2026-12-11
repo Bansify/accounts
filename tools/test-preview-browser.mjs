@@ -60,7 +60,7 @@ try {
   await frame.locator('#dash-root:not(.hidden)').waitFor();
   const me = await dashboard.evaluate(async () => (await fetch('/api/auth/me', { credentials: 'include' })).json());
   assert.equal(me.user.username, settings.LOCAL_PREVIEW_USERNAME);
-  const cookies = (await context.cookies(origin)).filter(cookie => cookie.name.startsWith('gothwad_sess_'));
+  const cookies = (await context.cookies(origin)).filter(cookie => cookie.name.startsWith('bansify_sess_'));
   assert.ok(cookies.length > 0);
   for (const cookie of cookies) {
     assert.equal(cookie.httpOnly, true); assert.equal(cookie.secure, true); assert.equal(cookie.sameSite, 'None');
@@ -91,7 +91,7 @@ try {
   })).status);
   assert.equal(signout, 200);
   assert.equal((await dashboard.evaluate(async () => (await fetch('/api/auth/me')).status)), 401);
-  assert.equal((await context.cookies(origin)).filter(cookie => cookie.name.startsWith('gothwad_sess_')).length, 0);
+  assert.equal((await context.cookies(origin)).filter(cookie => cookie.name.startsWith('bansify_sess_')).length, 0);
   assert.deepEqual(errors, []);
   console.log('PASS: native iframe login, dashboard reload, six desktop/mobile sections, top-site cookie isolation, and partitioned signout; cookies remain host-only/Secure/HttpOnly and no standalone tab or traffic token is used.');
 } finally { await browser?.close(); await proxy.close(); }

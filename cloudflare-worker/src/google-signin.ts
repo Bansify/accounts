@@ -1,6 +1,6 @@
 /** One-use Google onboarding and account selection backed directly by users.google_sub. */
 import type { D1Database, Env, ResponseWrapper } from './types.ts';
-import { ACCOUNT_SLOTS } from './types.ts';
+import { ACCOUNT_SLOTS, MAX_ACCOUNTS_PER_GOOGLE } from './types.ts';
 import { GENDER_VALUES, isValidNewUsername, json, readJson, RESERVED_USERNAMES } from './http.ts';
 import { googleTicket, NO_PASSWORD_PREFIX } from './google-proofs.ts';
 import { completeSignIn } from './signin-session.ts';
@@ -36,9 +36,12 @@ export async function handleGoogleFinish(
         ok: true,
         new_user: accounts.length === 0,
         accounts,
+        max_accounts: MAX_ACCOUNTS_PER_GOOGLE,
+        can_create_account: accounts.length < MAX_ACCOUNTS_PER_GOOGLE,
         first_name: ticket.first_name,
         last_name: ticket.last_name,
         google_email: ticket.provider_email,
+        add_mode: ticket.add_mode,
         next_url: ticket.next_url,
       }),
     );
@@ -62,15 +65,27 @@ export async function handleGoogleFinish(
     return wrap(json({ error: 'invalid_account', message: 'This account is not available for this Google verification.' }, 400));
   }
 
-  if (ticket.add_mode) {
-    const slots = await inspectBrowserAccounts(request, db, env);
-    if (slots.validSlots.length >= ACCOUNT_SLOTS.length && !slots.validSlots.some((s) => s.userId === account?.id)) {
-      return wrap(json({ error: 'max_accounts_reached', message: 'Sign out of one account before adding another.' }, 409));
-    }
+  const slots = await inspectBrowserAccounts(request, db, env);
+  if (slots.validSlots.length >= ACCOUNT_SLOTS.length && !slots.validSlots.some((s) => s.userId === account?.id)) {
+    return wrap(json({
+      error: 'max_accounts_reached',
+      message: `Maximum ${ACCOUNT_SLOTS.length} accounts can stay signed in on one browser. Sign out of one first.`,
+    }, 409));
   }
 
   const now = new Date().toISOString();
   if (!account) {
+    const linkedCountRow = await db
+      .prepare('SELECT COUNT(*) AS cnt FROM users WHERE google_sub = ?')
+      .bind(ticket.subject)
+      .first<{ cnt: number }>();
+    if (Number(linkedCountRow?.cnt || 0) >= MAX_ACCOUNTS_PER_GOOGLE) {
+      return wrap(json({
+        error: 'google_account_limit',
+        message: `You can create or link up to ${MAX_ACCOUNTS_PER_GOOGLE} Bansify Accounts per Google account.`,
+      }, 409));
+    }
+
     const username = String(body.username || '').trim().toLowerCase();
     const first = String(body.first_name || '').trim();
     const last = String(body.last_name || '').trim();
@@ -101,9 +116,10 @@ export async function handleGoogleFinish(
             `INSERT INTO users (id, username, password_hash, google_sub, google_email, created_passwordless, created_at, updated_at)
              SELECT ?, ?, ?, ?, ?, 1, ?, ?
              WHERE NOT EXISTS (SELECT 1 FROM used_nonces WHERE jti = ?)
+               AND (SELECT COUNT(*) FROM users WHERE google_sub = ?) < ?
              RETURNING id`,
           )
-          .bind(id, username, disabled, ticket.subject, ticket.provider_email, now, now, ticket.jti),
+          .bind(id, username, disabled, ticket.subject, ticket.provider_email, now, now, ticket.jti, ticket.subject, MAX_ACCOUNTS_PER_GOOGLE),
         db
           .prepare(
             `INSERT INTO profiles (id, username, first_name, last_name, recovery_email, recovery_email_verified, date_of_birth, gender)

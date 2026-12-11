@@ -127,24 +127,23 @@ export async function handleAuthEntryRoute(
       return withCors(apiError('Gender must be one of: ' + GENDER_VALUES.join(', ')));
     }
 
+    const preCheck = await inspectBrowserAccounts(request, db, env);
     const addMode =
       url.searchParams.get('add') === '1' ||
       body.add === true ||
-      refererHasQueryParam(request, 'add', '1');
+      refererHasQueryParam(request, 'add', '1') ||
+      preCheck.validSlots.length > 0;
 
-    if (addMode) {
-      const preCheck = await inspectBrowserAccounts(request, db, env);
-      if (preCheck.validSlots.length >= ACCOUNT_SLOTS.length) {
-        return withCors(
-          json(
-            {
-              error: 'max_accounts_reached',
-              message: `Maximum ${ACCOUNT_SLOTS.length} accounts can stay signed in on one browser. Sign out of one first.`,
-            },
-            409,
-          ),
-        );
-      }
+    if (addMode && preCheck.validSlots.length >= ACCOUNT_SLOTS.length) {
+      return withCors(
+        json(
+          {
+            error: 'max_accounts_reached',
+            message: `Maximum ${ACCOUNT_SLOTS.length} accounts can stay signed in on one browser. Sign out of one first.`,
+          },
+          409,
+        ),
+      );
     }
 
     const existing = await db

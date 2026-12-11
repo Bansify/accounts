@@ -96,7 +96,7 @@ try {
   await frame.locator('#connected-list').getByRole('button', { name: 'Retry' }).waitFor();
   await context.unroute('**/api/oauth/authorizations');
   await frame.locator('#connected-list').getByRole('button', { name: 'Retry' }).click();
-  await frame.locator('#gothwad-services-list .device').first().waitFor();
+  await frame.locator('#bansify-services-list .device').first().waitFor();
   await app.goto(origin + '/u/0/me?case=overview#home');
   await frame.locator('#home-activity .activity-item').waitFor();
   await page.setViewportSize({ width: 1280, height: 900 });

@@ -1,5 +1,5 @@
 {
-  "name": "gothwad-auth-worker",
+  "name": "bansify-auth-worker",
   "private": true,
   "type": "module",
   "version": "2.2.0",

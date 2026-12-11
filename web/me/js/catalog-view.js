@@ -1,7 +1,7 @@
 /** Deduplicate by immutable app ID; catalog membership is not an OAuth grant or availability check. */
-import { GOTHWAD_SERVICES, GOTHWAD_PRODUCTS, isCoreApp } from '../../js/gothwad-apps.js';
+import { BANSIFY_SERVICES, BANSIFY_PRODUCTS, isCoreApp } from '../../js/gothwad-apps.js';
 export function buildAppGroups(data) {
-  const catalog = new Map([...GOTHWAD_SERVICES, ...GOTHWAD_PRODUCTS].map(app => [app.id, { ...app }]));
+  const catalog = new Map([...BANSIFY_SERVICES, ...BANSIFY_PRODUCTS].map(app => [app.id, { ...app }]));
   for (const app of data.apps || []) {
     const previous = catalog.get(app.id) || {};
     catalog.set(app.id, { ...previous, ...app, url: app.homepage || app.url || previous.url, core: app.core || isCoreApp(app.id) });

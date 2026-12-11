@@ -26,7 +26,7 @@ export async function verifyWithGoogle(expectedUserId, options = {}) {
 
 /** Fresh verification in a popup preserves unsaved settings and enrollment state. */
 async function runGoogleVerification(expectedUserId, { isCurrent = () => true }) {
-  const popup = window.open('about:blank', 'gothwad-google-verification', 'popup,width=520,height=700');
+  const popup = window.open('about:blank', 'bansify-google-verification', 'popup,width=520,height=700');
   if (!popup) return { ok: false, error: 'Allow popups to verify with Google, then try again.' };
   // Do not give Google's intermediate pages access to the originating settings window.
   popup.opener = null;

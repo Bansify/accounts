@@ -20,7 +20,7 @@ function observeDb(db) {
             stats.inFlight++;
             stats.peak = Math.max(stats.peak, stats.inFlight);
             // Allow every candidate to reach validation before any completes.
-            await new Promise((resolve) => setTimeout(resolve, 10));
+            await new Promise((resolve) => setTimeout(resolve, 40));
           }
           try { return await target.first(...args); }
           finally { if (validation) stats.inFlight--; }
@@ -56,27 +56,27 @@ async function signedIn(count) {
   return { env, browser };
 }
 
-for (const selector of [null, '0', '5']) {
-  test(`/auth/me validates each of six accounts once, in parallel (selector ${selector})`, async () => {
-    const { env, browser } = await signedIn(6);
+for (const selector of [null, '0', '4']) {
+  test(`/auth/me validates each of five accounts once, in parallel (selector ${selector})`, async () => {
+    const { env, browser } = await signedIn(5);
     const { observed, stats } = observeDb(env.DB);
     env.DB = observed;
-    const activeBefore = browser.cookies.get('gothwad_active');
+    const activeBefore = browser.cookies.get('bansify_active');
     const response = await browser.fetch(env, '/api/auth/me', {
-      headers: selector === null ? {} : { 'X-Gothwad-Authuser': selector },
+      headers: selector === null ? {} : { 'X-Bansify-Authuser': selector },
     });
     assert.equal(response.status, 200);
     assert.equal(response.headers.get('Cache-Control'), 'no-store');
     const body = await response.json();
-    assert.equal(body.user.username, `bootstrap${selector ?? 5}`);
+    assert.equal(body.user.username, `bootstrap${selector ?? 4}`);
     assert.deepEqual(body.accounts.map((account) => account.username),
-      Array.from({ length: 6 }, (_, index) => `bootstrap${index}`));
-    assert.deepEqual(body.accounts.map((account) => account.authuser), [0, 1, 2, 3, 4, 5]);
-    assert.equal(stats.queries.filter((sql) => sql.includes('JOIN user_sessions')).length, 6);
-    assert.equal(stats.queries.filter((sql) => sql.includes('FROM profiles p JOIN users u ON u.id = p.id')).length, 6);
-    assert.equal(stats.peak, 6);
+      Array.from({ length: 5 }, (_, index) => `bootstrap${index}`));
+    assert.deepEqual(body.accounts.map((account) => account.authuser), [0, 1, 2, 3, 4]);
+    assert.equal(stats.queries.filter((sql) => sql.includes('JOIN user_sessions')).length, 5);
+    assert.equal(stats.queries.filter((sql) => sql.includes('FROM profiles p JOIN users u ON u.id = p.id')).length, 5);
+    assert.equal(stats.peak, 5);
     // An explicit tab selector must not overwrite another tab's active cookie.
-    assert.equal(browser.cookies.get('gothwad_active'), activeBefore);
+    assert.equal(browser.cookies.get('bansify_active'), activeBefore);
   });
 }
 
@@ -87,7 +87,7 @@ test('bootstrap still rejects revoked sessions on the very next request', async 
   const response = await browser.fetch(env, '/api/auth/me');
   assert.equal(response.status, 401);
   assert.equal((await response.json()).authenticated, false);
-  assert.equal(browser.cookies.has('gothwad_sess_a'), false);
+  assert.equal(browser.cookies.has('bansify_sess_a'), false);
 });
 
 test('bootstrap DB outage is a retryable 503 and does not clear session cookies', async () => {
@@ -121,7 +121,7 @@ for (const selector of [null, '0']) {
     const { env, browser } = await signedIn(2);
     const oldRefreshTokens = [];
     for (const slot of ['a', 'b']) {
-      const key = `gothwad_sess_${slot}`;
+      const key = `bansify_sess_${slot}`;
       const credentials = decodeSlotCredentials(browser.cookies.get(key));
       oldRefreshTokens.push(credentials.refreshToken);
       credentials.accessToken = await signJwt({
@@ -132,16 +132,16 @@ for (const selector of [null, '0']) {
     const { observed, stats } = observeDb(env.DB);
     env.DB = observed;
     const response = await browser.fetch(env, '/api/auth/me', {
-      headers: selector === null ? {} : { 'X-Gothwad-Authuser': selector },
+      headers: selector === null ? {} : { 'X-Bansify-Authuser': selector },
     });
     assert.equal(response.status, 200);
     const body = await response.json();
     assert.equal(body.user.username, `bootstrap${selector ?? 1}`);
     assert.equal(body.accounts.length, 2);
-    assert.equal(browser.cookies.get('gothwad_active'), 'b');
+    assert.equal(browser.cookies.get('bansify_active'), 'b');
     assert.equal(stats.queries.filter((sql) => sql.includes('UPDATE user_sessions')).length, 2);
     for (const [index, slot] of ['a', 'b'].entries()) {
-      const credentials = decodeSlotCredentials(browser.cookies.get(`gothwad_sess_${slot}`));
+      const credentials = decodeSlotCredentials(browser.cookies.get(`bansify_sess_${slot}`));
       assert.notEqual(credentials.refreshToken, oldRefreshTokens[index]);
     }
     stats.queries.length = 0;

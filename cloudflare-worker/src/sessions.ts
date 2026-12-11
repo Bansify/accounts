@@ -3,16 +3,15 @@
  * SESSION ENGINE — Atomic Rotation, Multi-Tab Cookie Resilience & `authuser`
  * =============================================================================
  * Supports Google-style multi-account resolution across:
- *   1. Explicit `?authuser=<0..5|slot|username|email>`, `?u=<0..5>`, or
- *      `X-Gothwad-Authuser` header (enables independent `/u/0` & `/u/1` tabs!)
- *   2. Active browser slot cookie (`gothwad_active` -> `gothwad_sess_<slot>`)
- *   3. Automatic self-healing promotion if `gothwad_active` slot was revoked
- *      while other browser slots (`a`..`f`) remain valid in D1
- *   4. Bearer / `gothwad_at` + `gothwad_rt` fallback
+ *   1. Explicit `?authuser=<0..4|slot|username|email>`, `?u=<0..4>`, or
+ *      `X-Bansify-Authuser` header (enables independent `/u/0` & `/u/1` tabs!)
+ *   2. Active browser slot cookie (`bansify_active` -> `bansify_sess_<slot>`)
+ *   3. Automatic self-healing promotion if `bansify_active` slot was revoked
+ *      while other browser slots (`a`..`e`) remain valid in D1
+ *   4. Bearer / `bansify_at` + `bansify_rt` fallback (with legacy `gothwad_*` read fallback)
  */
 
 import {
-  ACTIVE_COOKIE_NAME,
   type AccountSlot,
   type D1Database,
   type Env,
@@ -30,12 +29,13 @@ import {
 } from './crypto.ts';
 import {
   decodeSlotCredentials,
-  getCookie,
+  getActiveCookie,
+  getLegacyTokenCookies,
+  getSlotCookie,
   isAccountSlot,
   makeActiveCookie,
   makeSlotSessionCookie,
   sessionCookies,
-  slotCookieName,
 } from './cookies.ts';
 import { inspectBrowserAccounts, pickMostRecentSlot, selectSlotBySelector } from './browser-slots.ts';
 
@@ -48,7 +48,7 @@ export function extractRequestedAuthuser(request: Request): string | null {
     // Ignore malformed URL
   }
   const headerVal =
-    request.headers.get('X-Gothwad-Authuser') ?? request.headers.get('X-Bansify-Authuser');
+    request.headers.get('X-Bansify-Authuser') ?? request.headers.get('X-Gothwad-Authuser');
   if (headerVal !== null && headerVal.trim() !== '') return headerVal.trim();
   return null;
 }
@@ -231,7 +231,7 @@ export async function resolveSession(
 }> {
   const authHeader = request.headers.get('Authorization') || '';
   const headerAccess = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
-  const headerRefresh = (request.headers.get('X-Gothwad-Refresh') || '').trim();
+  const headerRefresh = (request.headers.get('X-Bansify-Refresh') || request.headers.get('X-Gothwad-Refresh') || '').trim();
 
   if (!headerAccess && !headerRefresh && browserState) {
     // /auth/me already inspected every slot. Reuse that request-local result;
@@ -239,7 +239,7 @@ export async function resolveSession(
     const slots = browserState.validSlots;
     if (slots.length === 0) return { ok: false };
     const selector = extractRequestedAuthuser(request);
-    const active = getCookie(request, ACTIVE_COOKIE_NAME);
+    const active = getActiveCookie(request);
     const chosen = selector !== null
       ? selectSlotBySelector(slots, selector, env) || slots[0]
       : slots.find((s) => s.slot === active) || pickMostRecentSlot(slots);
@@ -290,9 +290,9 @@ export async function resolveSession(
       }
     }
 
-    const rawActive = getCookie(request, ACTIVE_COOKIE_NAME);
+    const rawActive = getActiveCookie(request);
     if (isAccountSlot(rawActive)) {
-      const slotCreds = decodeSlotCredentials(getCookie(request, slotCookieName(rawActive)));
+      const slotCreds = decodeSlotCredentials(getSlotCookie(request, rawActive));
       if (slotCreds) {
         const slotCheck = await validateCredentialsAgainstDb(db, env, {
           ...slotCreds,
@@ -367,9 +367,10 @@ export async function resolveSession(
     }
   }
 
-  const accessToken = headerAccess || getCookie(request, 'gothwad_at');
-  const refreshToken = headerRefresh || getCookie(request, 'gothwad_rt');
-  const cookieSid = getCookie(request, 'gothwad_sid');
+  const legacyCookies = getLegacyTokenCookies(request);
+  const accessToken = headerAccess || legacyCookies.at;
+  const refreshToken = headerRefresh || legacyCookies.rt;
+  const cookieSid = legacyCookies.sid;
   const isCookieCall = !headerAccess && !headerRefresh;
 
   const fallbackCheck = await validateCredentialsAgainstDb(db, env, {

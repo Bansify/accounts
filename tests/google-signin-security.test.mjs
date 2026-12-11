@@ -44,11 +44,11 @@ test('callback has one atomic winner, rejects expiry/replay and never creates a 
   assert.equal(hasPendingTicket(jar), true);
   assert.equal((await env.DB.prepare('SELECT COUNT(*) AS n FROM user_sessions').first()).n, 0);
   const expired = await beginGoogle(env, jar);
-  jar.cookies.set('gothwad_google_flow', await expiredProofCookie(env, 'google_flow'));
+  jar.cookies.set('bansify_google_flow', await expiredProofCookie(env, 'google_flow'));
   assert.match((await jar.fetch(env, expired.callback, { origin: null })).headers.get('Location'), /error=1/);
 });
 
-test('Google signup chooses a Gothwad username with no password, cookie-only sessions and accurate profile flags', async t => {
+test('Google signup chooses a Bansify username with no password, cookie-only sessions and accurate profile flags', async t => {
   mockGoogle(t); const env = googleEnv();
   const { jar, data, response } = await googleAccount(env);
   assert.equal(data.user.username, 'googleowner');
@@ -58,7 +58,7 @@ test('Google signup chooses a Gothwad username with no password, cookie-only ses
   assert.equal(data.user.recovery_email, 'verified@gmail.com');
   assert.equal(data.access_token, undefined); assert.equal(data.refresh_token, undefined); assert.equal(data.session_id, undefined);
   assert.doesNotMatch(JSON.stringify(data), /never-return-this-provider-token|synthetic-google-secret/);
-  assert.ok(response.headers.getSetCookie().some(c => c.startsWith('gothwad_sess_a=') && c.includes('Domain=.')));
+  assert.ok(response.headers.getSetCookie().some(c => c.startsWith('bansify_sess_a=') && c.includes('Domain=.')));
   const user = await env.DB.prepare('SELECT password_hash FROM users WHERE id = ?').bind(data.user.id).first();
   assert.match(user.password_hash, /^!no-password:/);
   for (const password of ['', 'anything', user.password_hash]) assert.equal(await verifyPassword(password, user.password_hash), false);
@@ -107,20 +107,20 @@ test('untrusted origins cannot start, finish or link Google authorization', asyn
   }
 });
 
-test('Google add-mode honors the six-slot maximum without creating another account', async t => {
+test('Google add-mode honors the five-slot maximum without creating another account', async t => {
   mockGoogle(t); const env = googleEnv(); const jar = new GoogleJar();
-  for (let i = 0; i < 6; i++) {
+  for (let i = 0; i < 5; i++) {
     await seedAccount(env, { username: `existing${i}`, firstName: 'Existing', lastName: 'Owner' });
     assert.equal((await googlePost(env, jar, 'signin', { identifier: `existing${i}`, password: 'StrongPassword!123', add: i > 0 })).status, 200);
   }
   await verifyGoogle(env, jar, { add: true });
   assert.equal((await googlePost(env, jar, 'google/finish', onboarding())).status, 409);
-  assert.equal((await env.DB.prepare('SELECT COUNT(*) AS n FROM users').first()).n, 6);
+  assert.equal((await env.DB.prepare('SELECT COUNT(*) AS n FROM users').first()).n, 5);
 });
 
 test('expired onboarding proof cannot create an account', async t => {
   mockGoogle(t); const env = googleEnv(); const jar = new GoogleJar(); await verifyGoogle(env, jar);
-  jar.cookies.set('gothwad_google_pending', await expiredProofCookie(env, 'google_pending'));
+  jar.cookies.set('bansify_google_pending', await expiredProofCookie(env, 'google_pending'));
   assert.equal((await googlePost(env, jar, 'google/finish', onboarding())).status, 401);
 });
 

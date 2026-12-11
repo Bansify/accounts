@@ -1,15 +1,15 @@
 import { trustedRedirectOrigin } from './trusted-origins.js';
 /**
  * =============================================================================
- * MULTI-ACCOUNT SESSIONS — Server-Side `HttpOnly` Slots (`a`..`f` / `u/0..5`)
+ * MULTI-ACCOUNT SESSIONS — Server-Side `HttpOnly` Slots (`a`..`e` / `u/0..4`)
  * =============================================================================
  */
 
 import { api, clearTokens } from './api.js';
-import { GOTHWAD_CONFIG } from './config.js';
+import { BANSIFY_CONFIG } from './config.js';
 import { mePathForAuthuser } from './authuser.js';
 
-export const MAX_ACCOUNTS = 6;
+export const MAX_ACCOUNTS = 5;
 
 export function normalizeAccount(raw, fallbackIndex = 0) {
   const firstName = raw?.firstName ?? raw?.first_name ?? '';
@@ -26,7 +26,7 @@ export function normalizeAccount(raw, fallbackIndex = 0) {
     last_name: lastName,
     avatar_url: raw?.avatarUrl ?? raw?.avatar_url ?? null,
     accountUrl: raw?.accountUrl || mePathForAuthuser(authuser),
-    email: raw?.email || (username ? `${username}@${GOTHWAD_CONFIG.APP_DOMAIN}` : ''),
+    email: raw?.email || (username ? `${username}@${BANSIFY_CONFIG.APP_DOMAIN}` : ''),
     lastUsedAt: raw?.lastUsedAt || null,
   };
 }

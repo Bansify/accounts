@@ -1,6 +1,6 @@
 /** Shared modal lifecycle: focus, background inertness, discard/pending guards and keyboard viewport. */
 import { escapeHtml } from '../../js/common.js';
-import { gothwadEmail } from '../../js/config.js';
+import { bansifyEmail } from '../../js/config.js';
 import { onViewInvalidated, captureView } from './view-context.js';
 let generation = 0, trigger = null, cleanup = null, snapshot = '', dirty = false;
 let getOwner = () => null;
@@ -42,7 +42,7 @@ export function modal({ title, sub, body, actions, danger = false }) {
   const user = getOwner();
   root.innerHTML = `<div class="modal-backdrop" id="modal-backdrop"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-describedby="modal-description" tabindex="-1">
     <div class="modal-title" id="modal-title" ${danger ? 'style="color:var(--danger)"' : ''}>${escapeHtml(title)}</div>
-    <p class="modal-account">For <strong>${escapeHtml(user ? gothwadEmail(user.username) : 'the selected account')}</strong></p>
+    <p class="modal-account">For <strong>${escapeHtml(user ? bansifyEmail(user.username) : 'the selected account')}</strong></p>
     <div class="modal-sub" id="modal-description">${escapeHtml(sub || 'Manage settings for the selected account.')}</div>
     <div id="modal-body">${body}</div><p id="modal-error" class="dialog-error" role="alert" tabindex="-1" hidden></p>
     <div class="modal-actions"><button type="button" class="btn btn-text" data-close-modal>Cancel</button>${actions || ''}</div>

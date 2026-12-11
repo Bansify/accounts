@@ -14,7 +14,7 @@ import {
   resolveEndpoints,
 } from '../web/widget/account-menu.js';
 
-test('Cross-subdomain CORS preflight allows X-Gothwad-Authuser with credentials for Store, Console, Mail & Notes', async () => {
+test('Cross-subdomain CORS preflight allows X-Bansify-Authuser & X-Gothwad-Authuser with credentials for Store, Console, Mail & Notes', async () => {
   const env = makeEnv();
   const browser = new BrowserJar();
 
@@ -30,12 +30,13 @@ test('Cross-subdomain CORS preflight allows X-Gothwad-Authuser with credentials 
       origin,
       headers: {
         'Access-Control-Request-Method': 'GET',
-        'Access-Control-Request-Headers': 'Content-Type, X-Gothwad-Authuser',
+        'Access-Control-Request-Headers': 'Content-Type, X-Bansify-Authuser, X-Gothwad-Authuser',
       },
     });
     assert.equal(preflight.headers.get('Access-Control-Allow-Origin'), origin);
     assert.equal(preflight.headers.get('Access-Control-Allow-Credentials'), 'true');
     const allowHeaders = preflight.headers.get('Access-Control-Allow-Headers') || '';
+    assert.match(allowHeaders, /X-Bansify-Authuser/i, `${origin} preflight must permit X-Bansify-Authuser`);
     assert.match(allowHeaders, /X-Gothwad-Authuser/i, `${origin} preflight must permit X-Gothwad-Authuser`);
   }
 });

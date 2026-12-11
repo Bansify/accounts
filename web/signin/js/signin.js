@@ -3,7 +3,7 @@
  */
 
 import { redirectIfAuthed, setupPasswordEyes, carryNextOnAuthLinks } from '../../js/common.js';
-import { GOTHWAD_CONFIG } from '../../js/config.js';
+import { BANSIFY_CONFIG } from '../../js/config.js';
 import { initSigninForm } from './modules/signin-form.js';
 import { initForgotPassword } from './modules/forgot-password.js';
 import { extractResetToken, initResetPassword } from './modules/reset-password.js';
@@ -26,7 +26,7 @@ if (new URLSearchParams(location.search).get('add') === '1') {
   if (sub) sub.textContent = 'Add another Bansify Account on this device.';
 }
 
-const suffixText = `@${GOTHWAD_CONFIG.APP_DOMAIN}`;
+const suffixText = `@${BANSIFY_CONFIG.APP_DOMAIN}`;
 document.querySelectorAll('.suffix-copy').forEach((el) => {
   el.textContent = suffixText;
 });

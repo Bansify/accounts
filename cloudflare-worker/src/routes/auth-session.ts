@@ -7,7 +7,6 @@ import { sessionResponse } from '../sso-policy.ts';
 
 import {
   ACCOUNT_SLOTS,
-  ACTIVE_COOKIE_NAME,
   type D1Database,
   type Env,
   type ResponseWrapper,
@@ -20,12 +19,13 @@ import {
 import {
   clearAllAuthCookies,
   decodeSlotCredentials,
-  getCookie,
+  getActiveCookie,
+  getLegacyTokenCookies,
+  getSlotCookie,
   isAccountSlot,
   makeSlotSessionCookie,
   refererHasQueryParam,
   sessionCookies,
-  slotCookieName,
 } from '../cookies.ts';
 import { lookupAccount } from '../users.ts';
 import { resolveSession, rotateSessionRefreshToken } from '../sessions.ts';
@@ -88,18 +88,20 @@ export async function handleAuthSessionRoute(
     const sessionIdsToDelete = new Set<string>();
     const refreshTokensToRevoke = new Set<string>();
 
+    const legacyCookies = getLegacyTokenCookies(request);
     const explicitSid =
       String(body.session_id || '') ||
       session.authUser?.sessionId ||
-      getCookie(request, 'gothwad_sid');
+      legacyCookies.sid;
     if (explicitSid) sessionIdsToDelete.add(explicitSid);
 
     const explicitRt =
-      (request.headers.get('X-Gothwad-Refresh') || '').trim() || getCookie(request, 'gothwad_rt');
+      (request.headers.get('X-Bansify-Refresh') || request.headers.get('X-Gothwad-Refresh') || '').trim() ||
+      legacyCookies.rt;
     if (explicitRt) refreshTokensToRevoke.add(explicitRt);
 
     for (const slot of ACCOUNT_SLOTS) {
-      const creds = decodeSlotCredentials(getCookie(request, slotCookieName(slot)));
+      const creds = decodeSlotCredentials(getSlotCookie(request, slot));
       if (creds?.refreshToken) refreshTokensToRevoke.add(creds.refreshToken);
       if (creds?.sessionId) sessionIdsToDelete.add(creds.sessionId);
     }
@@ -133,20 +135,21 @@ export async function handleAuthSessionRoute(
   // ------------------------------------------------------------ /auth/refresh
   if (route === '/auth/refresh' && request.method === 'POST') {
     const body = await readJson(request);
-    const activeSlot = getCookie(request, ACTIVE_COOKIE_NAME);
+    const activeSlot = getActiveCookie(request);
     const activeSlotCreds = isAccountSlot(activeSlot)
-      ? decodeSlotCredentials(getCookie(request, slotCookieName(activeSlot)))
+      ? decodeSlotCredentials(getSlotCookie(request, activeSlot))
       : null;
+    const legacyCookies = getLegacyTokenCookies(request);
     const refresh =
-      (request.headers.get('X-Gothwad-Refresh') || '').trim() ||
+      (request.headers.get('X-Bansify-Refresh') || request.headers.get('X-Gothwad-Refresh') || '').trim() ||
       String(body.refresh_token || '').trim() ||
       activeSlotCreds?.refreshToken ||
-      getCookie(request, 'gothwad_rt') ||
+      legacyCookies.rt ||
       '';
     if (!refresh) return withCors(apiError('Missing refresh token', 401));
 
     const fallbackSid =
-      String(body.session_id || '') || activeSlotCreds?.sessionId || getCookie(request, 'gothwad_sid');
+      String(body.session_id || '') || activeSlotCreds?.sessionId || legacyCookies.sid;
     const rotated = await rotateSessionRefreshToken(db, env, refresh, fallbackSid);
     if (!rotated) {
       return withCors(apiError('Session expired, please sign in again', 401));

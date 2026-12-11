@@ -32,7 +32,7 @@
 | **Frontend & Universal Widget** | Modular Vanilla HTML/CSS/ESM JS (`web/`, `web/widget/account-menu.js`, `web/_headers`) → Cloudflare Pages | Unlimited free bandwidth; zero framework bloat |
 | **Backend API** | Modular Cloudflare Worker (`cloudflare-worker/src/` — `<= 490` lines/file) | 100K req/day free |
 | **Database** | **Cloudflare D1** (`env.DB` SQLite — `accounts` DB `392aacf8-1b43-490a-9519-ced4daf5a40f`) | Dedicated D1 DB; **never auto-pauses** |
-| **Multi-Account SSO** | `HttpOnly; Secure; SameSite=Lax; Domain=.APP_DOMAIN` cookies (`gothwad_sess_a`..`f`) + `/u/0..5` (`X-Gothwad-Authuser`) | **Zero client storage tokens!** |
+| **Multi-Account SSO** | `HttpOnly; Secure; SameSite=Lax; Domain=.APP_DOMAIN` cookies (`bansify_sess_a`..`e`) + `/u/0..4` (`X-Bansify-Authuser`) | **Zero client storage tokens!** |
 | **Password Auth** | **Worker WebCrypto `PBKDF2-HMAC-SHA256`** (`100,000` iterations + 16B random salt) | **$0 Unlimited MAU!** |
 | **Avatars** | **D1 `user_avatars` + Cloudflare Edge Cache** (`0` credit card required) + optional drop-in **R2** (`env.AVATARS_BUCKET`) | Free |
 | **Outbound Email** | Resend API (`RESEND_API_KEY`, optional) | 3,000 emails/month free |
@@ -45,10 +45,10 @@
 0. **100% Pure English Everywhere (`RULE #0`):** Zero Hindi / Hinglish anywhere in UI strings, errors, code comments, SQL comments, tests, or documentation.
 1. **Domain-Agnostic Code (`RULE #1`):** Never hardcode `bansify.com` in runtime logic. Read `APP_DOMAIN` solely from `web/js/config.js` and `cloudflare-worker/wrangler.toml` `[vars]`.
 2. **100% Pure Username DB (`RULE #2`):** `users` and `profiles` contain **zero `email` columns**. Primary email is always derived dynamically as `username + "@" + APP_DOMAIN`.
-3. **Zero Secrets or Auth Tokens in Browser Storage (`RULE #3`):** `JWT_SECRET`, `MAIL_INTERNAL_TOKEN`, and `RESEND_API_KEY` live strictly in Cloudflare Worker Secrets; browsers never store session/OAuth tokens in `localStorage` or `sessionStorage` (`gothwad-theme` only).
+3. **Zero Secrets or Auth Tokens in Browser Storage (`RULE #3`):** `JWT_SECRET`, `MAIL_INTERNAL_TOKEN`, and `RESEND_API_KEY` live strictly in Cloudflare Worker Secrets; browsers never store session/OAuth tokens in `localStorage` or `sessionStorage` (`bansify-theme` / `bs-shell-collapsed` only).
 4. **Strict Token & Cookie Contract (`RULE #4`):**
    - Separate account session JWTs (`token_use: "session"`) strictly from OAuth access JWTs (`token_use: "oauth_access"`).
-   - Every Worker cookie matches `^gothwad_[a-z_]+=` with slot cookies `^gothwad_sess_[a-z]$` (`a`..`f`), emitted via individual `Set-Cookie` headers.
+   - Every Worker cookie matches `^bansify_[a-z_]+=` (or legacy `gothwad_*` cleanup/fallback) with slot cookies `^bansify_sess_[a-z]$` (`a`..`e`), emitted via individual `Set-Cookie` headers.
 5. **Cloudflare Workers PBKDF2 Ceiling (`RULE #5`):** Never raise `PBKDF2_ITERATIONS` above `100_000` (Workers WebCrypto runtime limit).
 6. **Core Frontend Routes + Preserved CSS Cascade (`RULE #6`):** Core routes remain `/signin`, `/signup`, `/me` (+ `/privacy`, `/terms`, `/widget/account-menu.js`). Never reorder stylesheet links in `web/css/*.css` or `web/css/legacy/*.css`.
 7. **Idempotent SQLite/D1 Migrations (`RULE #7`):** Keep `sql/00_d1_console_bootstrap.sql` through `sql/05_bansify_store_android_oauth.sql` 100% idempotent, with **zero `PRAGMA` statements** in `sql/00_d1_console_bootstrap.sql` or Worker runtime SQL.

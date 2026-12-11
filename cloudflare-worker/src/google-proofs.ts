@@ -6,7 +6,8 @@ import { getSigningSecret, signJwt, verifyJwt, verifyPassword } from './crypto.t
 // This marker is not a password or a password hash. It cannot pass verifyPassword.
 export const NO_PASSWORD_PREFIX = '!no-password:';
 export const hasPassword = (hash: string) => !String(hash).startsWith(NO_PASSWORD_PREFIX);
-export const googleCookieName = (kind: string) => `gothwad_google_${kind}`;
+export const googleCookieName = (kind: string) => `bansify_google_${kind}`;
+export const legacyGoogleCookieName = (kind: string) => `gothwad_google_${kind}`;
 
 export function googleCookie(env: Env, kind: string, value: string, seconds = 600) {
   const secure = new URL(env.AUTH_HUB_URL).protocol === 'https:' ? '; Secure' : '';
@@ -48,7 +49,8 @@ export async function googleTicket(
   env: Env,
   purpose: 'auth' | 'reauth' = 'auth',
 ): Promise<GoogleTicket | null> {
-  const token = getCookie(request, googleCookieName(purpose === 'auth' ? 'pending' : 'reauth')) || '';
+  const kind = purpose === 'auth' ? 'pending' : 'reauth';
+  const token = getCookie(request, googleCookieName(kind)) ?? getCookie(request, legacyGoogleCookieName(kind)) ?? '';
   if (!token || token.length > 4096) return null;
   const payload = await verifyJwt(token, getSigningSecret(env));
   const expectedTyp = purpose === 'auth' ? 'google_pending' : 'google_reauth';

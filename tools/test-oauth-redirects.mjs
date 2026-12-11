@@ -122,7 +122,7 @@ test('consent decision also requires exact registration and preserves native sta
         headers: {
           'Content-Type': 'application/json',
           Origin: env.AUTH_HUB_URL,
-          Cookie: `gothwad_at=${sessionJwt}`,
+          Cookie: `bansify_at=${sessionJwt}`,
         },
         body: JSON.stringify({
           client_id: 'bansify-store',

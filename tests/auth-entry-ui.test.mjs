@@ -21,7 +21,7 @@ function signinFixture() {
     'identifier', 'identifier-box', 'identifier-error-note', 'password', 'signin-btn', 'google-entry-options'];
   const elements = Object.fromEntries(ids.map(id => [id, element(id === 'step-password')]));
   const context = vm.createContext({ document: { getElementById: id => elements[id] || null },
-    location: { search: '' }, URLSearchParams, GOTHWAD_CONFIG: { APP_DOMAIN: 'example.test' },
+    location: { search: '' }, URLSearchParams, BANSIFY_CONFIG: { APP_DOMAIN: 'example.test' },
     bindFormSubmit, setBusy() {}, clearTokens() {}, toast() {},
     api: { post: async () => ({ ok: true, data: { exists: true, user: { username: 'entryuser' }, authuser: 0 } }) },
   });

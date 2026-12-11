@@ -37,7 +37,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .app-permissions p, .app-permissions li { font-size: 14px; line-height: 1.6; }
 .app-permissions ul { padding-left: 20px; }
 .app-access { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-#connected-list, #gothwad-services-list { grid-template-columns: minmax(0, 1fr); }
+#connected-list, #bansify-services-list { grid-template-columns: minmax(0, 1fr); }
 #apps-grid .app-card .device-info { align-items: flex-start; text-align: left; }
 #apps-grid .app-card { min-width: 0; }
 @media (max-width: 720px) {

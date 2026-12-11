@@ -98,7 +98,7 @@ test('real local HTTP server accepts preview login behind rewritten Host/protoco
   const signed = await post('signin', { identifier: settings.LOCAL_PREVIEW_USERNAME, password: settings.LOCAL_PREVIEW_PASSWORD });
   assert.equal(signed.status, 200);
   const cookies = signed.headers.getSetCookie();
-  assert.ok(cookies.some(cookie => /^gothwad_sess_[a-f]=/.test(cookie)));
+  assert.ok(cookies.some(cookie => /^bansify_sess_[a-e]=/.test(cookie)));
   for (const cookie of cookies) {
     assert.match(cookie, /; Secure/); assert.match(cookie, /; HttpOnly/);
     assert.match(cookie, /; SameSite=None/); assert.match(cookie, /; Partitioned/); assert.doesNotMatch(cookie, /; Domain=/);

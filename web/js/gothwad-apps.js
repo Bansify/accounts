@@ -1,12 +1,12 @@
-import { GOTHWAD_CONFIG } from './config.js';
-const domain = GOTHWAD_CONFIG.APP_DOMAIN;
+import { BANSIFY_CONFIG } from './config.js';
+const domain = BANSIFY_CONFIG.APP_DOMAIN;
 /**
  * Bansify product catalog (Accounts dashboard).
  * Core = First-party Bansify Services: automatically enabled with the account, non-revocable.
  * Others = Connected apps using Sign in with Bansify: revocable at any time.
  */
 
-export const GOTHWAD_SERVICES = [
+export const BANSIFY_SERVICES = [
   {
     id: 'gothwad-meet',
     name: 'Bansify Meet',
@@ -58,7 +58,7 @@ export const GOTHWAD_SERVICES = [
   },
 ];
 
-export const GOTHWAD_PRODUCTS = [
+export const BANSIFY_PRODUCTS = [
   {
     id: 'gothwad-tube',
     name: 'Bansify Tube (PlusTube)',
@@ -82,9 +82,9 @@ export const GOTHWAD_PRODUCTS = [
   },
 ];
 
-export const BANSIFY_SERVICES = GOTHWAD_SERVICES;
-export const BANSIFY_PRODUCTS = GOTHWAD_PRODUCTS;
-export const CORE_APP_IDS = GOTHWAD_SERVICES.map((a) => a.id);
+export const GOTHWAD_SERVICES = BANSIFY_SERVICES;
+export const GOTHWAD_PRODUCTS = BANSIFY_PRODUCTS;
+export const CORE_APP_IDS = BANSIFY_SERVICES.map((a) => a.id);
 
 export function isCoreApp(id) {
   return CORE_APP_IDS.includes(id);

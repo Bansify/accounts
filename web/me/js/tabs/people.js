@@ -6,8 +6,8 @@ import { renderDataFailure } from '../data-failure.js';
  */
 
 import { getAuthorizations } from '../store.js';
-import { gothwadEmail } from '../../../js/config.js';
-import { GOTHWAD_SERVICES, GOTHWAD_PRODUCTS } from '../../../js/gothwad-apps.js';
+import { bansifyEmail } from '../../../js/config.js';
+import { BANSIFY_SERVICES, BANSIFY_PRODUCTS } from '../../../js/gothwad-apps.js';
 
 export function initPeople() {
   const emailEl = document.getElementById('people-email');
@@ -20,7 +20,7 @@ export async function loadPeople(user) {
   try {
     if (!user) return;
     const emailEl = document.getElementById('people-email');
-    if (emailEl) emailEl.textContent = gothwadEmail(user.username);
+    if (emailEl) emailEl.textContent = bansifyEmail(user.username);
 
     const countEl = document.getElementById('people-apps-count');
     if (!countEl) return;

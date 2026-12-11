@@ -14,7 +14,7 @@ export function makeEnv(overrides = {}) {
     APP_DOMAIN: 'bansify.com',
     AUTH_HUB_URL: 'https://accounts.bansify.com',
     API_DOMAIN: 'api.bansify.com',
-    JWT_SECRET: 'test-multi-account-jwt-secret-key-2026-gothwad',
+    JWT_SECRET: 'test-multi-account-jwt-secret-key-2026-bansify',
     SSO_PROXY_TOKEN: 'synthetic-proxy-secret-for-tests-only-2026',
     MAIL_INTERNAL_TOKEN: 'mail-internal-test-secret-2026',
     DEV_MODE: 'false',
@@ -38,16 +38,19 @@ export class BrowserJar {
 
     for (const header of rawHeaders) {
       if (verifyMailContract) {
-        assert.match(
-          header,
-          /^gothwad_[a-z_]+=/,
-          `Cookie name must strictly match /^gothwad_[a-z_]+=/ (got: ${header})`,
-        );
+        const isLegacyClear = /^gothwad_[a-z_]+=;\s*.*Max-Age=0(?:;|$)/i.test(header);
+        if (!isLegacyClear) {
+          assert.match(
+            header,
+            /^bansify_[a-z_]+=/,
+            `Cookie name must strictly match /^bansify_[a-z_]+=/ (got: ${header})`,
+          );
+        }
         assert.ok(!header.startsWith('__Host-') && !header.startsWith('__Secure-'));
 
         const name = header.slice(0, header.indexOf('='));
-        if (name.startsWith('gothwad_sess_')) {
-          assert.match(name, /^gothwad_sess_[a-z]$/, `Slot cookie must match ^gothwad_sess_[a-z]$: ${name}`);
+        if (name.startsWith('bansify_sess_')) {
+          assert.match(name, /^bansify_sess_[a-z]$/, `Slot cookie must match ^bansify_sess_[a-z]$: ${name}`);
         }
         assert.match(header, /;\s*Path=\/(?:;|$)/);
         assert.match(header, /;\s*HttpOnly(?:;|$)/i);

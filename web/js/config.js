@@ -7,7 +7,7 @@
  * `cloudflare-worker/wrangler.toml`.
  */
 
-export const GOTHWAD_CONFIG = {
+export const BANSIFY_CONFIG = {
   /**
    * Public base URL of the Accounts Cloudflare Worker API.
    *
@@ -27,17 +27,17 @@ export const GOTHWAD_CONFIG = {
   APP_DOMAIN: 'bansify.com',
 };
 
-export const BANSIFY_CONFIG = GOTHWAD_CONFIG;
+export const GOTHWAD_CONFIG = BANSIFY_CONFIG;
 
 /** Builds a full API endpoint URL, e.g. apiUrl('/auth/me') -> "/api/auth/me" */
 export function apiUrl(path) {
-  const base = (GOTHWAD_CONFIG.API_URL || '').replace(/\/+$/, '');
+  const base = (BANSIFY_CONFIG.API_URL || '').replace(/\/+$/, '');
   return `${base}/api${path}`;
 }
 
 /** Formats the user's primary ecosystem email address: `username@APP_DOMAIN` */
-export function gothwadEmail(username) {
-  return `${username}@${GOTHWAD_CONFIG.APP_DOMAIN}`;
+export function bansifyEmail(username) {
+  return `${username}@${BANSIFY_CONFIG.APP_DOMAIN}`;
 }
 
-export const bansifyEmail = gothwadEmail;
+export const gothwadEmail = bansifyEmail;

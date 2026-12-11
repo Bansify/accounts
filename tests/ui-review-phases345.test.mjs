@@ -51,7 +51,7 @@ test('cache shares current requests, rejects stale responses and cannot evict th
   globalThis.fetch = (url, options) => new Promise(resolve => requests.push({ url, options, resolve }));
   const old = getActivity(); assert.equal(getActivity(), old); const rejected = assert.rejects(old, /superseded/);
   globalThis.location = new URL('https://accounts.example.test/u/1/me'); bindViewAccount({ id: 'cache-b' }, 1);
-  const current = getActivity(); assert.equal(requests.length, 2); assert.equal(requests[1].options.headers['X-Gothwad-Authuser'], '1');
+  const current = getActivity(); assert.equal(requests.length, 2); assert.equal(requests[1].options.headers['X-Bansify-Authuser'], '1');
   requests[1].resolve(Response.json({ activity: [{ id: 'only-b' }] })); assert.deepEqual(await current, [{ id: 'only-b' }]);
   requests[0].resolve(Response.json({ activity: [{ id: 'only-a' }] })); await rejected;
   assert.equal(getActivity(), current, 'Late rejection cannot discard the newer account cache');

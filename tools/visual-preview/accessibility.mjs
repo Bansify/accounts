@@ -18,7 +18,7 @@ export async function checkDashboardAccessibility({ page, frame, app, origin }) 
     for (const section of ['home', 'personal', 'security', 'data', 'people', 'apps']) {
       await app.evaluate(async value => (await import('/me/js/nav.js')).showSection(value), section);
       if (section === 'security') await frame.locator('#sec-mfa-status').filter({ hasText: 'available' }).waitFor();
-      if (section === 'apps') await frame.locator('#gothwad-services-list .device').first().waitFor();
+      if (section === 'apps') await frame.locator('#bansify-services-list .device').first().waitFor();
       await audit(`${theme}/${width}/${section}`);
     }
     await app.evaluate(async () => (await import('/me/js/nav.js')).showSection('personal'));

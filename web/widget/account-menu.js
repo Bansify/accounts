@@ -50,8 +50,8 @@ async function callAccountsApi(opts, path, method = 'GET', body = undefined) {
   }
 
   const headers = { Accept: 'application/json' };
-  if (Number.isInteger(opts.authuser) && opts.authuser >= 0 && opts.authuser <= 5) {
-    headers['X-Gothwad-Authuser'] = String(opts.authuser);
+  if (Number.isInteger(opts.authuser) && opts.authuser >= 0 && opts.authuser < MAX_BROWSER_ACCOUNTS) {
+    headers['X-Bansify-Authuser'] = String(opts.authuser);
   }
   if (body !== undefined) headers['Content-Type'] = 'application/json';
 
@@ -96,7 +96,7 @@ class SheetOverlayController {
   ensureMounted() {
     if (this.hostEl || !globalThis.document?.body) return;
     this.hostEl = document.createElement('div');
-    this.hostEl.setAttribute('data-gothwad-account-overlay', '1');
+    this.hostEl.setAttribute('data-bansify-account-overlay', '1');
     if (typeof this.hostEl.attachShadow === 'function') {
       this.shadow = this.hostEl.attachShadow({ mode: 'open' });
     } else {
@@ -252,74 +252,80 @@ class SheetOverlayController {
   }
 }
 
-export const GothwadAccountMenu = new SheetOverlayController();
-export const BansifyAccountMenu = GothwadAccountMenu;
+export const BansifyAccountMenu = new SheetOverlayController();
+export const GothwadAccountMenu = BansifyAccountMenu;
 
 if (globalThis.window) {
-  globalThis.window.GothwadAccountMenu = GothwadAccountMenu;
-  globalThis.window.BansifyAccountMenu = GothwadAccountMenu;
+  globalThis.window.BansifyAccountMenu = BansifyAccountMenu;
+  globalThis.window.GothwadAccountMenu = BansifyAccountMenu;
 }
 
-if (typeof globalThis.HTMLElement !== 'undefined' && globalThis.customElements && !globalThis.customElements.get('gothwad-account-menu')) {
-  class GothwadAccountMenuElement extends globalThis.HTMLElement {
-    constructor() {
-      super();
-      this._root = this.attachShadow({ mode: 'open' });
-      this._session = { authenticated: false, user: null, accounts: [], activeId: null, authuser: 0 };
-      this._options = {};
-    }
-
-    connectedCallback() {
-      this.renderButton();
-      if (this.hasAttribute('auto-sso')) void this.refreshSession();
-    }
-
-    setSession(session, options = {}) {
-      this._session = { ...this._session, ...session, authenticated: Boolean(session?.user) };
-      this._options = { ...this._options, ...options };
-      this.renderButton();
-    }
-
-    async refreshSession() {
-      const res = await callAccountsApi(this._options, '/auth/me', 'GET');
-      if (res.ok && res.data?.authenticated && res.data.user) {
-        this._session = {
-          authenticated: true,
-          user: res.data.user,
-          accounts: res.data.accounts || [],
-          activeId: res.data.activeId || null,
-          authuser: Number.isInteger(res.data.authuser) ? res.data.authuser : 0,
-        };
-      } else {
+if (typeof globalThis.HTMLElement !== 'undefined' && globalThis.customElements) {
+  const defineAccountMenuTag = (tag) => {
+    if (globalThis.customElements.get(tag)) return;
+    class BansifyAccountMenuElement extends globalThis.HTMLElement {
+      constructor() {
+        super();
+        this._root = this.attachShadow({ mode: 'open' });
         this._session = { authenticated: false, user: null, accounts: [], activeId: null, authuser: 0 };
+        this._options = {};
       }
-      this.renderButton();
-      this.dispatchEvent(new CustomEvent('gothwad-session', { detail: this._session, bubbles: true }));
-      return this._session;
-    }
 
-    renderButton() {
-      const size = Number(this.getAttribute('size') || 36);
-      const { appDomain, accountsWebOrigin } = resolveEndpoints(this._options);
-      const signInHref = `${accountsWebOrigin}/signin?next=${encodeURIComponent(globalThis.location?.href || accountsWebOrigin)}`;
+      connectedCallback() {
+        this.renderButton();
+        if (this.hasAttribute('auto-sso')) void this.refreshSession();
+      }
 
-      if (!this._session.authenticated || !this._session.user) {
+      setSession(session, options = {}) {
+        this._session = { ...this._session, ...session, authenticated: Boolean(session?.user) };
+        this._options = { ...this._options, ...options };
+        this.renderButton();
+      }
+
+      async refreshSession() {
+        const res = await callAccountsApi(this._options, '/auth/me', 'GET');
+        if (res.ok && res.data?.authenticated && res.data.user) {
+          this._session = {
+            authenticated: true,
+            user: res.data.user,
+            accounts: res.data.accounts || [],
+            activeId: res.data.activeId || null,
+            authuser: Number.isInteger(res.data.authuser) ? res.data.authuser : 0,
+          };
+        } else {
+          this._session = { authenticated: false, user: null, accounts: [], activeId: null, authuser: 0 };
+        }
+        this.renderButton();
+        this.dispatchEvent(new CustomEvent('bansify-session', { detail: this._session, bubbles: true }));
+        this.dispatchEvent(new CustomEvent('gothwad-session', { detail: this._session, bubbles: true }));
+        return this._session;
+      }
+
+      renderButton() {
+        const size = Number(this.getAttribute('size') || 36);
+        const { appDomain, accountsWebOrigin } = resolveEndpoints(this._options);
+        const signInHref = `${accountsWebOrigin}/signin?next=${encodeURIComponent(globalThis.location?.href || accountsWebOrigin)}`;
+
+        if (!this._session.authenticated || !this._session.user) {
+          this._root.innerHTML = `<style>${ACCOUNT_MENU_CSS}</style>
+            <a class="gw-signin-pill" href="${esc(signInHref)}">Sign in</a>`;
+          return;
+        }
+
+        const acct = normalizeMenuAccount(this._session.user, this._session.authuser, appDomain);
         this._root.innerHTML = `<style>${ACCOUNT_MENU_CSS}</style>
-          <a class="gw-signin-pill" href="${esc(signInHref)}">Sign in</a>`;
-        return;
+          <button type="button" class="gw-trigger" style="--gw-avatar-size:${size}px" aria-label="Account menu">
+            ${renderAvatarMarkup(acct, size - 4)}
+          </button>`;
+        this._root.querySelector('.gw-trigger')?.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (BansifyAccountMenu.isOpen()) BansifyAccountMenu.close();
+          else BansifyAccountMenu.open(this._session, { ...this._options, anchorEl: this });
+        });
       }
-
-      const acct = normalizeMenuAccount(this._session.user, this._session.authuser, appDomain);
-      this._root.innerHTML = `<style>${ACCOUNT_MENU_CSS}</style>
-        <button type="button" class="gw-trigger" style="--gw-avatar-size:${size}px" aria-label="Account menu">
-          ${renderAvatarMarkup(acct, size - 4)}
-        </button>`;
-      this._root.querySelector('.gw-trigger')?.addEventListener('click', (e) => {
-        e.stopPropagation();
-        if (GothwadAccountMenu.isOpen()) GothwadAccountMenu.close();
-        else GothwadAccountMenu.open(this._session, { ...this._options, anchorEl: this });
-      });
     }
-  }
-  globalThis.customElements.define('gothwad-account-menu', GothwadAccountMenuElement);
+    globalThis.customElements.define(tag, BansifyAccountMenuElement);
+  };
+  defineAccountMenuTag('bansify-account-menu');
+  defineAccountMenuTag('gothwad-account-menu');
 }

@@ -68,6 +68,7 @@ test('trusted browser requests and authenticated headerless proxies retain compa
   for (const headers of [
     { Origin: 'https://accounts.bansify.com' },
     { Referer: 'https://mail.bansify.com/inbox?authuser=0' },
+    { Accept: 'application/json', 'X-Bansify-Proxy-Token': env.SSO_PROXY_TOKEN },
     { Accept: 'application/json', 'X-Gothwad-Proxy-Token': env.SSO_PROXY_TOKEN },
   ]) {
     const response = await jar.fetch(env, '/api/auth/update-profile', {

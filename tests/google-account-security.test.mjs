@@ -29,11 +29,11 @@ test('Google reauthentication is bound to linked subject, session, credential sn
   assert.equal((await addPassword(env, owner.jar)).status, 400);
   await reauth(env, owner.jar);
   const other = await googleAccount(env);
-  other.jar.cookies.set('gothwad_google_reauth', owner.jar.cookies.get('gothwad_google_reauth'));
+  other.jar.cookies.set('bansify_google_reauth', owner.jar.cookies.get('bansify_google_reauth'));
   assert.equal((await addPassword(env, other.jar)).status, 400);
   const good = await owner.jar.fetch(env, '/api/auth/google/status?reauth=1');
   assert.equal((await good.json()).ready, true);
-  owner.jar.cookies.set('gothwad_google_reauth', await expiredProofCookie(env, 'google_reauth'));
+  owner.jar.cookies.set('bansify_google_reauth', await expiredProofCookie(env, 'google_reauth'));
   assert.equal((await addPassword(env, owner.jar)).status, 400);
   await reauth(env, owner.jar);
   await env.DB.prepare("UPDATE users SET password_hash = '!no-password:changed-security-state' WHERE id = ?").bind(owner.data.user.id).run();

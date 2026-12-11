@@ -151,7 +151,7 @@ export async function handleAuthProfileRoute(
     const session = await resolveSession(request, db, env);
     if (!session.ok || !session.authUser) return withCors(apiError('Please sign in first', 401));
 
-    const currentSid = session.authUser.sessionId || getCookie(request, 'gothwad_sid');
+    const currentSid = session.authUser.sessionId || getCookie(request, 'bansify_sid') || getCookie(request, 'gothwad_sid');
     const out = await db
       .prepare('SELECT * FROM user_sessions WHERE user_id = ? ORDER BY last_active DESC')
       .bind(session.authUser.id)
@@ -190,7 +190,7 @@ export async function handleAuthProfileRoute(
     const session = await resolveSession(request, db, env);
     if (!session.ok || !session.authUser) return withCors(apiError('Please sign in first', 401));
 
-    const currentSid = session.authUser.sessionId || getCookie(request, 'gothwad_sid') || '';
+    const currentSid = session.authUser.sessionId || getCookie(request, 'bansify_sid') || getCookie(request, 'gothwad_sid') || '';
     await db.prepare('DELETE FROM user_sessions WHERE user_id = ? AND id != ?').bind(session.authUser.id, currentSid).run();
 
     await logActivity(

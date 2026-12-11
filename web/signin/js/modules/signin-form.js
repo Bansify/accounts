@@ -9,7 +9,7 @@ import { api, clearTokens } from '../../../js/api.js';
 import { setBusy, toast } from '../../../js/common.js';
 import { safeNextUrl } from '../../../js/accounts.js';
 import { isInternalAccountHubPath, mePathForAuthuser } from '../../../js/authuser.js';
-import { GOTHWAD_CONFIG } from '../../../js/config.js';
+import { BANSIFY_CONFIG } from '../../../js/config.js';
 
 export function validateIdentifier(raw) {
   const trimmed = String(raw || '').trim();
@@ -17,7 +17,7 @@ export function validateIdentifier(raw) {
     return { ok: false, error: 'Please enter your username, email or phone number.', isThirdParty: false };
   }
 
-  const appDomain = (GOTHWAD_CONFIG.APP_DOMAIN || 'bansify.com').toLowerCase();
+  const appDomain = (BANSIFY_CONFIG.APP_DOMAIN || 'bansify.com').toLowerCase();
 
   const digitsOnly = trimmed.replace(/[\s\-()]/g, '');
   const isPhone = /^(\+)?[0-9]{7,15}$/.test(digitsOnly);
@@ -157,7 +157,7 @@ export function initSigninForm(showAlert, hideAlert) {
   if (identifierInput) {
     identifierInput.addEventListener('input', () => {
       const val = identifierInput.value.trim().toLowerCase();
-      const appDomain = (GOTHWAD_CONFIG.APP_DOMAIN || 'bansify.com').toLowerCase();
+      const appDomain = (BANSIFY_CONFIG.APP_DOMAIN || 'bansify.com').toLowerCase();
 
       if (val.includes('@')) {
         const parts = val.split('@');

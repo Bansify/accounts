@@ -1,6 +1,6 @@
 /**
  * =============================================================================
- * GOTHWAD ACCOUNTS — CORE TYPES & MULTI-ACCOUNT SESSION MODELS (`a`..`f` / `u/0..5`)
+ * BANSIFY ACCOUNTS — CORE TYPES & MULTI-ACCOUNT SESSION MODELS (`a`..`e` / `u/0..4`)
  * =============================================================================
  */
 
@@ -70,11 +70,20 @@ export interface Env {
   MAIL_INTERNAL_TOKEN?: string;
 }
 
-export const ACCOUNT_SLOTS = ['a', 'b', 'c', 'd', 'e', 'f'] as const;
+export const ACCOUNT_SLOTS = ['a', 'b', 'c', 'd', 'e'] as const;
 export type AccountSlot = (typeof ACCOUNT_SLOTS)[number];
-export const ACCOUNTS_COOKIE_NAME = 'gothwad_accounts';
-export const ACTIVE_COOKIE_NAME = 'gothwad_active';
+export const ACCOUNTS_COOKIE_NAME = 'bansify_accounts';
+export const ACTIVE_COOKIE_NAME = 'bansify_active';
+export const ACCESS_COOKIE_NAME = 'bansify_at';
+export const REFRESH_COOKIE_NAME = 'bansify_rt';
+export const SID_COOKIE_NAME = 'bansify_sid';
+export const LEGACY_ACCOUNTS_COOKIE_NAME = 'gothwad_accounts';
+export const LEGACY_ACTIVE_COOKIE_NAME = 'gothwad_active';
+export const LEGACY_ACCESS_COOKIE_NAME = 'gothwad_at';
+export const LEGACY_REFRESH_COOKIE_NAME = 'gothwad_rt';
+export const LEGACY_SID_COOKIE_NAME = 'gothwad_sid';
 export const MULTI_ACCOUNT_MAX_AGE = 60 * 60 * 24 * 30; // 30 days
+export const MAX_ACCOUNTS_PER_GOOGLE = 5;
 
 export interface AccountCookieEntry {
   slot: AccountSlot;

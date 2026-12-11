@@ -121,14 +121,14 @@ test('unlink signs out other devices and invalidates OAuth bindings, reauth proo
   const remote = await signIn(env, owner.data.user.id, backup);
   assert.equal((await remote.jar.fetch(env, '/api/auth/me')).status, 200);
   await reauth(env, owner.jar, backup);
-  const oldProof = owner.jar.cookies.get('gothwad_google_reauth');
+  const oldProof = owner.jar.cookies.get('bansify_google_reauth');
 
   const removed = await unlink(env, owner);
   assert.equal(removed.status, 200);
   assert.equal((await remote.jar.fetch(env, '/api/auth/me')).status, 401);
   assert.equal((await owner.jar.fetch(env, '/api/auth/me')).status, 200);
   assert.equal(await currentOAuthBinding(env.DB, 'oauth-hash', 'access'), null);
-  owner.jar.cookies.set('gothwad_google_reauth', oldProof);
+  owner.jar.cookies.set('bansify_google_reauth', oldProof);
   assert.equal((await (await owner.jar.fetch(env, '/api/auth/google/status?reauth=1')).json()).ready, false);
   assert.equal((await unlink(env, owner)).status, 404);
 });
@@ -181,7 +181,7 @@ test('foreign IDs, changed account selection, missing Origin, and expired proofs
   assert.equal((await unlink(env, owner, 'primary', { expected_user_id: other.data.user.id })).status, 409);
   assert.equal((await owner.jar.fetch(env, '/api/auth/google/unlink', { method: 'POST', origin: null, body: { id: 'primary' } })).status, 403);
   await reauth(env, owner.jar);
-  owner.jar.cookies.set('gothwad_google_reauth', await expiredProofCookie(env, 'google_reauth'));
+  owner.jar.cookies.set('bansify_google_reauth', await expiredProofCookie(env, 'google_reauth'));
   assert.equal((await googlePost(env, owner.jar, 'add-password', { new_password: 'aaaaaaaa' })).status, 400);
 });
 
@@ -194,4 +194,27 @@ test('Google email updates refresh cached display email without altering recover
   assert.equal((await signIn(env, owner.data.user.id, updated)).response.status, 200);
   const after = await links(env, owner.jar);
   assert.equal(after[0].email, updated.email);
+});
+
+test('one Google identity links at most five Bansify accounts across native + Google sign-up', async (t) => {
+  mockGoogle(t);
+  const env = googleEnv();
+  const shared = { sub: 'five-limit-google-sub', email: 'fivecap@gmail.com' };
+  for (let i = 0; i < 5; i++) {
+    const u = await seedAccount(env, { username: `capuser${i}`, firstName: 'Cap', lastName: String(i) });
+    await connect(env, { ...u, jar: new GoogleJar(u.jar) }, shared);
+  }
+  const sixth = await seedAccount(env, { username: 'capuser5', firstName: 'Cap', lastName: '5' });
+  const sixthJar = new GoogleJar(sixth.jar);
+  const flow = await beginGoogle(
+    env,
+    sixthJar,
+    { purpose: 'link', expected_user_id: sixth.data.user.id, current_password: sixth.password },
+    shared,
+  );
+  const callbackRes = await sixthJar.fetch(env, flow.callback, { origin: null });
+  assert.equal(callbackRes.status, 303);
+  assert.match(callbackRes.headers.get('Location'), /\?google=limit#security$/);
+  const linkedCount = await env.DB.prepare('SELECT COUNT(*) AS n FROM users WHERE google_sub = ?').bind(shared.sub).first('n');
+  assert.equal(linkedCount, 5);
 });

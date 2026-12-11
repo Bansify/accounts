@@ -1,6 +1,6 @@
 /**
  * =============================================================================
- * BROWSER MULTI-ACCOUNT SLOTS (`a`..`f` / `u/0..5`) — Inspection & Selection
+ * BROWSER MULTI-ACCOUNT SLOTS (`a`..`e` / `u/0..4`) — Inspection & Selection
  * =============================================================================
  */
 
@@ -17,9 +17,14 @@ import {
 } from './types.ts';
 import { authQuery } from './db.ts';
 import {
+  clearLegacyAuthCookiesIfPresent,
   decodeSlotCredentials,
+  getAccountsCookie,
   getCookie,
+  getLegacyTokenCookies,
+  getSlotCookie,
   isAccountSlot,
+  legacySlotCookieName,
   makeAccountsCookie,
   makeActiveCookie,
   makeCookie,
@@ -42,7 +47,7 @@ export async function inspectBrowserAccounts(
   cookiesToSet: string[];
   hadValidAccountsCookie: boolean;
 }> {
-  const parsedEntries = await verifyAccountsCookieValue(getCookie(request, ACCOUNTS_COOKIE_NAME), env);
+  const parsedEntries = await verifyAccountsCookieValue(getAccountsCookie(request), env);
   const hadValidAccountsCookie = parsedEntries !== null;
   const entryMap = new Map<AccountSlot, AccountCookieEntry>();
   const orderedCandidates: AccountSlot[] = [];
@@ -52,7 +57,7 @@ export async function inspectBrowserAccounts(
     orderedCandidates.push(entry.slot);
   }
   for (const slot of ACCOUNT_SLOTS) {
-    if (!entryMap.has(slot) && getCookie(request, slotCookieName(slot)) !== null) {
+    if (!entryMap.has(slot) && getSlotCookie(request, slot) !== null) {
       orderedCandidates.push(slot);
     }
   }
@@ -67,11 +72,14 @@ export async function inspectBrowserAccounts(
   const results = await Promise.all(orderedCandidates.map(async (slot) => {
     const cookies: string[] = [];
     if (opts.excludeSlot === slot) return { cookies, dropped: false };
-    const rawSlotCookie = getCookie(request, slotCookieName(slot));
+    const rawSlotCookie = getSlotCookie(request, slot);
     const slotCreds = decodeSlotCredentials(rawSlotCookie);
     if (!slotCreds) {
-      if (rawSlotCookie !== null) {
+      if (getCookie(request, slotCookieName(slot)) !== null) {
         cookies.push(makeCookie(request, env, slotCookieName(slot), '', 0));
+      }
+      if (getCookie(request, legacySlotCookieName(slot)) !== null) {
+        cookies.push(makeCookie(request, env, legacySlotCookieName(slot), '', 0));
       }
       return { cookies, dropped: true };
     }
@@ -82,6 +90,9 @@ export async function inspectBrowserAccounts(
     });
     if (!check.ok || !check.authUser) {
       cookies.push(makeCookie(request, env, slotCookieName(slot), '', 0));
+      if (getCookie(request, legacySlotCookieName(slot)) !== null) {
+        cookies.push(makeCookie(request, env, legacySlotCookieName(slot), '', 0));
+      }
       return { cookies, dropped: true };
     }
 
@@ -127,9 +138,7 @@ export async function inspectBrowserAccounts(
   }
 
   if (validSlots.length === 0 && opts.excludeSlot !== 'a') {
-    const legacyAt = getCookie(request, 'gothwad_at');
-    const legacyRt = getCookie(request, 'gothwad_rt');
-    const legacySid = getCookie(request, 'gothwad_sid');
+    const { at: legacyAt, rt: legacyRt, sid: legacySid } = getLegacyTokenCookies(request);
     if (legacyAt || legacyRt) {
       const legacyCheck = await validateCredentialsAgainstDb(db, env, {
         accessToken: legacyAt,
@@ -293,6 +302,7 @@ export async function buildSignInCookies(
       }),
       makeSlotSessionCookie(request, env, 'a', newCreds),
       makeActiveCookie(request, env, 'a'),
+      ...clearLegacyAuthCookiesIfPresent(request, env),
     ];
     for (const slot of ACCOUNT_SLOTS) {
       if (slot !== 'a' && getCookie(request, slotCookieName(slot)) !== null) {

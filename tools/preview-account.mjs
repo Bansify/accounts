@@ -5,7 +5,7 @@ import { isValidNewUsername, RESERVED_USERNAMES } from '../cloudflare-worker/src
 import { verifyPassword } from '../cloudflare-worker/src/crypto.ts';
 import { getDb } from '../cloudflare-worker/src/db.ts';
 import worker from '../cloudflare-worker/src/index.ts';
-import { GOTHWAD_CONFIG } from '../web/js/config.js';
+import { BANSIFY_CONFIG } from '../web/js/config.js';
 
 export function previewConfig(environment) {
   if (environment.NODE_ENV === 'production' || environment.DEV_MODE !== 'true' ||
@@ -30,7 +30,7 @@ export async function ensurePreviewAccount(root, environment) {
   const db = createLocalD1(databasePath);
   try {
     // Synthetic, local-only environment. Never inherit provider secrets or remote DB bindings.
-    const env = { DB: db, DEV_MODE: 'true', APP_DOMAIN: GOTHWAD_CONFIG.APP_DOMAIN,
+    const env = { DB: db, DEV_MODE: 'true', APP_DOMAIN: BANSIFY_CONFIG.APP_DOMAIN,
       AUTH_HUB_URL: 'http://localhost:3000', JWT_SECRET: 'local-preview-setup-only-not-a-production-key' };
     await getDb(env);
     const existing = await db.prepare('SELECT password_hash FROM users WHERE username = ?').bind(config.username).first();

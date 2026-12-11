@@ -4,7 +4,7 @@
  * =============================================================================
  */
 
-export const MAX_BROWSER_ACCOUNTS = 6;
+export const MAX_BROWSER_ACCOUNTS = 5;
 
 const AVATAR_PALETTE = [
   '#9334a6', '#0b57d0', '#0d652d', '#c5221f', '#00639b', '#b06000', '#7627bb', '#185abc',

@@ -396,7 +396,7 @@ test('Real V8 ESM Runtime Boot: dynamically importing web/me/js/me.js links all 
       await new Promise((r) => setTimeout(r, 20));
     }
 
-    assert.equal(globalThis.window.__GOTHWAD_ME_BOOTED, true, 'me.js must complete boot() and set __GOTHWAD_ME_BOOTED');
+    assert.equal(globalThis.window.__BANSIFY_ME_BOOTED, true, 'me.js must complete boot() and set __BANSIFY_ME_BOOTED');
     assert.equal(elements.get('auth-loading').classList.contains('hidden'), true, '#auth-loading must hide after boot()');
     assert.equal(elements.get('dash-root').classList.contains('hidden'), false, '#dash-root must unhide after boot()');
     assert.equal(elements.get('menu-name').textContent, 'Pawan V8Boot', 'Account menu must populate user full name');

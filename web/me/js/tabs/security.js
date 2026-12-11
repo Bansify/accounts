@@ -7,7 +7,7 @@ import { setDialogUser, dialogPassword } from '../dialogs.js';
 import { initSessionActions } from './sessions.js';
 import { loadSecurityOverview } from '../security-overview.js';
 import { fullDate } from '../display-data.js';
-import { gothwadEmail } from '../../../js/config.js';
+import { bansifyEmail } from '../../../js/config.js';
 import { toast } from '../../../js/common.js';
 export { loadSessions } from './sessions.js';
 let user = null, onUserUpdated = () => {}, bound = false;
@@ -27,9 +27,14 @@ export function initSecurity(currentUser, cb) {
   }
   syncSecurityUser(currentUser);
   const params = new URLSearchParams(location.search);
-  if (params.get('google') === 'linked') {
+  const googleParam = params.get('google');
+  if (googleParam === 'linked') {
     toast(params.get('notification') === 'failed' ? 'Google account connected, but the email alert could not be delivered.' : 'Google account connected.');
     const clean = new URL(location.href); clean.searchParams.delete('google'); clean.searchParams.delete('notification');
+    history.replaceState(history.state, '', clean.pathname + clean.search + clean.hash);
+  } else if (googleParam === 'limit') {
+    toast('This Google account is already connected to 5 Bansify Accounts (the maximum allowed).', 'error');
+    const clean = new URL(location.href); clean.searchParams.delete('google');
     history.replaceState(history.state, '', clean.pathname + clean.search + clean.hash);
   }
 }
@@ -41,7 +46,7 @@ export function refreshRows() {
   if (value && user.has_password === false) value.textContent = 'No password added. Use your connected Google account to sign in.';
   else if (value && !value.querySelector('#sec-pw-last')) value.innerHTML = 'Last recorded change: <span id="sec-pw-last"></span>';
   const set = (id, text) => { const node = document.getElementById(id); if (node) node.textContent = text; };
-  set('security-account-context', `Settings for ${gothwadEmail(user.username)}. Changes affect this account, not other signed-in accounts.`);
+  set('security-account-context', `Settings for ${bansifyEmail(user.username)}. Changes affect this account, not other signed-in accounts.`);
   set('sec-pw-last', fullDate(user.password_changed_at));
   set('sec-recovery', user.recovery_email || 'Not set');
   set('sec-recovery-status', !user.recovery_email ? '' : user.recovery_email_verified === true ? 'Verified' : user.recovery_email_verified === false ? 'Not verified' : 'Verification status unavailable');

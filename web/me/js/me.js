@@ -4,7 +4,7 @@ import { closeDialog } from './dialogs.js';
 import { initDrawer } from './drawer.js';
 /**
  * =============================================================================
- * `/u/<0..5>/me` — GOOGLE-GRADE MULTI-ACCOUNT ORCHESTRATOR
+ * `/u/<0..4>/me` — GOOGLE-GRADE MULTI-ACCOUNT ORCHESTRATOR
  * =============================================================================
  * - Single-call boot via `GET /api/auth/me` (returns `{ user, activeId, authuser, accounts }`)
  * - Canonical Google session URLs (`/u/0/me`, `/u/1/me`, `#personal`, `#security`, ...)
@@ -21,7 +21,7 @@ import {
   addAccountHref,
 } from '../../js/accounts.js';
 import { mePathForAuthuser, parsePageAuthuser, syncMeBrowserUrl } from '../../js/authuser.js';
-import { GothwadAccountMenu } from '../../widget/account-menu.js';
+import { BansifyAccountMenu } from '../../widget/account-menu.js';
 import { renderAvatar } from './avatar.js';
 import { mountThemeToggles } from '../../js/theme.js';
 import { initNav } from './nav.js';
@@ -35,7 +35,7 @@ import { loadConnectedApps } from './tabs/apps.js';
 import { initSearch } from './search.js';
 
 document.getElementById('skip-to-content')?.addEventListener('click', event => { event.preventDefault(); document.getElementById('me-content')?.focus(); });
-window.__GOTHWAD_ME_BOOTED = true;
+window.__BANSIFY_ME_BOOTED = true;
 mountThemeToggles();
 
 let currentUser = null;
@@ -45,7 +45,7 @@ let cachedAccounts = [];
 let switchSequence = 0;
 configureSectionData(() => currentUser, () => currentAuthuser);
 onViewInvalidated(() => {
-  for (const id of ['home-activity', 'sec-activity', 'device-list', 'sec-apps-summary', 'security-readiness', 'dp-activity', 'gothwad-services-list', 'connected-list', 'apps-grid', 'people-apps-count', 'sec-google-count', 'sec-passkey-count']) {
+  for (const id of ['home-activity', 'sec-activity', 'device-list', 'sec-apps-summary', 'security-readiness', 'dp-activity', 'bansify-services-list', 'connected-list', 'apps-grid', 'people-apps-count', 'sec-google-count', 'sec-passkey-count']) {
     const node = document.getElementById(id); if (node) node.textContent = 'Open this section to load information for the selected account.';
   }
   const status = document.getElementById('page-status'); if (status) status.hidden = true;
@@ -112,7 +112,7 @@ function applyHydratedAccount(user, authuser, activeId, accounts) {
 }
 
 async function switchAccountInPlace(targetAccount, { updateHistory = true } = {}) {
-  GothwadAccountMenu.close();
+  BansifyAccountMenu.close();
   document.getElementById('acct-menu')?.classList.add('hidden');
   if (!targetAccount) return;
 
@@ -196,8 +196,8 @@ async function renderAccountMenu(user, preloaded = null) {
   }
   cachedAccounts = accounts;
 
-  if (GothwadAccountMenu.isOpen()) {
-    GothwadAccountMenu.update({
+  if (BansifyAccountMenu.isOpen()) {
+    BansifyAccountMenu.update({
       user,
       accounts: cachedAccounts,
       activeId: currentActiveSlot,
@@ -217,11 +217,11 @@ function openUniversalAccountSheet(customAnchorEl = null) {
     customAnchorEl ||
     document.querySelector('.bs-dock-avatar') ||
     document.getElementById('acct-switch-btn');
-  if (GothwadAccountMenu.isOpen()) {
-    GothwadAccountMenu.close();
+  if (BansifyAccountMenu.isOpen()) {
+    BansifyAccountMenu.close();
     return;
   }
-  GothwadAccountMenu.open(
+  BansifyAccountMenu.open(
     {
       user: currentUser,
       accounts: cachedAccounts,

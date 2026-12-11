@@ -3,14 +3,14 @@
  * GOOGLE-STYLE MULTI-ACCOUNT URL ENGINE (`/u/0/me`, `/u/1/me`, `?authuser=0`)
  * =============================================================================
  * Mirrors Google Identity (`myaccount.google.com/u/0`, `mail.google.com/mail/u/1`):
- *   - Path routing: `/u/<0..5>/me` (or `/u/<0..5>`)
- *   - Query routing: `?authuser=<0..5|username|email>` or `?u=<0..5>`
+ *   - Path routing: `/u/<0..4>/me` (or `/u/<0..4>`)
+ *   - Query routing: `?authuser=<0..4|username|email>` or `?u=<0..4>`
  *   - Per-tab isolation: every `fetch()` from `/u/1/me` automatically attaches
- *     `X-Gothwad-Authuser: 1` so multiple browser tabs work independently!
+ *     `X-Bansify-Authuser: 1` so multiple browser tabs work independently!
  * =============================================================================
  */
 
-import { apiUrl } from './config.js';
+import { apiUrl, BANSIFY_CONFIG } from './config.js';
 
 const PATH_AUTHUSER_RE = /^\/u\/(\d+)(?:\/|$)/;
 
@@ -37,13 +37,26 @@ export function mePathForAuthuser(authuser = 0, hash = '') {
 
 export function isInternalAccountHubPath(urlOrPath) {
   if (!urlOrPath || typeof urlOrPath !== 'string') return false;
-  return (
-    urlOrPath === '/me' ||
-    urlOrPath === '/me/' ||
-    urlOrPath.startsWith('/me?') ||
-    urlOrPath.startsWith('/me#') ||
-    /^\/u\/\d+(?:\/me)?(?:[/?#]|$)/.test(urlOrPath)
-  );
+  const trimmed = urlOrPath.trim();
+  const isHubPath = (path) =>
+    path === '/me' ||
+    path === '/me/' ||
+    /^\/u\/\d+(?:\/me)?(?:\/|$)/.test(path);
+  if (trimmed.startsWith('/') && !trimmed.startsWith('//')) {
+    const pathname = trimmed.split(/[?#]/)[0] || '/';
+    return isHubPath(pathname);
+  }
+  try {
+    const parsed = new URL(trimmed);
+    const hubOrigin = `https://accounts.${String(BANSIFY_CONFIG.APP_DOMAIN || 'bansify.com').toLowerCase()}`;
+    const curOrigin = globalThis.location?.origin;
+    if (parsed.origin === hubOrigin || (curOrigin && parsed.origin === curOrigin)) {
+      return isHubPath(parsed.pathname || '/');
+    }
+  } catch {
+    return false;
+  }
+  return false;
 }
 
 export function syncMeBrowserUrl(authuser = 0, { push = false } = {}) {

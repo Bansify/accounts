@@ -6,7 +6,7 @@
  * Each HTML `<head>` runs a tiny inline script before paint to prevent FOUC.
  */
 
-const THEME_KEY = 'gothwad-theme';
+const THEME_KEY = 'bansify-theme';
 
 /** Status bar colours per theme (Android reads them from the meta tag). */
 const THEME_BAR_COLOR = { light: '#f7f5fa', dark: '#121118' };

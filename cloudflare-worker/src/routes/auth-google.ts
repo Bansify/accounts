@@ -1,5 +1,5 @@
 /** Upstream Google redirects with stateless HMAC-signed flow cookies + atomic nonce guard. */
-import type { D1Database, Env, ResponseWrapper } from '../types.ts';
+import { MAX_ACCOUNTS_PER_GOOGLE, type D1Database, type Env, type ResponseWrapper } from '../types.ts';
 import { b64url, getSigningSecret, randomToken, sha256Hex, timingSafeEqual, verifyJwt } from '../crypto.ts';
 import { inspectBrowserAccounts } from '../browser-slots.ts';
 import { manageGoogleMethods } from '../google-method-management.ts';
@@ -8,7 +8,7 @@ import { getCookie, resolveSafeRedirectTarget } from '../cookies.ts';
 import { json, readJson } from '../http.ts';
 import { resolveSession } from '../sessions.ts';
 import { exchangeGoogleCode, googleConfig } from '../google-oidc.ts';
-import { confirmAccountCredential, googleCookie, googleCookieName, googleTicket, signGoogleProof } from '../google-proofs.ts';
+import { confirmAccountCredential, googleCookie, googleCookieName, googleTicket, legacyGoogleCookieName, signGoogleProof } from '../google-proofs.ts';
 import { authQuery } from '../db.ts';
 import { handleGoogleFinish } from '../google-signin.ts';
 
@@ -121,7 +121,7 @@ async function handleGoogleRequest(
       );
 
     const state = url.searchParams.get('state') || '';
-    const flowToken = getCookie(request, googleCookieName('flow')) || '';
+    const flowToken = getCookie(request, googleCookieName('flow')) || getCookie(request, legacyGoogleCookieName('flow')) || '';
     if (!/^[a-f0-9]{64}$/.test(state) || !flowToken || url.searchParams.getAll('state').length !== 1) return failed();
 
     const flow = await verifyJwt(flowToken, getSigningSecret(env));
@@ -172,19 +172,33 @@ async function handleGoogleRequest(
       const uid = String(flow.uid || '');
       const sid = String(flow.sid || '');
       const pw = String(flow.pw || '');
+      const authuser = Number(flow.authuser || 0);
+      const countRow = await db
+        .prepare('SELECT COUNT(*) AS cnt FROM users WHERE google_sub = ?')
+        .bind(identity.subject)
+        .first<{ cnt: number }>();
+      if (Number(countRow?.cnt || 0) >= MAX_ACCOUNTS_PER_GOOGLE) {
+        return wrap(
+          new Response(null, {
+            status: 303,
+            headers: { Location: `${config.origin}/u/${authuser}/me?google=limit#security` },
+          }),
+          [googleCookie(env, 'flow', '', 0)],
+        );
+      }
       const linked = await db
         .prepare(
           `UPDATE users SET google_sub = ?, google_email = ?, updated_at = ?
            WHERE id = ? AND password_hash = ? AND google_sub IS NULL
              AND EXISTS (SELECT 1 FROM user_sessions WHERE id = ? AND user_id = ?)
+             AND (SELECT COUNT(*) FROM users WHERE google_sub = ?) < ?
            RETURNING id`,
         )
-        .bind(identity.subject, identity.email, now, uid, pw, sid, uid)
+        .bind(identity.subject, identity.email, now, uid, pw, sid, uid, identity.subject, MAX_ACCOUNTS_PER_GOOGLE)
         .first()
         .catch(() => null);
       if (!linked) return failed();
       const sent = await notifyGoogleChange(db, env, uid, 'added', identity.email, [], request);
-      const authuser = Number(flow.authuser || 0);
       return wrap(
         new Response(null, {
           status: 303,
@@ -239,7 +253,8 @@ async function handleGoogleRequest(
     if (!session.ok || !session.authUser?.sessionId) return wrap(json({ error: 'unauthorized' }, 401));
     const ticket = await googleTicket(request, db, env, 'reauth');
     const ready = !!(ticket && ticket.user_id === session.authUser.id && ticket.session_id === session.authUser.sessionId);
-    return wrap(json({ ok: true, ready, failed: getCookie(request, googleCookieName('result')) === 'failed' }), session.newCookies || []);
+    const resultCookie = getCookie(request, googleCookieName('result')) ?? getCookie(request, legacyGoogleCookieName('result'));
+    return wrap(json({ ok: true, ready, failed: resultCookie === 'failed' }), session.newCookies || []);
   }
 
   return handleGoogleFinish(request, db, env, route, wrap);

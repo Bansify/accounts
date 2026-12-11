@@ -3,7 +3,7 @@ import type { Env } from './types.ts';
 import { timingSafeBytesEqual } from './crypto.ts';
 export function authenticatedProxy(request: Request, env: Env): boolean {
   const configured = env.SSO_PROXY_TOKEN || '';
-  const supplied = request.headers.get('X-Gothwad-Proxy-Token') || '';
+  const supplied = request.headers.get('X-Bansify-Proxy-Token') || request.headers.get('X-Gothwad-Proxy-Token') || '';
   if (configured.length < 32 || supplied.length !== configured.length) return false;
   return timingSafeBytesEqual(new TextEncoder().encode(supplied), new TextEncoder().encode(configured));
 }

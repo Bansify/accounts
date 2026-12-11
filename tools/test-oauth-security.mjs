@@ -291,14 +291,14 @@ for (const step of ['consent', 'decision']) {
     const { authorize, decision } = await createFixture();
     const options = {
       session: false,
-      cookie: 'gothwad_at=expired; gothwad_rt=old-refresh; gothwad_sid=test-session-id',
+      cookie: 'bansify_at=expired; bansify_rt=old-refresh; bansify_sid=test-session-id',
     };
     const res = step === 'consent' ? await authorize({}, options) : await decision({}, options);
     assert.equal(res.status, 200);
     const cookies = res.headers.getSetCookie();
-    assert.ok(cookies.some((c) => c.startsWith('gothwad_at=')));
-    assert.ok(cookies.some((c) => c.startsWith('gothwad_rt=') && !c.startsWith('gothwad_rt=old-refresh;')));
-    assert.ok(cookies.some((c) => c.startsWith('gothwad_sid=test-session-id;')));
+    assert.ok(cookies.some((c) => c.startsWith('bansify_at=')));
+    assert.ok(cookies.some((c) => c.startsWith('bansify_rt=') && !c.startsWith('bansify_rt=old-refresh;')));
+    assert.ok(cookies.some((c) => c.startsWith('bansify_sid=test-session-id;')));
   });
 }
 
@@ -323,11 +323,11 @@ test('failed authorization-code persistence never returns a fake callback code a
   const { rawDb, decision } = await createFixture({
     failSql: (sql) => sql.includes('INSERT INTO oauth_auth_codes'),
   });
-  const res = await decision({}, { session: false, cookie: 'gothwad_at=expired; gothwad_rt=old-refresh; gothwad_sid=test-session-id' });
+  const res = await decision({}, { session: false, cookie: 'bansify_at=expired; bansify_rt=old-refresh; bansify_sid=test-session-id' });
   assert.equal(res.status, 503);
   assert.equal((await res.json()).redirect_url, undefined);
   assert.equal(await rawDb.prepare('SELECT COUNT(*) AS c FROM app_authorizations').first('c'), 0);
-  assert.ok(res.headers.getSetCookie().some((c) => c.startsWith('gothwad_rt=') && !c.startsWith('gothwad_rt=old-refresh;')));
+  assert.ok(res.headers.getSetCookie().some((c) => c.startsWith('bansify_rt=') && !c.startsWith('bansify_rt=old-refresh;')));
 });
 
 for (const table of ['oauth_auth_codes', 'oauth_refresh_tokens']) {

@@ -5,7 +5,7 @@ import { firstPartyAllowed, requestedScopes } from '../first-party.ts';
 import { nativeRevoke } from './oauth-native-revoke.ts';
 /**
  * =============================================================================
- * OAUTH 2.0 PROVIDER ROUTES ("Sign in with Gothwad")
+ * OAUTH 2.0 PROVIDER ROUTES ("Sign in with Bansify")
  * =============================================================================
  */
 
@@ -13,7 +13,7 @@ import type { D1Database, Env, ResponseWrapper } from '../types.ts';
 import { oauthQuery } from '../db.ts';
 import {
   apiError,
-  CORE_GOTHWAD_SERVICES,
+  CORE_BANSIFY_SERVICES,
   json,
   parseJsonStringArray,
   readJson,
@@ -173,7 +173,7 @@ export async function handleOAuthRoute(
         scopes: parseJsonStringArray(g.scopes),
         granted_at: g.granted_at,
         last_used_at: g.last_used_at,
-        core: CORE_GOTHWAD_SERVICES.has(g.app_id),
+        core: CORE_BANSIFY_SERVICES.has(g.app_id),
       };
     });
 
@@ -182,7 +182,7 @@ export async function handleOAuthRoute(
       name: a.name,
       icon: a.icon,
       description: a.description,
-      core: CORE_GOTHWAD_SERVICES.has(a.id) || !!a.is_core,
+      core: CORE_BANSIFY_SERVICES.has(a.id) || !!a.is_core,
       homepage: a.homepage_url || null,
     }));
 
@@ -197,7 +197,7 @@ export async function handleOAuthRoute(
     const body = await readJson(request);
     const appId = String(body.app_id || '');
     if (!appId) return withCors(apiError('app_id is required'));
-    if (CORE_GOTHWAD_SERVICES.has(appId)) {
+    if (CORE_BANSIFY_SERVICES.has(appId)) {
       return withCors(
         apiError('Bansify Services stay connected to your account and cannot be disconnected.', 403),
       );

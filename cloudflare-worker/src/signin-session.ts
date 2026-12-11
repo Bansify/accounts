@@ -20,8 +20,9 @@ export async function completeSignIn(
   options: { remember: boolean; addMode: boolean }, withCors: ResponseWrapper, gate?: SignInGate,
 ): Promise<Response> {
   const { remember, addMode } = options;
-  const inspected = addMode ? await inspectBrowserAccounts(request, db, env) : null;
-  if (inspected && inspected.validSlots.length >= ACCOUNT_SLOTS.length &&
+  const inspected = await inspectBrowserAccounts(request, db, env);
+  const effectiveAddMode = addMode || inspected.validSlots.length > 0;
+  if (effectiveAddMode && inspected.validSlots.length >= ACCOUNT_SLOTS.length &&
     !inspected.validSlots.some(s => s.username.toLowerCase() === account.username.toLowerCase())) {
     return withCors(json({ error: 'max_accounts_reached',
       message: `Maximum ${ACCOUNT_SLOTS.length} accounts can stay signed in on one browser. Sign out of one first.` }, 409));
@@ -54,7 +55,7 @@ export async function completeSignIn(
   const slots = await buildSignInCookies(request, db, env, {
     userId: account.userId, username: account.username,
     firstName: String(profile?.first_name || ''), lastName: String(profile?.last_name || ''),
-    accessToken, refreshToken: refresh, sessionId, remember, addMode, sessionCreatedAt: now,
+    accessToken, refreshToken: refresh, sessionId, remember, addMode: effectiveAddMode, sessionCreatedAt: now,
   });
   if (!slots.ok) {
     await db.prepare('DELETE FROM user_sessions WHERE id = ? AND user_id = ?').bind(sessionId, account.userId).run();

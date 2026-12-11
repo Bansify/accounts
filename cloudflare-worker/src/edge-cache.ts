@@ -1,7 +1,7 @@
 /** Short-TTL Cloudflare Edge Cache helper for server-to-server & sibling-origin `GET /auth/me` bursts. */
 import { sha256Hex } from './crypto.ts';
-import { getCookie } from './cookies.ts';
-import { ACTIVE_COOKIE_NAME, ACCOUNTS_COOKIE_NAME, type Env } from './types.ts';
+import { getAccountsCookie, getActiveCookie } from './cookies.ts';
+import type { Env } from './types.ts';
 
 const ME_CACHE_TTL_SECONDS = 10;
 
@@ -20,13 +20,13 @@ async function buildMeCacheRequest(request: Request, url: URL, env?: Env): Promi
   // while caching bursts from sibling ecosystem apps (`mail.`, `drive.`, `notes.`, `pay.`).
   if (origin && hubOrigin && origin === hubOrigin) return null;
 
-  if (!getCookie(request, ACTIVE_COOKIE_NAME) || !getCookie(request, ACCOUNTS_COOKIE_NAME)) return null;
+  if (!getActiveCookie(request) || !getAccountsCookie(request)) return null;
 
   const selector =
     url.searchParams.get('authuser') ??
     url.searchParams.get('u') ??
-    request.headers.get('X-Gothwad-Authuser') ??
     request.headers.get('X-Bansify-Authuser') ??
+    request.headers.get('X-Gothwad-Authuser') ??
     '';
 
   const keyDigest = await sha256Hex(`${origin}\0${cookieHeader}\0${selector}`);

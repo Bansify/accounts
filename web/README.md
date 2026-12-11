@@ -40,4 +40,4 @@ updated HTML and bundles together. Old unused `js/signin.js`, `js/signup.js` and
 ## Mandatory Frontend Rules (`AGENTS.md`)
 - **Rule #8 (`<= 500` lines/file):** Keep every HTML, CSS, and JS file `<= 500` lines (`500–800` max). Split large files into clean ES/CSS modules without changing visuals or behavior.
 - **Verify Exports & Cascade (`npm run build && npm test`):** Never remove or rename an exported JS function without checking all `import { ... }` callers across `web/**` (`tests/frontend-and-filesize.test.mjs` enforces this automatically).
-- **Zero Client Storage Tokens:** Never store session/OAuth tokens in `localStorage` or `sessionStorage` (only `gothwad-theme` is permitted).
+- **Zero Client Storage Tokens:** Never store session/OAuth tokens in `localStorage` or `sessionStorage` (only `bansify-theme` and `bs-shell-collapsed` are permitted).

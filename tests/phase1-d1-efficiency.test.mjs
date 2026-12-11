@@ -49,7 +49,7 @@ test('refresh rotation updates existing session row cleanly in 1 row without lea
   const env = makeEnv();
   try {
     const seeded = await seedAccount(env, { username: 'pruneuser', firstName: 'Prune', lastName: 'User' });
-    const slotCreds = decodeSlotCredentials(seeded.jar.cookies.get('gothwad_sess_a'));
+    const slotCreds = decodeSlotCredentials(seeded.jar.cookies.get('bansify_sess_a'));
     assert.ok(slotCreds?.refreshToken);
 
     const userId = seeded.data.user.id;

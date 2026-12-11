@@ -2,7 +2,7 @@
 import { arenaPreviewOrigin } from './preview-origin.mjs';
 
 export function previewSetCookie(cookie, environment) {
-  if (!arenaPreviewOrigin(environment) || !/^gothwad_[a-z_]+=/.test(cookie)) return cookie;
+  if (!arenaPreviewOrigin(environment) || !/^(?:bansify|gothwad)_[a-z_]+=/.test(cookie)) return cookie;
   const attributes = cookie.split(';').slice(1).map(part => part.trim().toLowerCase());
   // Never broaden parent-domain SSO cookies or drop server-only/HTTPS protections.
   if (attributes.some(part => part.startsWith('domain=')) || !attributes.includes('secure') ||

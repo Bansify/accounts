@@ -20,12 +20,12 @@ test('7. Legacy browser (ONLY pre-existing gothwad_at/gothwad_rt/gothwad_sid coo
   const meMultiRaw = await (await multiJar.fetch(env, '/api/auth/me')).text();
 
   const oldBrowser = new BrowserJar();
-  oldBrowser.cookies.set('gothwad_at', multiJar.cookies.get('gothwad_at'));
-  oldBrowser.cookies.set('gothwad_rt', multiJar.cookies.get('gothwad_rt'));
-  oldBrowser.cookies.set('gothwad_sid', multiJar.cookies.get('gothwad_sid'));
-  assert.equal(oldBrowser.cookies.has('gothwad_accounts'), false);
-  assert.equal(oldBrowser.cookies.has('gothwad_active'), false);
-  assert.equal(oldBrowser.cookies.has('gothwad_sess_a'), false);
+  oldBrowser.cookies.set('gothwad_at', multiJar.cookies.get('bansify_at'));
+  oldBrowser.cookies.set('gothwad_rt', multiJar.cookies.get('bansify_rt'));
+  oldBrowser.cookies.set('gothwad_sid', multiJar.cookies.get('bansify_sid'));
+  assert.equal(oldBrowser.cookies.has('bansify_accounts'), false);
+  assert.equal(oldBrowser.cookies.has('bansify_active'), false);
+  assert.equal(oldBrowser.cookies.has('bansify_sess_a'), false);
 
   const meLegacyRes = await oldBrowser.fetch(env, '/api/auth/me');
   assert.equal(meLegacyRes.status, 200);
@@ -115,11 +115,11 @@ test('8. CSRF protection: POST /api/auth/switch and POST /api/auth/accounts/:id/
   assert.equal((await (await browser.fetch(env, '/api/auth/me')).json()).user.username, 'csrfb');
 });
 
-test('9. Resilience & security invariants: 6-slot max cap, 503 JSON on DB error (never false 401), and zero client storage tokens across web/', async () => {
+test('9. Resilience & security invariants: 5-slot max cap, 503 JSON on DB error (never false 401), and zero client storage tokens across web/', async () => {
   const env = makeEnv();
   const browser = new BrowserJar();
 
-  for (let i = 0; i < 6; i++) {
+  for (let i = 0; i < 5; i++) {
     const uname = `slotuser${i}`;
     await seedAccount(env, { username: uname, firstName: 'Slot', lastName: String(i) });
     const res = await browser.fetch(env, i === 0 ? '/api/auth/signin' : '/api/auth/signin?add=1', {
@@ -130,14 +130,14 @@ test('9. Resilience & security invariants: 6-slot max cap, 503 JSON on DB error 
     assert.equal(res.status, 200);
   }
 
-  await seedAccount(env, { username: 'slotuser7', firstName: 'Overflow', lastName: 'Seven' });
-  const seventhRes = await browser.fetch(env, '/api/auth/signin?add=1', {
+  await seedAccount(env, { username: 'slotuser6', firstName: 'Overflow', lastName: 'Six' });
+  const sixthRes = await browser.fetch(env, '/api/auth/signin?add=1', {
     method: 'POST',
     origin: 'https://accounts.bansify.com',
-    body: { identifier: 'slotuser7', password: 'StrongPassword!123', remember: true, add: true },
+    body: { identifier: 'slotuser6', password: 'StrongPassword!123', remember: true, add: true },
   });
-  assert.equal(seventhRes.status, 409);
-  assert.equal((await seventhRes.json()).error, 'max_accounts_reached');
+  assert.equal(sixthRes.status, 409);
+  assert.equal((await sixthRes.json()).error, 'max_accounts_reached');
 
   const brokenDbEnv = {
     ...env,
@@ -220,6 +220,8 @@ test('9. Resilience & security invariants: 6-slot max cap, 503 JSON on DB error 
     for (const keyExpr of localWrites) {
       assert.equal(
         keyExpr === 'THEME_KEY' ||
+          keyExpr === "'bansify-theme'" ||
+          keyExpr === '"bansify-theme"' ||
           keyExpr === "'gothwad-theme'" ||
           keyExpr === '"gothwad-theme"' ||
           keyExpr === "'bs-shell-collapsed'" ||

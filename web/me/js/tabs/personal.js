@@ -3,7 +3,7 @@ import { formatProfileBirthday } from '../profile-date.js';
  * /me — PERSONAL INFO section (photo, name, dob, gender, contact rows + dialogs).
  */
 
-import { gothwadEmail } from '../../../js/config.js';
+import { bansifyEmail } from '../../../js/config.js';
 import { renderAvatar } from '../avatar.js';
 import { setDialogUser, openDialog } from '../dialogs.js';
 
@@ -49,7 +49,7 @@ export function refreshRows() {
 
   const name = `${user.first_name || ''} ${user.last_name || ''}`.trim() || user.username;
   document.getElementById('pi-name').textContent = name;
-  document.getElementById('pi-email').textContent = gothwadEmail(user.username);
+  document.getElementById('pi-email').textContent = bansifyEmail(user.username);
   document.getElementById('pi-dob').textContent = formatProfileBirthday(user.date_of_birth);
   document.getElementById('pi-gender').textContent = user.gender || 'Not set';
   document.getElementById('pi-phone').textContent = user.phone_number || 'Not set';

@@ -16,10 +16,11 @@ export const RESERVED_USERNAMES = new Set([
   'me', 'everyone', 'team', 'official', 'pay', 'payments', 'wallet', 'store', 'shop',
 ]);
 
-export const CORE_GOTHWAD_SERVICES = new Set([
-  'gothwad-meet', 'gothwad-mail', 'bansify-store', 'bansify-store', 'gothwad-drive',
+export const CORE_BANSIFY_SERVICES = new Set([
+  'gothwad-meet', 'gothwad-mail', 'bansify-store', 'gothwad-drive',
   'gothwad-notes', 'gothwad-calendar', 'gothwad-contacts',
 ]);
+export const CORE_GOTHWAD_SERVICES = CORE_BANSIFY_SERVICES;
 
 export const GENDER_VALUES = ['Male', 'Female', 'Other', 'Rather not say'];
 
@@ -111,7 +112,7 @@ export function buildCorsHeaders(request: Request, env: Env): Headers {
     headers.set('Access-Control-Allow-Methods', 'GET, POST, PATCH, OPTIONS');
     headers.set(
       'Access-Control-Allow-Headers',
-      'Content-Type, Authorization, X-Gothwad-Refresh, X-Gothwad-Authuser, X-Bansify-Refresh, X-Bansify-Authuser',
+      'Content-Type, Authorization, X-Bansify-Refresh, X-Bansify-Authuser, X-Gothwad-Refresh, X-Gothwad-Authuser',
     );
     headers.set('Access-Control-Max-Age', '86400');
   }

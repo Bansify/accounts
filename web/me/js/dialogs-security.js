@@ -2,7 +2,7 @@
 import { credentialField, securityPost } from './security-credential.js';
 import { clearTokens } from '../../js/api.js';
 import { toast, escapeHtml } from '../../js/common.js';
-import { gothwadEmail } from '../../js/config.js';
+import { bansifyEmail } from '../../js/config.js';
 import { el, modal, field, closeDialog, getDialogUser } from './dialogs.js';
 import { bindDialogForm } from './dialog-form.js';
 export { dialogPhoto } from './photo-editor.js';
@@ -26,7 +26,7 @@ export function dialogDelete() {
   if (!owner) return;
   modal({ title: 'Delete your Bansify Account', danger: true,
     sub: 'Permanent deletion of this Accounts identity cannot be undone. Export your Accounts data first.',
-    body: `<div class="alert alert-error"><strong>${escapeHtml(gothwadEmail(owner.username))}</strong> is the account being deleted.</div>
+    body: `<div class="alert alert-error"><strong>${escapeHtml(bansifyEmail(owner.username))}</strong> is the account being deleted.</div>
       <p>This removes the Accounts profile, sign-in methods, sessions, app grants and retained Accounts activity. It does not guarantee deletion of Mail, Drive or other services’ separate databases, backups or legal records. Manage those with each service first. Other signed-in accounts are not deleted.</p>
       ${field('dlg-delete-username', 'Type your username to confirm', { autocomplete: 'off' })}
       <label class="confirmation-check"><input type="checkbox" id="dlg-delete-ack" /> I understand this is permanent and service data is separate.</label>

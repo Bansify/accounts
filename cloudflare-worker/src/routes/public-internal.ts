@@ -164,7 +164,7 @@ export async function handlePublicRoute(
     return withCors(
       json({
         status: 'ok',
-        service: 'gothwad-auth-api',
+        service: 'bansify-auth-api',
         engine: 'cloudflare-d1-native',
         tables: Number(tableRow?.cnt ?? 0),
         oauth_apps: Number(appRow?.cnt ?? 0),

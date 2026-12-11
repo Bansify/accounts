@@ -54,7 +54,7 @@ async function callAccountsLikeMailWorker(env, jar, method, path, bodyObj = unde
   });
   const res = await worker.fetch(req, env);
   for (const c of res.headers.getSetCookie?.() || []) {
-    if (/^gothwad_[a-z_]+=/.test(c)) {
+    if (/^(?:bansify|gothwad)_[a-z_]+=/.test(c)) {
       const [nv] = c.split(';');
       const eq = nv.indexOf('=');
       const name = nv.slice(0, eq).trim();
@@ -79,7 +79,7 @@ test('Mail Worker Proxy Reproduction: server-to-server /api/auth/switch & signou
     body: { identifier: 'pawan@bansify.com', password: 'StrongPassword!123' },
   });
   assert.equal(loginA.status, 200);
-  assert.match(loginA.headers.getSetCookie().find((c) => c.startsWith('gothwad_sess_a=')), /Max-Age=2592000/);
+  assert.match(loginA.headers.getSetCookie().find((c) => c.startsWith('bansify_sess_a=')), /Max-Age=2592000/);
 
   const loginB = await jar.fetch(env, '/api/auth/signin?add=1', {
     method: 'POST',
@@ -195,19 +195,19 @@ test('Google `/u/0` & `/u/1` Multi-Tab Isolation + First-Party `GET /api/auth/sw
 
   // Active cookie is currently `b` (`tabone`), yet Tab 0 (`/u/0/me`) and Tab 1 (`/u/1/me`) resolve independently!
   const [tab0Me, tab1Me] = await Promise.all([
-    jar.fetch(env, '/api/auth/me', { headers: { 'X-Gothwad-Authuser': '0' } }).then((r) => r.json()),
-    jar.fetch(env, '/api/auth/me', { headers: { 'X-Gothwad-Authuser': '1' } }).then((r) => r.json()),
+    jar.fetch(env, '/api/auth/me', { headers: { 'X-Bansify-Authuser': '0' } }).then((r) => r.json()),
+    jar.fetch(env, '/api/auth/me', { headers: { 'X-Bansify-Authuser': '1' } }).then((r) => r.json()),
   ]);
   assert.equal(tab0Me.user.username, 'tabzero');
   assert.equal(tab0Me.authuser, 0);
   assert.equal(tab1Me.user.username, 'tabone');
   assert.equal(tab1Me.authuser, 1);
 
-  // Updating profile from `/u/0/me` updates ONLY `tabzero` even while `gothwad_active` is `b`!
+  // Updating profile from `/u/0/me` updates ONLY `tabzero` even while `bansify_active` is `b`!
   const upd0 = await jar.fetch(env, '/api/auth/update-profile', {
     method: 'POST',
     origin: 'https://accounts.bansify.com',
-    headers: { 'X-Gothwad-Authuser': '0' },
+    headers: { 'X-Bansify-Authuser': '0' },
     body: { first_name: 'UpdatedZero' },
   });
   assert.equal(upd0.status, 200);
@@ -223,7 +223,7 @@ test('Google `/u/0` & `/u/1` Multi-Tab Isolation + First-Party `GET /api/auth/sw
   );
   assert.equal(jumpRes.status, 302);
   assert.equal(jumpRes.headers.get('Location'), 'https://mail.bansify.com/?authuser=0');
-  assert.equal(jar.cookies.get('gothwad_active'), 'a');
+  assert.equal(jar.cookies.get('bansify_active'), 'a');
 
   // Open-redirect attack on `GET /api/auth/switch?authuser=0&next=https://evil.example` falls back safely to `/u/0/me`
   const evilJump = await jar.fetch(env, '/api/auth/switch?authuser=0&next=https%3A%2F%2Fevil.example%2Fphish');

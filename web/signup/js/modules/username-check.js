@@ -1,5 +1,5 @@
 import { api } from '../../../js/api.js';
-import { GOTHWAD_CONFIG } from '../../../js/config.js';
+import { BANSIFY_CONFIG } from '../../../js/config.js';
 
 export function initUsernameCheck(usernameInput, usernameHint) {
   if (!usernameInput || !usernameHint) return;
@@ -32,7 +32,7 @@ export function initUsernameCheck(usernameInput, usernameHint) {
       if (res.ok && res.data) {
         if (res.data.available) {
           usernameHint.className = 'hint ok';
-          usernameHint.textContent = `✓ ${username}@${GOTHWAD_CONFIG.APP_DOMAIN} is available!`;
+          usernameHint.textContent = `✓ ${username}@${BANSIFY_CONFIG.APP_DOMAIN} is available!`;
         } else {
           usernameHint.className = 'hint bad';
           usernameHint.textContent = res.data.error
