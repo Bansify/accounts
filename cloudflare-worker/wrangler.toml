@@ -60,6 +60,23 @@ DEV_MODE = "false"
 
 # Fail closed until the operator supplies a production site key and secret.
 TURNSTILE_REQUIRED = "true"
+
+# -----------------------------------------------------------------------------
+# 3b. BACKBLAZE B2 STORAGE (SHARED BUCKET WITH THE MAIL WORKER)
+# -----------------------------------------------------------------------------
+# R2 is not available on this account. Avatars live in Backblaze B2 under the
+# `accounts/avatars/<userId>` prefix of the shared bucket. Reads are proxied
+# through this Worker so every byte qualifies for the Cloudflare + Backblaze
+# Bandwidth Alliance (zero egress).
+#
+# Fill these from Backblaze Dashboard -> Buckets -> <bucket> -> Endpoint:
+B2_BUCKET = "bansify"
+# Example values, replace with your own endpoint and region:
+#   B2_ENDPOINT = "s3.us-east-005.backblazeb2.com"
+#   B2_REGION   = "us-east-005"
+# B2_KEY_ID and B2_APPLICATION_KEY are Worker secrets:
+#   npx wrangler secret put B2_KEY_ID
+#   npx wrangler secret put B2_APPLICATION_KEY
 # TURNSTILE_SITE_KEY = "<public production site key>"
 # TURNSTILE_SECRET_KEY must be a Worker secret, never a public var.
 # Native custom-scheme redirects can be disabled after verified HTTPS App Links ship.

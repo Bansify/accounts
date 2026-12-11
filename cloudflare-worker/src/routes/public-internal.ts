@@ -8,6 +8,7 @@ import type { Env, ResponseWrapper } from '../types.ts';
 import { getDb } from '../db.ts';
 import { apiError, internalJson, json } from '../http.ts';
 import { sha256Hex, timingSafeEqual } from '../crypto.ts';
+import { b2Configured, b2GetObject } from '../b2.ts';
 
 export async function handleInternalRoute(
   request: Request,
@@ -108,6 +109,19 @@ export async function handlePublicRoute(
         bodyBytes = new Uint8Array(await obj.arrayBuffer());
         mimeType = obj.httpMetadata?.contentType || 'image/jpeg';
         etag = obj.httpEtag || `"${(await sha256Hex(bodyBytes)).slice(0, 16)}"`;
+      }
+    }
+
+    if (!bodyBytes && b2Configured(env)) {
+      try {
+        const object = await b2GetObject(env, `accounts/avatars/${userId}`);
+        if (object) {
+          bodyBytes = object.bytes;
+          mimeType = object.contentType;
+          etag = `"${object.etag}"`;
+        }
+      } catch (error) {
+        console.error('[avatars] B2 read failed', (error as Error).message);
       }
     }
 

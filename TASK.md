@@ -7,7 +7,7 @@
 >
 > Engineering guide: [`AGENTS.md`](AGENTS.md) · Architecture: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) · Simplification Plan: [`docs/SIMPLIFICATION_PLAN.md`](docs/SIMPLIFICATION_PLAN.md)
 
-**Last updated:** 2026-12-10 — 4-Phase Accounts Simplification & D1 Optimization Completed
+**Last updated:** 2026-12-11 — Backblaze B2 avatar storage, avatar removal and D1 cleanup
 
 ---
 
@@ -18,11 +18,20 @@
 | 1–2.8 | Core Accounts, D1 Native Auth, Multi-Account SSO (`/u/0..5`), Universal Menu (`v2.4`) | ✅ DONE |
 | 3 | First-Party OAuth + PKCE (`Bansify/drive`, `Bansify/notes`, Browser, TWA `assetlinks.json`) | ✅ DONE |
 | 4 | **4-Phase Simplification & D1 Optimization (Passkeys/MFA/Android removed, 1 Google link, Edge rate limits, Consolidated sessions, Migration `0018`)** | ✅ **DONE (`refactor/simplify-accounts`)** |
-| 5 | Optional Future Upgrade: Migrate `user_avatars` BLOBs from D1 to Cloudflare R2 | 🔜 PLANNED ([`docs/AVATARS_R2.md`](docs/AVATARS_R2.md)) |
+| 5 | Backblaze B2 profile avatars (`accounts/avatars/<userId>`), avatar removal endpoint and D1 `user_avatars` cleanup | ✅ **DONE (`feat/b2-avatars`)** |
 
 ---
 
 ## ✅ DONE (Newest First)
+
+### Backblaze B2 Avatar Storage & D1 Cleanup (2026-12-11)
+- **Storage client:** Added zero-dependency `cloudflare-worker/src/b2.ts` (AWS Signature V4 over WebCrypto, path-style URLs) with `b2Configured`, `b2PutObject`, `b2GetObject` and `b2DeleteObject`.
+- **Upload (`POST /auth/avatar`):** When B2 is configured, the photo is written to `accounts/avatars/<userId>` and the legacy `user_avatars` row is deleted in the same request, so D1 never keeps a second copy. Without B2 values the existing D1 fallback stays active for local development and tests.
+- **Serve (`GET /avatars/:userId`):** Reads through Cloudflare Edge Cache first, then Backblaze B2, then the D1 fallback, keeping `ETag` / `304` behaviour and the immutable cache header for versioned URLs.
+- **Removal (`DELETE /auth/avatar`):** New endpoint that deletes the B2 object, clears the D1 row, nulls `profiles.avatar_url`, purges the edge cache entry and logs `avatar_remove`.
+- **Account deletion:** `POST /auth/delete-account` now removes the B2 object as well.
+- **Migration tooling:** `tools/migrate-avatars-to-b2.mjs` copies D1 avatars to B2, verifies SHA-256 by reading the object back, and only then deletes the migrated rows (`--dry-run` supported).
+- **Tests:** `tests/avatars-b2.test.mjs` mocks the B2 HTTP endpoint and covers upload, serve, `304`, removal, account deletion and the D1 fallback.
 
 ### 4-Phase Accounts Simplification & D1 Free-Tier Optimization (2026-12-10)
 - **Phase 1 — D1 Read/Write Bleed Fix & Documentation:**
@@ -43,4 +52,5 @@
 ---
 
 ## 🔜 NEXT UP
-- Optional: When ready to enable Cloudflare R2 for profile photos, follow [`docs/AVATARS_R2.md`](docs/AVATARS_R2.md).
+- Backblaze B2 email attachments in `Bansify/mail` (`mail/attachments/...` and `mail/staging/...` prefixes of the shared bucket).
+- Set `B2_ENDPOINT` and `B2_REGION` in `wrangler.toml`, then add the `B2_KEY_ID` and `B2_APPLICATION_KEY` Worker secrets before live verification.
