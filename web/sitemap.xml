@@ -2,27 +2,22 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://accounts.bansify.com/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>1.0</priority>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
-    <loc>https://accounts.bansify.com/signin</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
+    <loc>https://accounts.bansify.com/signup/</loc>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
-    <loc>https://accounts.bansify.com/signup</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
+    <loc>https://accounts.bansify.com/signin/</loc>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
-    <loc>https://accounts.bansify.com/privacy</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
+    <loc>https://accounts.bansify.com/terms/</loc>
+    <lastmod>2026-12-11</lastmod>
   </url>
   <url>
-    <loc>https://accounts.bansify.com/terms</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
+    <loc>https://accounts.bansify.com/privacy/</loc>
+    <lastmod>2026-12-11</lastmod>
   </url>
 </urlset>
