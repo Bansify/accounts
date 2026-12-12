@@ -13,6 +13,7 @@ import {
 } from '../types.ts';
 import { apiError, GENDER_VALUES, json, parseJsonStringArray, readJson } from '../http.ts';
 import { sha256Hex } from '../crypto.ts';
+import { b2Configured, b2DeleteObject, b2PutObject } from '../b2.ts';
 import {
   clearAllAuthCookies,
   getCookie,
@@ -254,7 +255,11 @@ export async function handleAuthProfileRoute(
     const etag = (await sha256Hex(bytes)).slice(0, 16);
     const nowIso = new Date().toISOString();
 
-    if (env.AVATARS_BUCKET) {
+    if (b2Configured(env)) {
+      // Backblaze B2 is the source of truth; clear the legacy D1 blob immediately.
+      await b2PutObject(env, `accounts/avatars/${userId}`, bytes, mime);
+      await db.prepare('DELETE FROM user_avatars WHERE user_id = ?').bind(userId).run();
+    } else if (env.AVATARS_BUCKET) {
       await env.AVATARS_BUCKET.put(`avatars/${userId}`, bytes, {
         httpMetadata: { contentType: mime },
       });
@@ -285,6 +290,45 @@ export async function handleAuthProfileRoute(
     const updatedProfile = await fetchProfile(db, userId);
     const presented = presentUser(updatedProfile, env);
     return withCors(json({ ok: true, avatar_url: presented?.avatar_url, user: presented }));
+  }
+
+  // ------------------------------------------------------- /auth/avatar (remove)
+  if (route === '/auth/avatar' && request.method === 'DELETE') {
+    const session = await resolveSession(request, db, env);
+    if (!session.ok || !session.authUser) return withCors(apiError('Please sign in first', 401));
+
+    const userId = session.authUser.id;
+    const nowIso = new Date().toISOString();
+
+    if (b2Configured(env)) {
+      await b2DeleteObject(env, `accounts/avatars/${userId}`).catch((error) => {
+        console.error('[avatar/remove] B2 delete failed', (error as Error).message);
+      });
+    }
+    if (env.AVATARS_BUCKET) {
+      await env.AVATARS_BUCKET.delete(`avatars/${userId}`).catch(() => undefined);
+    }
+
+    await db.prepare('DELETE FROM user_avatars WHERE user_id = ?').bind(userId).run();
+    await db
+      .prepare('UPDATE profiles SET avatar_url = NULL, updated_at = ? WHERE id = ?')
+      .bind(nowIso, userId)
+      .run();
+
+    const edgeCache: Cache | undefined =
+      typeof caches !== 'undefined' ? (caches as unknown as { default?: Cache })?.default : undefined;
+    if (edgeCache) {
+      const hub = String(env.AUTH_HUB_URL || '').replace(/\/+$/, '');
+      await edgeCache
+        .delete(new Request(`${hub}/api/avatars/${encodeURIComponent(userId)}`))
+        .catch(() => undefined);
+    }
+
+    await logActivity(db, userId, 'avatar_remove', 'Profile photo removed', undefined, request);
+
+    const clearedProfile = await fetchProfile(db, userId);
+    const cleared = presentUser(clearedProfile, env);
+    return withCors(json({ ok: true, avatar_url: null, user: cleared }));
   }
 
   // ------------------------------------------------------------- /auth/export
@@ -352,6 +396,11 @@ export async function handleAuthProfileRoute(
       AND EXISTS (SELECT 1 FROM user_sessions WHERE id = ? AND user_id = ?) RETURNING id`)
       .bind(userId, userRow.password_hash, session.authUser.sessionId, userId).first();
     if (!deleted) return withCors(apiError('Security state changed. Verify again before retrying.', 409));
+    if (b2Configured(env)) {
+      await b2DeleteObject(env, `accounts/avatars/${userId}`).catch((error) => {
+        console.error('[avatar/delete-account] B2 delete failed', (error as Error).message);
+      });
+    }
     if (env.AVATARS_BUCKET) {
       await env.AVATARS_BUCKET.delete(`avatars/${userId}`).catch(() => undefined);
     }

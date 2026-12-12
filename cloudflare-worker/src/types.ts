@@ -49,6 +49,16 @@ export interface R2Bucket {
 export interface Env {
   DB: D1Database;
   AVATARS_BUCKET?: R2Bucket;
+  /** Backblaze B2 endpoint host, e.g. s3.us-east-005.backblazeb2.com */
+  B2_ENDPOINT?: string;
+  /** Backblaze B2 region, e.g. us-east-005 */
+  B2_REGION?: string;
+  /** Shared Backblaze B2 bucket name (also used by the Mail Worker) */
+  B2_BUCKET?: string;
+  /** Backblaze B2 application key ID (Worker secret) */
+  B2_KEY_ID?: string;
+  /** Backblaze B2 application key (Worker secret) */
+  B2_APPLICATION_KEY?: string;
   APP_DOMAIN: string;
   AUTH_HUB_URL: string;
   API_DOMAIN: string;
