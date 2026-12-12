@@ -71,9 +71,8 @@ TURNSTILE_REQUIRED = "true"
 #
 # Fill these from Backblaze Dashboard -> Buckets -> <bucket> -> Endpoint:
 B2_BUCKET = "bansify"
-# Example values, replace with your own endpoint and region:
-#   B2_ENDPOINT = "s3.us-east-005.backblazeb2.com"
-#   B2_REGION   = "us-east-005"
+B2_ENDPOINT = "s3.eu-central-003.backblazeb2.com"
+B2_REGION = "eu-central-003"
 # B2_KEY_ID and B2_APPLICATION_KEY are Worker secrets:
 #   npx wrangler secret put B2_KEY_ID
 #   npx wrangler secret put B2_APPLICATION_KEY
