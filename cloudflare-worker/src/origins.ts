@@ -32,8 +32,7 @@ export function isTrustedOrigin(
   const domain = (env.APP_DOMAIN || '').trim().toLowerCase();
   // Explicit, audited first-party services. Unknown or nested siblings are not trusted.
   const services = ['', 'www', 'accounts', 'api', 'mail', 'meet', 'drive', 'notes', 'calendar',
-    'contacts', 'store', 'storeconsole', 'storeadmin',
-    'store', 'storeconsole', 'storeadmin', 'storeapp'];
+    'contacts', 'pay', 'ai', 'browser', 'store', 'storeconsole', 'storeadmin', 'storeapp'];
   return !!domain && !parsed.port && services.some(service =>
     parsed.origin === `https://${service ? service + '.' : ''}${domain}`);
 }
