@@ -1,7 +1,7 @@
 import { sessionResponse } from '../sso-policy.ts';
 /**
  * =============================================================================
- * AUTH DISCOVERY & REGISTRATION ROUTES — `/auth/check-*` & `/auth/signup`
+ * AUTH DISCOVERY & REGISTRATION ROUTES - `/auth/check-*` & `/auth/signup`
  * =============================================================================
  */
 

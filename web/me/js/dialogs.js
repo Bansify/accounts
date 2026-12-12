@@ -1,6 +1,6 @@
 /**
  * =============================================================================
- * /me — DIALOGS (Core Modal Shell + Personal & Contact Info Modals)
+ * /me - DIALOGS (Core Modal Shell + Personal & Contact Info Modals)
  * =============================================================================
  * Security/account-lifecycle modals (photo upload, password change, delete
  * account) live in `./dialogs-security.js` and are re-exported seamlessly here.

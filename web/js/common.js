@@ -5,7 +5,7 @@ if (typeof document !== 'undefined') {
 }
 /**
  * =============================================================================
- * COMMON HELPERS — shared UI + Google-style `authuser` auth logic
+ * COMMON HELPERS - shared UI + Google-style `authuser` auth logic
  * =============================================================================
  */
 
@@ -170,7 +170,7 @@ export function formatBytes(bytes) {
 }
 
 export function formatDate(iso) {
-  if (!iso) return '—';
+  if (!iso) return '-';
   try {
     return new Date(iso).toLocaleString('en-IN', {
       day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit',

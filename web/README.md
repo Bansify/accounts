@@ -1,4 +1,4 @@
-# 🌐 web/ — Bansify Accounts Modular Frontend
+# 🌐 web/ - Bansify Accounts Modular Frontend
 
 Static Vanilla HTML + Modular CSS + Native ES Modules (zero framework overhead). Cloudflare Pages serves `web/` directly alongside `web/_headers` (`Cache-Control: public, max-age=0, must-revalidate` so HTML/JS/CSS stay 100% version-synced on reload).
 
@@ -38,6 +38,6 @@ updated HTML and bundles together. Old unused `js/signin.js`, `js/signup.js` and
 `tools/bundle-css.js` regenerates them for compatible cached/static entrypoints.
 
 ## Mandatory Frontend Rules (`AGENTS.md`)
-- **Rule #8 (`<= 500` lines/file):** Keep every HTML, CSS, and JS file `<= 500` lines (`500–800` max). Split large files into clean ES/CSS modules without changing visuals or behavior.
+- **Rule #8 (`<= 500` lines/file):** Keep every HTML, CSS, and JS file `<= 500` lines (`500-800` max). Split large files into clean ES/CSS modules without changing visuals or behavior.
 - **Verify Exports & Cascade (`npm run build && npm test`):** Never remove or rename an exported JS function without checking all `import { ... }` callers across `web/**` (`tests/frontend-and-filesize.test.mjs` enforces this automatically).
 - **Zero Client Storage Tokens:** Never store session/OAuth tokens in `localStorage` or `sessionStorage` (only `bansify-theme` and `bs-shell-collapsed` are permitted).

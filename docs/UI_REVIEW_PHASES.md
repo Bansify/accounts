@@ -9,7 +9,7 @@ Its single in-memory display state is shared by the review process. Sign-out res
 the displayed sign-in flag; restarting resets fictional edits as well. It is not authentication, account isolation or a production test.
 Real Cloudflare authentication/provider/security verification remains a separate pilot.
 
-## Initial twelve — implemented, awaiting owner visual review
+## Initial twelve - implemented, awaiting owner visual review
 
 **Backlog IDs:** 1, 2, 3, 9, 11, 13, 21, 26, 31, 52, 54, 99.
 
@@ -31,13 +31,13 @@ Real Cloudflare authentication/provider/security verification remains a separate
 99. Failed activity/authorization requests show an error and Retry instead of empty data.
 
 The original remaining **98** recommendations are allocated below exactly once.
-The owner approved Phases 1–2 together, then explicitly approved **Phases 3, 4 and 5
+The owner approved Phases 1-2 together, then explicitly approved **Phases 3, 4 and 5
 together** on 2026-11-06. All five UI phases are now implemented: **110/110 review
 IDs addressed**, including the initial twelve. Stop for owner visual review. This is
 completion of the scoped UI recommendations, not production deployment, a security
 certification, guaranteed service availability or a complete accessibility audit.
 
-## Phase 1 — Visual hierarchy, Home and mobile polish (20) — implemented
+## Phase 1 - Visual hierarchy, Home and mobile polish (20) - implemented
 
 **Backlog IDs:** 4, 5, 6, 7, 8, 10, 12, 14, 15, 16, 17, 18, 19, 20, 32, 37, 38, 39, 40, 48.
 
@@ -49,7 +49,7 @@ certification, guaranteed service availability or a complete accessibility audit
 Review gate: inspect all sections at desktop/mobile widths and both themes, including
 long names/emails and zero-storage fixtures. Preserve the approved form dimensions.
 
-## Phase 2 — Navigation, profile clarity and drawer behavior (20) — implemented
+## Phase 2 - Navigation, profile clarity and drawer behavior (20) - implemented
 
 **Backlog IDs:** 22, 23, 24, 25, 27, 28, 29, 30, 33, 34, 35, 41, 42, 43, 44, 45, 46, 47, 49, 50.
 
@@ -62,7 +62,7 @@ long names/emails and zero-storage fixtures. Preserve the approved form dimensio
 Review gate: keyboard navigation, account-preserving links, search destinations,
 reload/Back/Forward and profile dialogs. Never display privacy controls without real support.
 
-### Combined Phase 1–2 implementation and verification
+### Combined Phase 1-2 implementation and verification
 
 - Page-scoped CSS refines type hierarchy, readable secondary text, card shapes,
   reading width, spacing, long-value wrapping, 48px targets and mobile density.
@@ -106,7 +106,7 @@ reload/Back/Forward and profile dialogs. Never display privacy controls without 
   authentication cookies or preview strip in the checked visual flows. This does not
   certify production authentication, provider behavior or a complete accessibility audit.
 
-## Phase 3 — Security methods, recovery and safe dialogs (20) — implemented
+## Phase 3 - Security methods, recovery and safe dialogs (20) - implemented
 
 **Backlog IDs:** 51, 53, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 101, 102.
 
@@ -120,7 +120,7 @@ reload/Back/Forward and profile dialogs. Never display privacy controls without 
 Review gate: visual states first; real ownership/MFA/revocation/provider behavior separately
 in the authorized Cloudflare pilot. Do not treat a fixture as proof of account security.
 
-## Phase 4 — Sessions, activity, connected apps and data privacy (20) — implemented
+## Phase 4 - Sessions, activity, connected apps and data privacy (20) - implemented
 
 **Backlog IDs:** 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90.
 
@@ -133,7 +133,7 @@ in the authorized Cloudflare pilot. Do not treat a fixture as proof of account s
 Review gate: empty/error/populated histories, connected-app distinctions and precise
 privacy/destructive-action language. Backend-dependent metadata must be real or unavailable.
 
-## Phase 5 — Forms, accessibility and reliability hardening (18) — implemented
+## Phase 5 - Forms, accessibility and reliability hardening (18) - implemented
 
 **Backlog IDs:** 36, 91, 92, 93, 94, 95, 96, 97, 98, 100, 103, 104, 105, 106, 107, 108, 109, 110.
 
@@ -148,7 +148,7 @@ Review gate: keyboard/screen-reader-oriented checks, narrow/zoomed layouts, inte
 requests, repeated submissions and switching-account races. Final production validation
 remains separate from the visual simulator.
 
-## Combined Phase 3–5 implementation and acceptance
+## Combined Phase 3-5 implementation and acceptance
 
 ### Security methods and dialogs
 
@@ -157,7 +157,7 @@ remains separate from the visual simulator.
   remain distinct. Recovery readiness does not imply that a user has a usable saved copy.
 - Current sessions are prominent and ordered first. Single/bulk sign-out requires an
   account-specific confirmation explaining retained current-session/other-account access.
-- Password copy follows the existing 8–128-character policy without strength/complexity
+- Password copy follows the existing 8-128-character policy without strength/complexity
   pressure. Server password/Google/MFA, stable-subject, last-method and revocation guards
   are unchanged. Google availability and passkey support/limits have explicit explanations.
 - Google/passkey setup describes stages and cancellation, includes current counts and

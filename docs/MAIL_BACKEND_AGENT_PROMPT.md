@@ -83,7 +83,7 @@ PR #17 (`krinry:rename-app-to-bansify`) performed a blind search-and-replace of 
        request.headers.get('x-bansify-authuser') ?? request.headers.get('x-gothwad-authuser')
      );
      ```
-   - In `worker/src/session.ts` (`resolveCookie`) and `worker/src/accounts.ts` (`callAccounts`), keep setting `headers['x-bansify-authuser'] = selector` AND also set `headers['x-gothwad-authuser'] = selector` (or ensure tests and upstream `Bansify/accounts` both receive the header they expect — note that `worker/test/*.test.ts` inspects `s.headers.get('x-bansify-authuser')`, while `Bansify/accounts` accepts both `X-Gothwad-Authuser` and `X-Bansify-Authuser`!). Setting both `headers['x-bansify-authuser'] = selector` and `headers['x-gothwad-authuser'] = selector` satisfies both existing unit tests and `Bansify/accounts`.
+   - In `worker/src/session.ts` (`resolveCookie`) and `worker/src/accounts.ts` (`callAccounts`), keep setting `headers['x-bansify-authuser'] = selector` AND also set `headers['x-gothwad-authuser'] = selector` (or ensure tests and upstream `Bansify/accounts` both receive the header they expect - note that `worker/test/*.test.ts` inspects `s.headers.get('x-bansify-authuser')`, while `Bansify/accounts` accepts both `X-Gothwad-Authuser` and `X-Bansify-Authuser`!). Setting both `headers['x-bansify-authuser'] = selector` and `headers['x-gothwad-authuser'] = selector` satisfies both existing unit tests and `Bansify/accounts`.
 3. **OAuth Client ID (`worker/src/session.ts`)**:
    - Keep `export const MAIL_OAUTH_CLIENT_ID = 'bansify-mail';` AND define:
      ```ts
@@ -120,7 +120,7 @@ PR #17 (`krinry:rename-app-to-bansify`) performed a blind search-and-replace of 
    - Update user-visible labels in the stub (`aria-label="Bansify Account menu"`, `Manage your Bansify Account`, `Bansify Accounts • local widget stub`).
    - Export both `export const BansifyAccountMenu = new Controller();` and `export const GothwadAccountMenu = BansifyAccountMenu;`, and set both `globalThis.window.BansifyAccountMenu` and `globalThis.window.GothwadAccountMenu`.
 3. **`tools/dev-server.mjs`**:
-   - Rewrite the top comment block (lines 1–19) in 100% pure English.
+   - Rewrite the top comment block (lines 1-19) in 100% pure English.
    - Update default `APP_DOMAIN` to `'bansify.com'` and `AUTH_HUB_URL` to `'https://api.bansify.com'`.
    - Accept both `bansify_active=` and `gothwad_active=` cookies (`/(?:bansify|gothwad)_active=([a-f])/.exec(cookie || '')`), set both `bansify_active=${account.id}` and `gothwad_active=${account.id}` in `Set-Cookie`, accept both `bansify_at=good` and `gothwad_at=good` (and `bansify_at=no_username` / `gothwad_at=no_username`), and read `headers.get('x-bansify-authuser') || headers.get('x-gothwad-authuser')`.
    - Update seeded sample messages from `Gothwad Mail` / `gothwadtech.com` to `Bansify Mail` / `bansify.com`.
@@ -151,7 +151,7 @@ PR #17 (`krinry:rename-app-to-bansify`) performed a blind search-and-replace of 
    MAIN_SHA=$(gh api repos/Bansify/mail/commits/main --jq '.sha')
    gh api "repos/Bansify/mail/commits/$MAIN_SHA/check-runs" --jq '.check_runs[] | {name, status, conclusion, started_at, completed_at, details_url}'
    ```
-   Wait 20–30 seconds if needed and report whether `Cloudflare Pages` (`gtwdmail`) and `Workers Builds: mail` triggered and succeeded on `main` (if they did not trigger on `Bansify/mail`, explain that the Cloudflare GitHub integration is still linked to the old `GothwadTech/mail` repository and needs to be reconnected using the steps below).
+   Wait 20-30 seconds if needed and report whether `Cloudflare Pages` (`gtwdmail`) and `Workers Builds: mail` triggered and succeeded on `main` (if they did not trigger on `Bansify/mail`, explain that the Cloudflare GitHub integration is still linked to the old `GothwadTech/mail` repository and needs to be reconnected using the steps below).
 
 ---
 
@@ -159,10 +159,10 @@ PR #17 (`krinry:rename-app-to-bansify`) performed a blind search-and-replace of 
 
 In your final reply to the user (written in 100% pure English), after summarizing the merged PR and check-run results, **you MUST include a complete, click-by-click Cloudflare Dashboard & Resend setup guide** with every click and exact value explained in detail:
 
-1. **Step 1 — Reconnect Cloudflare Pages (`gtwdmail`) to `Bansify/mail` & Attach `mail.bansify.com`:**
+1. **Step 1 - Reconnect Cloudflare Pages (`gtwdmail`) to `Bansify/mail` & Attach `mail.bansify.com`:**
    - **Workers & Pages** -> **`gtwdmail`** (Pages project) -> **Settings** -> **Build** -> **Git Repository** -> **Disconnect**, then **Connect to Git** -> Organization **`Bansify`**, Repository **`mail`**, Production branch **`main`**, Build command `npm run build`, Build output directory `dist` -> **Save and Deploy**.
    - **Custom domains** tab -> **Set up a custom domain** -> enter `mail.bansify.com` -> **Continue** -> **Activate domain** (and remove `mail.gothwadtech.com` once active).
-2. **Step 2 — Reconnect Cloudflare Worker (`mail`) to `Bansify/mail` & Add Route `mail.bansify.com/api/*`:**
+2. **Step 2 - Reconnect Cloudflare Worker (`mail`) to `Bansify/mail` & Add Route `mail.bansify.com/api/*`:**
    - **Workers & Pages** -> **`mail`** (Worker) -> **Settings** -> **Build** -> **Git Repository** -> reconnect to **`Bansify/mail`** (`main`).
    - In **Build configuration**, click **Edit** (pencil icon) and verify:
      - **Root directory**: `/`
@@ -173,14 +173,14 @@ In your final reply to the user (written in 100% pure English), after summarizin
      - **Zone**: `bansify.com`
      - **Route**: `mail.bansify.com/api/*`
      - Click **Add route**.
-3. **Step 3 — Configure Cloudflare Email Routing (`*@bansify.com` -> `mail` Worker) for Inbound Emails:**
+3. **Step 3 - Configure Cloudflare Email Routing (`*@bansify.com` -> `mail` Worker) for Inbound Emails:**
    - In the Cloudflare left sidebar, click **Websites** -> select **`bansify.com`** -> click **Email** -> **Email Routing** in the left menu.
    - If Email Routing is not enabled yet on `bansify.com`, click **Get started** / **Enable Email Routing** -> **Add records and enable** (adds the Cloudflare MX and SPF DNS records automatically).
    - Open the **Routing rules** tab -> under **Catch-all address**, click **Edit**:
      - **Action**: select **Send to a Worker**
      - **Destination**: select **`mail`**
      - Toggle the Catch-all status switch to **Active** (Enabled) and click **Save**.
-4. **Step 4 — Verify `mail` Worker Variables & Secrets:**
+4. **Step 4 - Verify `mail` Worker Variables & Secrets:**
    - Open **Workers & Pages** -> **`mail`** -> **Settings** -> **Variables and Secrets**:
      - Confirm plain-text variables match `worker/wrangler.toml`:
        - `APP_DOMAIN` = `bansify.com`
@@ -190,10 +190,10 @@ In your final reply to the user (written in 100% pure English), after summarizin
      - Confirm encrypted **Secrets** are present:
        - `ACCOUNTS_INTERNAL_TOKEN`: must have the exact same secret value as `MAIL_INTERNAL_TOKEN` on the `accounts` Worker.
        - `RESEND_API_KEY`: your Resend API key (`re_...`) for sending outbound emails.
-5. **Step 5 — Verify `bansify.com` in Resend for Outbound Emails (`username@bansify.com`):**
+5. **Step 5 - Verify `bansify.com` in Resend for Outbound Emails (`username@bansify.com`):**
    - Open **https://resend.com/domains** -> click **+ Add Domain**:
      - **Name**: `bansify.com` (the root domain, because Mail sends from `username@bansify.com`, whereas Accounts uses `noreply.bansify.com`)
      - Click **Add** -> **Sign in to Cloudflare** (or copy the DKIM/SPF TXT records into Cloudflare DNS for `bansify.com`, keeping **Proxy status: DNS only**) -> click **Verify DNS Records**.
-6. **Step 6 — Final Live Verification:**
+6. **Step 6 - Final Live Verification:**
    - Open `https://mail.bansify.com/api/health` and confirm it returns `{"ok":true,"service":"bansify-mail","engine":"cloudflare-d1-native","environment":"production",...}` with all `configured` flags `true`.
    - Open `https://mail.bansify.com` in the browser and test signing in, switching accounts, sending an email, and receiving an email to `<username>@bansify.com`.

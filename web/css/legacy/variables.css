@@ -1,12 +1,12 @@
 /* =============================================================================
-   BANSIFY ACCOUNTS — LEGACY VARIABLES & EXPRESSIVE TOKENS
+   BANSIFY ACCOUNTS - LEGACY VARIABLES & EXPRESSIVE TOKENS
    Generated automatically from modular CSS files. Do not add @import chains here.
    ============================================================================= */
 
 @import url('https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Source+Code+Pro:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap');
 
 :root {
-  /* Dark Theme (Default) — Expressive Midnight Violet */
+  /* Dark Theme (Default) - Expressive Midnight Violet */
   --bg: #121118;
   --bg-panel: #201e28;
   --bg-elevated: #2a2833;
@@ -28,7 +28,7 @@
   --text-muted: #c7c4d3;
   --text-faint: #918e9e;
 
-  /* Brand accent — Expressive Indigo Violet */
+  /* Brand accent - Expressive Indigo Violet */
   --accent: #c2c0ff;
   --accent-hover: #d6d4ff;
   --accent-soft: rgba(194, 192, 255, 0.14);
@@ -68,7 +68,7 @@
   --mono: 'Source Code Pro', ui-monospace, 'SF Mono', Menlo, monospace;
 }
 
-/* Light Theme support — Expressive Tinted Lavender Surface */
+/* Light Theme support - Expressive Tinted Lavender Surface */
 @media (prefers-color-scheme: light) {
   :root:not([data-theme='dark']) {
     --bg: #f7f5fa;

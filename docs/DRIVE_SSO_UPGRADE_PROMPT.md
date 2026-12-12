@@ -1,4 +1,4 @@
-# 🚀 Master Prompt for `Bansify/drive` — Bansify Drive v4.0 (Silent `.bansify.com` SSO + Universal Google Account Switcher + AES-256-GCM Encrypted Cloudflare D1 Cross-Device Vault + `<= 500` Line Modular Upgrade)
+# 🚀 Master Prompt for `Bansify/drive` - Bansify Drive v4.0 (Silent `.bansify.com` SSO + Universal Google Account Switcher + AES-256-GCM Encrypted Cloudflare D1 Cross-Device Vault + `<= 500` Line Modular Upgrade)
 
 > **2026-10-24 follow-up:** This original upgrade brief is historical. For current
 > startup, vault-recovery, and account-isolation repairs, use
@@ -10,22 +10,22 @@ You are an autonomous Principal Distributed-Systems, Security & Full-Stack Archi
 
 ---
 
-## ⚠️ 0. CRITICAL STANDING MANDATES — READ EVERY SINGLE RULE FIRST!
+## ⚠️ 0. CRITICAL STANDING MANDATES - READ EVERY SINGLE RULE FIRST!
 
-1. **RULE #0 — 100% PURE ENGLISH ONLY EVERYWHERE (`ZERO HINDI / HINGLISH`):**
+1. **RULE #0 - 100% PURE ENGLISH ONLY EVERYWHERE (`ZERO HINDI / HINGLISH`):**
    - Every single UI label, button, modal, empty state, error message, code comment, SQL comment, test, Markdown document (`README.md`, `AGENTS.md`, `TASK.md`, `PLAN.md`, `HANDOVER.md`), AND your chat communication MUST be written in **100% pure, crisp, idiomatic English ONLY**.
    - **NEVER mix Hindi or Hinglish anywhere** (even if the user writes casually in Hinglish in chat), and enforce this permanently via an automated test gate!
-2. **ZERO BLIND TRUST — PERFORM YOUR OWN 100% LIVE CODE AUDIT FIRST:**
+2. **ZERO BLIND TRUST - PERFORM YOUR OWN 100% LIVE CODE AUDIT FIRST:**
    - Do **NOT** blindly trust this brief. Before modifying any file, **inspect every live file yourself** in:
      1. **`Bansify/drive`** (`package.json`, `vite.config.ts`, `index.html`, `metadata.json`, `public/*`, `src/config/telegram.ts`, `src/lib/*`, `src/hooks/*`, `src/components/**`, `src/App.tsx`, `src/index.css`).
      2. **Live `Bansify/accounts` (`main` branch)** (`git clone --depth=1 https://github.com/Bansify/accounts.git /tmp/ref-accounts` and clean up `/tmp/ref-accounts` after inspecting): specifically read **`web/widget/account-menu.js`**, **`web/widget/account-menu-styles.js`**, **`cloudflare-worker/src/http.ts`**, **`cloudflare-worker/src/browser-slots.ts`**, and **`docs/MAIL_INTERNAL.md`** so your SSO cookie forwarding, `X-Gothwad-Authuser` multi-account slot handling (`0..5`), and `window.GothwadAccountMenu.open(state, opts)` integration match production **100% verbatim**!
-3. **FULL ENGINEERING AUTONOMY — BUILD WHATEVER SOLUTION IS GENUINELY BEST:**
+3. **FULL ENGINEERING AUTONOMY - BUILD WHATEVER SOLUTION IS GENUINELY BEST:**
    - Think from first principles, find every edge case across mobile/desktop, multi-tab `/u/0..5` switching, Service Worker media streaming (`sw.js`), public share links, and Telegram reconnects, and build the cleanest, fastest, safest architecture possible.
 4. **ZERO CREDIT CARD / ZERO CLOUDFLARE R2 / ZERO SUPABASE:**
    - Strictly **0 paid or card-gated services** (NEVER use Cloudflare R2 or Supabase).
    - File bytes flow **100% serverless browser ↔ Telegram Datacenters (`@mtcute/web` MTProto)** (`$0` storage & bandwidth, unlimited files up to `2 GB` per file!).
    - Account identity, encrypted per-account MTProto session vault (`~350 B`/user), folder cache metadata, and clean short share links run on **Cloudflare Workers (`drive`) + Cloudflare D1 (`database_name = "drive"`, `database_id = "dfefd813-244a-47f1-8f5a-8d5c15ba3162"`)**!
-5. **RULE #8 — STRICT `<= 500` LINES PER FILE ACROSS 100% OF FILES:**
+5. **RULE #8 - STRICT `<= 500` LINES PER FILE ACROSS 100% OF FILES:**
    - **Every single file in `Bansify/drive`** (`.ts`, `.tsx`, `.js`, `.mjs`, `.css`, `.sql`, `.toml`, `.md`) MUST be strictly **`<= 500` lines**, verified automatically by `npm test`, with **ZERO broken features or regressions**!
    - Right now `Bansify/drive` has **8 oversized files over 500 lines** (`src/components/drive/PreviewModal.tsx` `2376L`, `src/lib/downloader.ts` `1698L`, `src/components/drive/Dashboard.tsx` `1182L`, `src/App.tsx` `1020L`, `src/index.css` `954L`, `src/hooks/useFiles.ts` `860L`, `src/lib/radar.ts` `552L`, `src/components/drive/FileGrid.tsx` `522L`). Split all of them cleanly into focused, well-typed modules (`<= 500` lines each) preserving 100% of streaming video/audio playback, PDF/Office/EPUB/image previews, chunked uploads, batch ZIP downloads, folder topics, and public sharing!
 6. **DOMAIN-AGNOSTIC SINGLE CONFIG POINT (`src/config/brand.ts` + `worker/wrangler.toml`):**
@@ -66,7 +66,7 @@ ACCOUNTS_WEB_URL = "https://accounts.bansify.com"
 - Tables to include:
   1. `drive_vaults`:
      - `user_id TEXT PRIMARY KEY` (Bansify Account UUID from `api.<domain>/api/auth/me`)
-     - `username TEXT NOT NULL` (pure lowercase username — zero hardcoded email columns!)
+     - `username TEXT NOT NULL` (pure lowercase username - zero hardcoded email columns!)
      - `encrypted_session TEXT` (`AES-256-GCM` ciphertext of `@mtcute/web` `exportSession()`, NEVER stored in plaintext!)
      - `session_iv TEXT` (96-bit base64 IV)
      - `key_version INTEGER NOT NULL DEFAULT 1`
@@ -100,15 +100,15 @@ ACCOUNTS_WEB_URL = "https://accounts.bansify.com"
 
 ## 🎨 2. GOOGLE-DRIVE-GRADE UX, AUTOMATIC SILENT SSO & UNIVERSAL ACCOUNT SWITCHER
 
-1. **Zero `"Sign in with..."` Consent Screens — Automatic Silent `.bansify.com` SSO:**
+1. **Zero `"Sign in with..."` Consent Screens - Automatic Silent `.bansify.com` SSO:**
    - On page load (`/`, `/u/0/`, `/u/1/`, `?authuser=0..5`, `/s/:shareId`), query `/api/me` with automatic direct browser CORS fallback to `https://api.<domain>/api/auth/me` (`credentials: 'include'`, `X-Gothwad-Authuser`).
    - **Public Share Links (`/s/:shareId` or `?share=...`):** Render cleanly immediately even if the visitor is signed out!
    - **Signed-Out Visitor on `/`:** Render a crisp, fast **Bansify Drive** landing/sign-in state with a clean Google-style **`Sign in`** button pointing directly to `https://accounts.<domain>/signin?next=${encodeURIComponent(window.location.href)}` (and header **`Sign in`** pill).
 2. **One-Time Cloud Vault Activation + Instant Cross-Device Auto-Connect:**
    - Once signed into a Bansify Account (`e.g. pawan@bansify.com`):
-     - **If `GET /api/drive/vault` already has a saved session:** Automatically hydrate `@mtcute/web` `MemoryStorage` in memory (`ZERO` raw `tgcd_session` left in `localStorage`!), paint cached `folders` immediately in `< 30ms` while MTProto connects in the background, and sync live files automatically — **ZERO phone/OTP prompts across any laptop, phone, or browser ever again!**
+     - **If `GET /api/drive/vault` already has a saved session:** Automatically hydrate `@mtcute/web` `MemoryStorage` in memory (`ZERO` raw `tgcd_session` left in `localStorage`!), paint cached `folders` immediately in `< 30ms` while MTProto connects in the background, and sync live files automatically - **ZERO phone/OTP prompts across any laptop, phone, or browser ever again!**
      - **If `GET /api/drive/vault` is empty, check legacy `localStorage.getItem("tgcd_session")` once:** If a valid local session already exists in this browser, offer a **1-click `"Link Existing Drive Session to @username"`** (or auto-migrate on first connect), upload encrypted to D1, and scrub raw session secrets from `localStorage`!
-     - **Brand-New Gothwad User:** Show a clean, welcoming step inside the authenticated shell: **"Hi Pawan — Connect your unlimited cloud storage engine once"** (`Phone -> Code -> Optional 2FA`), saving straight to `PUT /api/drive/vault` on completion!
+     - **Brand-New Gothwad User:** Show a clean, welcoming step inside the authenticated shell: **"Hi Pawan - Connect your unlimited cloud storage engine once"** (`Phone -> Code -> Optional 2FA`), saving straight to `PUT /api/drive/vault` on completion!
 3. **Central Universal Google-Style Account Switcher (`https://accounts.<domain>/widget/account-menu.js`):**
    - Preload `${accountsWebOrigin}/widget/account-menu.js` (`window.GothwadAccountMenu`) on boot so clicking the top-right profile photo opens in **`0ms`**.
    - Pass `user`, `accounts` (all real `avatarUrl` photos across slots `0..5`), `activeId`, `authuser`, `theme`, `anchorEl`, `nextUrl`, `manageAccountHref`, `accountHref: (a) => "/u/" + a.authuser + "/"`, `onSwitchAccount`, `onSignOutAccount`, and `onSignOutAll` (plus an optional `extraActions` item `"Storage engine settings"` opening Drive's `SettingsModal`).

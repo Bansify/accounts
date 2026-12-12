@@ -1,5 +1,5 @@
 /* =============================================================================
-   BANSIFY DESIGN SYSTEM — BASE, LAYOUT & COMMON COMPONENTS
+   BANSIFY DESIGN SYSTEM - BASE, LAYOUT & COMMON COMPONENTS
    Expressive Material You surfaces, typography, and pill/rounded controls.
    ============================================================================= */
 
@@ -37,7 +37,7 @@ img { max-width: 100%; }
   border-radius: 6px;
 }
 
-/* Local SVG icon slot (.msym — hydrated by /js/icons.js with zero FOUC) */
+/* Local SVG icon slot (.msym - hydrated by /js/icons.js with zero FOUC) */
 .msym {
   font-family: inherit;
   font-weight: normal;
@@ -92,7 +92,7 @@ img { max-width: 100%; }
 }
 
 /* ------------------------------------------------------------- buttons */
-/* Pill buttons — filled (primary), tonal, text, and danger variants */
+/* Pill buttons - filled (primary), tonal, text, and danger variants */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -128,7 +128,7 @@ img { max-width: 100%; }
 }
 .btn-tonal:hover:not(:disabled) { background: var(--accent-border); }
 
-/* Text button — transparent background with accent label */
+/* Text button - transparent background with accent label */
 .btn-text {
   background: transparent;
   color: var(--accent);

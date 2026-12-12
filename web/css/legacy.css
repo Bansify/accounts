@@ -1,4 +1,4 @@
-/* Frozen legacy snapshot fallback entrypoint — primary pages link modules directly in <head> */
+/* Frozen legacy snapshot fallback entrypoint - primary pages link modules directly in <head> */
 @import url('./legacy/variables.css');
 @import url('./legacy/base.css');
 @import url('./legacy/components.css');

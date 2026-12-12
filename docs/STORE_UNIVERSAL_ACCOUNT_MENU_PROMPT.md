@@ -1,25 +1,25 @@
-# 🚀 Master Prompt for `Bansify/store` — Automatic Silent SSO + Universal Google Account Switcher (Zero `"Sign in with..."` on Web!)
+# 🚀 Master Prompt for `Bansify/store` - Automatic Silent SSO + Universal Google Account Switcher (Zero `"Sign in with..."` on Web!)
 
 You are an autonomous Principal Full-Stack & Cloudflare Edge Architect working inside **`Bansify/store`**.
 
-**STRICT LANGUAGE MANDATE (`RULE #0 — 100% PURE ENGLISH ONLY EVERYWHERE`):**
+**STRICT LANGUAGE MANDATE (`RULE #0 - 100% PURE ENGLISH ONLY EVERYWHERE`):**
 - Every single UI string, button, modal, toast, error message, TypeScript/CSS/SQL comment, test, Markdown document (`README.md`, `TASK.md`, `HANDOVER.md`, `PLAN.md`, `AGENTS.md`), AND chat explanation MUST be written in **100% pure, idiomatic English ONLY**.
-- **NEVER write a single word of Hindi or Hinglish anywhere** — even if the user writes a quick message in casual Hinglish in chat! Also scan the entire `Bansify/store` repository (`src/**`, `shared/**`, `worker/**`, `sql/**`, `tests/**`, `*.md`, `docs/*.md`) and rewrite any leftover Hindi/Hinglish text into pure English, enforced by an automated hygiene test.
+- **NEVER write a single word of Hindi or Hinglish anywhere** - even if the user writes a quick message in casual Hinglish in chat! Also scan the entire `Bansify/store` repository (`src/**`, `shared/**`, `worker/**`, `sql/**`, `tests/**`, `*.md`, `docs/*.md`) and rewrite any leftover Hindi/Hinglish text into pure English, enforced by an automated hygiene test.
 
 ---
 
-## ⚠️ 0. CRITICAL MANDATE — DO NOT BLINDLY TRUST THIS PROMPT! AUDIT & BUILD WHAT IS BEST!
+## ⚠️ 0. CRITICAL MANDATE - DO NOT BLINDLY TRUST THIS PROMPT! AUDIT & BUILD WHAT IS BEST!
 
-1. **Zero Blind Trust — Perform Your Own Full Live Code Audit First:**
-   - Treat this document as an engineering starting brief — **NOT blind dogma**. Before changing code, **inspect EVERY relevant file yourself** in:
+1. **Zero Blind Trust - Perform Your Own Full Live Code Audit First:**
+   - Treat this document as an engineering starting brief - **NOT blind dogma**. Before changing code, **inspect EVERY relevant file yourself** in:
      1. **`Bansify/store`** (`worker/wrangler.toml`, `worker/src/*`, `shared/brand.ts`, `src/lib/auth.ts`, `src/lib/api.ts`, `src/lib/config.ts`, `src/lib/AppContext.tsx`, `src/shared/AccountMenu.tsx`, `src/store/*`, `src/console/*`, `src/admin/*`, `src/landing/*`, tests, and all `.md` files).
      2. **Live `Bansify/accounts` (`main` branch)** (`gh api` / `git clone --depth=1`): specifically **`web/widget/account-menu.js`**, **`web/widget/account-menu-styles.js`**, **`cloudflare-worker/src/http.ts`**, and **`cloudflare-worker/src/browser-slots.ts`**.
      3. **Live `Bansify/storeapp`** (`StoreApi.kt`, `StoreModels.kt`): confirm Android native app OAuth PKCE + `Authorization: Bearer <token>` routes stay **100% untouched & compatible**!
-2. **Full Engineering Autonomy — Give Your 100% Best Effort:**
-   - Think critically! If you discover additional reasons why auto-login failed, edge cases across the 4 web surfaces (`store`, `storeconsole`, `storeadmin`, `storeapp`), CORS issues, or UX rough edges — **fix all of them cleanly and implement whatever is genuinely best**.
+2. **Full Engineering Autonomy - Give Your 100% Best Effort:**
+   - Think critically! If you discover additional reasons why auto-login failed, edge cases across the 4 web surfaces (`store`, `storeconsole`, `storeadmin`, `storeapp`), CORS issues, or UX rough edges - **fix all of them cleanly and implement whatever is genuinely best**.
 3. **Hard Ecosystem Rules (Never Violate):**
-   - **ZERO Credit Card / ZERO R2 / ZERO Supabase / ZERO ImgBB** — keep live Cloudflare D1 (`database_name = "store"`, `database_id = "a3dc3e71-cf89-4e0a-89d1-693fcf6f227a"`) + `store_images` D1 `BLOB` + `caches.default` + `Bansify/storefiles` 100% intact!
-   - **Domain-agnostic (`shared/brand.ts` / `APP_DOMAIN` — never hardcode domains outside config defaults).**
+   - **ZERO Credit Card / ZERO R2 / ZERO Supabase / ZERO ImgBB** - keep live Cloudflare D1 (`database_name = "store"`, `database_id = "a3dc3e71-cf89-4e0a-89d1-693fcf6f227a"`) + `store_images` D1 `BLOB` + `caches.default` + `Bansify/storefiles` 100% intact!
+   - **Domain-agnostic (`shared/brand.ts` / `APP_DOMAIN` - never hardcode domains outside config defaults).**
    - **Zero tokens in `localStorage` or `sessionStorage` on web.**
    - **Every single file across the entire repository strictly `<= 500` lines.**
    - **Keep all docs (`README.md`, `TASK.md`, `HANDOVER.md`, `PLAN.md`, `sql/README.md`) 100% clean, accurate, and up to date.**
@@ -28,8 +28,8 @@ You are an autonomous Principal Full-Stack & Cloudflare Edge Architect working i
 
 ## 🔥 1. TWO EXACT PRODUCTION PROBLEMS WE ARE SOLVING RIGHT NOW
 
-### Problem #1 — User Had to Click `"Sign in with Bansify"` Instead of Automatic Silent Login!
-On Google (`Play Store`, `Google Play Console`, `Gmail`, `Notes`, `Firebase Console`), if a user is ALREADY signed in on `.google.com`, opening Play Store or Play Console **logs them in AUTOMATICALLY on page load with ZERO clicks**, and if signed out, shows a simple first-party **`Sign in`** button that goes straight to `accounts.<domain>/signin?next=<current_url>` — **NEVER a third-party OAuth consent screen (`"Allow Bansify Store to access your account"`)!**
+### Problem #1 - User Had to Click `"Sign in with Bansify"` Instead of Automatic Silent Login!
+On Google (`Play Store`, `Google Play Console`, `Gmail`, `Notes`, `Firebase Console`), if a user is ALREADY signed in on `.google.com`, opening Play Store or Play Console **logs them in AUTOMATICALLY on page load with ZERO clicks**, and if signed out, shows a simple first-party **`Sign in`** button that goes straight to `accounts.<domain>/signin?next=<current_url>` - **NEVER a third-party OAuth consent screen (`"Allow Bansify Store to access your account"`)!**
 
 **Why `Bansify/store` failed to auto-sign-in & showed `"Sign in with..."`:**
 1. **`worker/wrangler.toml` Missing Active `routes = [...]` Declaration:**
@@ -40,7 +40,7 @@ On Google (`Play Store`, `Google Play Console`, `Gmail`, `Notes`, `Firebase Cons
    - Update web session hydration (`src/lib/api.ts` / `src/lib/auth.ts` / `src/lib/AppContext.tsx`) so:
      - Even if `/api/me` is still booting or unreachable, direct browser `fetch(`${AUTH_BASE}/api/auth/me`, { credentials: 'include', headers: authHeaders() })` ** IMMEDIATELY resolves `{ user, activeId, authuser, accounts }` silently on page load across ALL 4 websites (`store`, `storeconsole`, `storeadmin`, `storeapp`) with ZERO clicks!**
      - `/api/me` still enriches `isAdmin` / `developer` profile cleanly whenever the Store Worker responds.
-3. **Remove ALL Web `"Sign in with Bansify"` OAuth Flows — Use Pure First-Party Sign-In (`Sign in`):**
+3. **Remove ALL Web `"Sign in with Bansify"` OAuth Flows - Use Pure First-Party Sign-In (`Sign in`):**
    - Across **ALL web surfaces** (`StoreApp.tsx`, `ConsoleShell.tsx`, `ConsoleApp.tsx`, `AdminApp.tsx`, `StoreAppLanding.tsx`, `auth.ts`), change button copy from `"Sign in with Bansify"` to clean Google-style **`Sign in`**, and navigate directly to:
      ```ts
      `${AUTH_SIGNIN_URL}/signin?next=${encodeURIComponent(window.location.href)}`
@@ -50,7 +50,7 @@ On Google (`Play Store`, `Google Play Console`, `Gmail`, `Notes`, `Firebase Cons
 
 ---
 
-### Problem #2 — Replace Store's Custom Dropdown with the Universal Google-Style Account Drawer!
+### Problem #2 - Replace Store's Custom Dropdown with the Universal Google-Style Account Drawer!
 Right now `src/shared/AccountMenu.tsx` renders a small custom dark box (`w-72 bg-[#262626]`).
 Instead, load **`${AUTH_SIGNIN_URL}/widget/account-menu.js`** (`window.GothwadAccountMenu`) dynamically on boot (preloaded so clicking the avatar opens in **`0ms`**!) and update `src/shared/AccountMenu.tsx`:
 - When signed out: render a clean pill **`Sign in`** button linking directly to `${AUTH_SIGNIN_URL}/signin?next=${encodeURIComponent(window.location.href)}`.
@@ -60,7 +60,7 @@ Instead, load **`${AUTH_SIGNIN_URL}/widget/account-menu.js`** (`window.GothwadAc
   - `nextUrl: window.location.href`
   - `manageAccountHref: manageAccountUrl(authuser)`
   - `accountHref: (acct) => withAuthuserPrefix(window.location.pathname, acct.authuser) + window.location.search`
-  - `onSwitchAccount: (target) => switchAccount({ id: target.id, authuser: target.authuser })` (`< 16ms` zero-reload switch across Store, Console, and Admin — calling `${AUTH_BASE}/api/auth/switch` directly if `/api/auth/switch` isn't reachable!)
+  - `onSwitchAccount: (target) => switchAccount({ id: target.id, authuser: target.authuser })` (`< 16ms` zero-reload switch across Store, Console, and Admin - calling `${AUTH_BASE}/api/auth/switch` directly if `/api/auth/switch` isn't reachable!)
   - `onSignOutAccount: (slotId) => signOutSlot(slotId)`
   - `onSignOutAll: () => signOut()`
 - Include a tiny safe fallback if offline so the avatar button never fails silently.
@@ -71,6 +71,6 @@ Instead, load **`${AUTH_SIGNIN_URL}/widget/account-menu.js`** (`window.GothwadAc
 
 1. Write/update automated tests covering:
    - `worker/wrangler.toml` defines active `routes` for all 4 domains (`store`, `storeconsole`, `storeadmin`, `storeapp`) + D1 `store` (`a3dc3e71-cf89-4e0a-89d1-693fcf6f227a`).
-   - Direct silent SSO boot (`${AUTH_BASE}/api/auth/me` + `/api/me`), `< 16ms` multi-account switch, per-slot/all sign-out, first-party `Sign in` URL (`${AUTH_SIGNIN_URL}/signin?next=...` — NEVER `/oauth/authorize` on web!), AND preserved Android `Bearer` + `/api/auth/exchange` support!
+   - Direct silent SSO boot (`${AUTH_BASE}/api/auth/me` + `/api/me`), `< 16ms` multi-account switch, per-slot/all sign-out, first-party `Sign in` URL (`${AUTH_SIGNIN_URL}/signin?next=...` - NEVER `/oauth/authorize` on web!), AND preserved Android `Bearer` + `/api/auth/exchange` support!
    - Repo-wide `<= 500` lines check on EVERY file + clean `npm test` & `npm run build`!
 2. Maintain clean, accurate documentation across **`README.md`**, **`TASK.md`**, **`HANDOVER.md`**, and **`PLAN.md`** explaining the silent `.bansify.com` SSO + central `account-menu.js` architecture clearly!

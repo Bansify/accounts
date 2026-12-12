@@ -10,9 +10,9 @@ export { dialogPhoto } from './photo-editor.js';
 export function dialogPassword() {
   const owner = getDialogUser(), adding = owner?.has_password === false;
   modal({ title: adding ? 'Add password' : 'Change password',
-    sub: 'Use 8–128 characters of your choice. Other sessions will be signed out. Keep a recovery method available.',
+    sub: 'Use 8-128 characters of your choice. Other sessions will be signed out. Keep a recovery method available.',
     body: credentialField(owner, 'dlg-current-pw') +
-      field('dlg-new-pw', 'New password', { type: 'password', autocomplete: 'new-password', eye: true, maxlength: 128, hint: '8–128 characters. No required character combinations.' }) +
+      field('dlg-new-pw', 'New password', { type: 'password', autocomplete: 'new-password', eye: true, maxlength: 128, hint: '8-128 characters. No required character combinations.' }) +
       field('dlg-confirm-pw', 'Confirm new password', { type: 'password', autocomplete: 'new-password', eye: true, maxlength: 128 }),
     actions: '<button type="button" class="btn btn-primary" id="dlg-save">Update password</button>' });
   bindDialogForm({ unchanged: false, read: () => ({ current_password: el('dlg-current-pw').value, new_password: el('dlg-new-pw').value, confirm: el('dlg-confirm-pw').value }),

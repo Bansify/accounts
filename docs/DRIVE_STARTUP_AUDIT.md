@@ -1,4 +1,4 @@
-# Drive Startup Audit — 2026-10-24
+# Drive Startup Audit - 2026-10-24
 
 ## Scope and evidence
 

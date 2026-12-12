@@ -19,7 +19,7 @@ export function initUsernameCheck(usernameInput, usernameHint) {
 
     if (username.length < 3) {
       usernameHint.className = 'hint';
-      usernameHint.textContent = '3–24 characters: letters and numbers only';
+      usernameHint.textContent = '3-24 characters: letters and numbers only';
       return;
     }
 

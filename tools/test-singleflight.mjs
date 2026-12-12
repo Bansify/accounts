@@ -112,5 +112,5 @@ await api.post('/auth/delete-account', { password: pw });
 const [f, g] = await Promise.all([api.get('/auth/me'), api.get('/auth/me')]);
 check('logged-out both consistent 401 false', f.status === 401 && g.status === 401 && f.data?.authenticated === false && g.data?.authenticated === false);
 
-console.log(fails === 0 ? '\n🎉 ALL PASS — cookie-only single-flight session rotation verified on D1!' : `\n💥 ${fails} FAILURES`);
+console.log(fails === 0 ? '\n🎉 ALL PASS - cookie-only single-flight session rotation verified on D1!' : `\n💥 ${fails} FAILURES`);
 process.exit(fails ? 1 : 0);

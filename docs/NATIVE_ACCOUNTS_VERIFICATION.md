@@ -31,7 +31,7 @@ or physical-Android verification is claimed.
 
 The directory below is ignored local test data, not the developer's existing database.
 Only legacy core and binding tables are needed for this migration-focused rehearsal;
-normal installations must follow the documented schema 00–13 prerequisite order.
+normal installations must follow the documented schema 00-13 prerequisite order.
 
 ```sh
 npx wrangler d1 execute accounts --local --config cloudflare-worker/wrangler.toml --persist-to /home/user/accounts/.wrangler/native-migration-test --file sql/01_core_schema.sql

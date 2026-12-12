@@ -1,4 +1,4 @@
-# 🛠️ Cloudflare Dashboard Setup Guide — Bansify Accounts (Native D1)
+# 🛠️ Cloudflare Dashboard Setup Guide - Bansify Accounts (Native D1)
 
 > **Current policy:** OAuth is first-party-only with active/scope approval, exact
 > redirects and public S256. Existing databases require migration 14 before this
@@ -15,7 +15,7 @@
 ## ✅ Production Deployment Checklist
 
 ### 🔹 Step 1: Cloudflare D1 Database Binding (✅ Configured)
-- **`accounts`** (`392aacf8-1b43-490a-9519-ced4daf5a40f`) — bound in `cloudflare-worker/wrangler.toml` as `binding = "DB"`
+- **`accounts`** (`392aacf8-1b43-490a-9519-ced4daf5a40f`) - bound in `cloudflare-worker/wrangler.toml` as `binding = "DB"`
 
 ---
 
@@ -31,9 +31,9 @@
 **Cloudflare Dashboard ➔ Compute (Workers) ➔ Workers & Pages ➔ `accounts` ➔ Settings ➔ Variables and Secrets:**
 - Remove any legacy `SUPABASE_*` variables if still present (zero longer used).
 - Ensure these **Secrets (`Type: Secret`)** are set:
-  1. **`JWT_SECRET`** — 40+ character cryptographically random secret string
-  2. **`MAIL_INTERNAL_TOKEN`** — Shared secret matching `ACCOUNTS_INTERNAL_TOKEN` in the Mail Worker
-  3. **`RESEND_API_KEY`** *(Optional)* — Resend API key for outbound password reset emails
+  1. **`JWT_SECRET`** - 40+ character cryptographically random secret string
+  2. **`MAIL_INTERNAL_TOKEN`** - Shared secret matching `ACCOUNTS_INTERNAL_TOKEN` in the Mail Worker
+  3. **`RESEND_API_KEY`** *(Optional)* - Resend API key for outbound password reset emails
 
 ---
 
@@ -79,6 +79,6 @@ SELECT id, name, redirect_uris FROM ecosystem_apps WHERE redirect_uris != '[]';
 Google credentials are not configured by this repository. Follow the separate
 [Google OAuth setup and pilot guide](GOOGLE_SIGN_IN.md) after reviewing/deploying
 both Accounts components. It specifies the exact callback, same-origin API/proxy
-requirements, two private environment values, SQL 11–13 and passwordless multi-account behavior.
+requirements, two private environment values, SQL 11-13 and passwordless multi-account behavior.
 Do not enable billing, paste secrets in chat, or assume a successful Pages build
 proves the Worker callback works. Other apps keep using Gothwad SSO.

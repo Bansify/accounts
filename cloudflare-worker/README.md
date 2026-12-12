@@ -1,4 +1,4 @@
-# ⚡ BANSIFY ACCOUNTS WORKER (v2.2 — Modular 100% Cloudflare Native Auth + D1)
+# ⚡ BANSIFY ACCOUNTS WORKER (v2.2 - Modular 100% Cloudflare Native Auth + D1)
 
 > **Zero Supabase · Zero Third-Party Auth · Multi-Account Subdomain SSO (`a`..`f`) · `<= 500` Lines Per Module**
 > Overview: [README.md](../README.md) · Architecture: [docs/ARCHITECTURE.md](../docs/ARCHITECTURE.md) · Setup: [docs/SETUP.md](../docs/SETUP.md)
@@ -7,7 +7,7 @@ Central Identity, Multi-Account Session & OAuth 2.0 server for the Bansify Ecosy
 
 - **Core Layer (`src/*.ts`):** `index.ts` (router + public re-exports), `types.ts`, `db.ts`, `http.ts`, `crypto.ts`, `cookies.ts`, `users.ts`, `sessions.ts`, `browser-slots.ts`, `oauth-helpers.ts`.
 - **Route Layer (`src/routes/*.ts`):** `public-internal.ts`, `auth-entry.ts`, `auth-session.ts`, `auth-accounts.ts`, `auth-profile.ts`, `oauth.ts`.
-- **Permanent Rule (`Rule #8`):** Every module in `src/` must stay `<= 500` lines (`500–800` hard ceiling). Split new features cleanly across modules while preserving 100% identical HTTP/cookie contracts.
+- **Permanent Rule (`Rule #8`):** Every module in `src/` must stay `<= 500` lines (`500-800` hard ceiling). Split new features cleanly across modules while preserving 100% identical HTTP/cookie contracts.
 
 ## Bindings & Secrets Summary
 

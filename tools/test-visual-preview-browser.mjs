@@ -1,7 +1,7 @@
 import { checkDashboardAccessibility } from './visual-preview/accessibility.mjs';
 import { checkFinalReviewPhases } from './visual-preview/review-phase345.mjs';
 import { checkSecurityRaces } from './visual-preview/review-security-races.mjs';
-/** Local-only visual regression: initial twelve and approved UI phases 1–2. */
+/** Local-only visual regression: initial twelve and approved UI phases 1-2. */
 import { checkReviewPhases } from './visual-preview/review-phase12.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -66,7 +66,7 @@ try {
   await frame.locator('#btn-menu').click();
   await frame.locator('.me-nav-item[data-section="security"]').click();
   assert.equal(await frame.locator('#sec-recovery-status').innerText(), 'Not verified');
-  assert.notEqual(await frame.locator('#sec-pw-last').innerText(), '—');
+  assert.notEqual(await frame.locator('#sec-pw-last').innerText(), '-');
   assert.equal(await frame.locator('#btn-passkey-settings .setting-main').count(), 1);
   assert.equal(await frame.locator('#btn-passkey-settings .setting-label').evaluate(node => getComputedStyle(node).display), 'block');
   await frame.locator('#search-input').fill('Google');

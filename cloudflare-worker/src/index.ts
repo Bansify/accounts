@@ -1,25 +1,25 @@
 /**
  * =============================================================================
- * BANSIFY ACCOUNTS — 100% CLOUDFLARE NATIVE AUTH & OAUTH 2.0 WORKER ENTRYPOINT
+ * BANSIFY ACCOUNTS - 100% CLOUDFLARE NATIVE AUTH & OAUTH 2.0 WORKER ENTRYPOINT
  * =============================================================================
  * Modular Worker router (< 120 lines) dispatching cleanly across cohesive
  * domain modules while preserving 100% public re-export compatibility:
- *   - `types.ts`                  — D1, R2, Env & Multi-Account (`u/0..4`) models
- *   - `db.ts`                     — Cold-start WeakMap D1 bootstrap & error isolation
- *   - `http.ts`                   — JSON/Form parsers, validators & CORS
- *   - `crypto.ts`                 — PBKDF2-SHA256, SHA-256 tokens & HS256 JWTs
- *   - `cookies.ts`                — Subdomain SSO cookies (`a`..`e`) & CSRF checks
- *   - `users.ts`                  — Account lookup, profile formatting & Resend mail
- *   - `sessions.ts`               — Atomic rotation, `authuser` & multi-tab resilience
- *   - `browser-slots.ts`          — Browser slot inspection, ordering & sign-in cookies
- *   - `oauth-helpers.ts`          — S256 PKCE & OAuth consent UI renderer
- *   - `routes/public-internal.ts` — `/internal/usernames/*`, `/avatars/*`, `/health`
- *   - `routes/auth-entry.ts`      — `/auth/check-*`, `/auth/signup`
- *   - `routes/auth-session.ts`    — `/auth/signin`, `/auth/signout`, `/auth/refresh`
- *   - `routes/auth-switch.ts`     — `/auth/accounts`, `/auth/switch` (`GET`/`POST`), slot signout
- *   - `routes/auth-accounts.ts`   — `/auth/me`, `/auth/forgot-password`, `/auth/reset-password`
- *   - `routes/auth-profile.ts`    — `/auth/update-profile`, `/auth/sessions`, `/auth/avatar`, `/auth/export`, `/auth/delete-account`
- *   - `routes/oauth.ts`           — `/oauth/*` OAuth 2.0 + S256 PKCE provider endpoints
+ *   - `types.ts`                  - D1, R2, Env & Multi-Account (`u/0..4`) models
+ *   - `db.ts`                     - Cold-start WeakMap D1 bootstrap & error isolation
+ *   - `http.ts`                   - JSON/Form parsers, validators & CORS
+ *   - `crypto.ts`                 - PBKDF2-SHA256, SHA-256 tokens & HS256 JWTs
+ *   - `cookies.ts`                - Subdomain SSO cookies (`a`..`e`) & CSRF checks
+ *   - `users.ts`                  - Account lookup, profile formatting & Resend mail
+ *   - `sessions.ts`               - Atomic rotation, `authuser` & multi-tab resilience
+ *   - `browser-slots.ts`          - Browser slot inspection, ordering & sign-in cookies
+ *   - `oauth-helpers.ts`          - S256 PKCE & OAuth consent UI renderer
+ *   - `routes/public-internal.ts` - `/internal/usernames/*`, `/avatars/*`, `/health`
+ *   - `routes/auth-entry.ts`      - `/auth/check-*`, `/auth/signup`
+ *   - `routes/auth-session.ts`    - `/auth/signin`, `/auth/signout`, `/auth/refresh`
+ *   - `routes/auth-switch.ts`     - `/auth/accounts`, `/auth/switch` (`GET`/`POST`), slot signout
+ *   - `routes/auth-accounts.ts`   - `/auth/me`, `/auth/forgot-password`, `/auth/reset-password`
+ *   - `routes/auth-profile.ts`    - `/auth/update-profile`, `/auth/sessions`, `/auth/avatar`, `/auth/export`, `/auth/delete-account`
+ *   - `routes/oauth.ts`           - `/oauth/*` OAuth 2.0 + S256 PKCE provider endpoints
  * =============================================================================
  */
 

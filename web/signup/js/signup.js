@@ -1,6 +1,6 @@
 import { bindFormSubmit } from '../../js/form-submit.js';
 /**
- * /signup page main orchestrator — Google-style multi-step
+ * /signup page main orchestrator - Google-style multi-step
  */
 
 import { redirectIfAuthed, setupPasswordEyes, carryNextOnAuthLinks } from '../../js/common.js';
@@ -74,7 +74,7 @@ function advanceStep() {
     const username = usernameInput.value.trim().toLowerCase().split('@')[0];
     usernameInput.value = username;
     if (!/^[a-z0-9]{3,24}$/.test(username)) {
-      showError('Username must be 3–24 characters: letters and numbers only.');
+      showError('Username must be 3-24 characters: letters and numbers only.');
       usernameInput.focus();
       return;
     }

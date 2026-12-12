@@ -1,6 +1,6 @@
 /**
  * =============================================================================
- * DEV SERVER — Local development proxy server (do not deploy to production)
+ * DEV SERVER - Local development proxy server (do not deploy to production)
  * =============================================================================
  * Responsibilities:
  *   1. Serves static files from `web/` with clean URL resolution
@@ -73,7 +73,7 @@ const server = http.createServer((req, res) => {
 
   if (!filePath) {
     res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' });
-    res.end('<h1 style="font-family:sans-serif">404 — Not found</h1><p><a href="/signin">← Bansify Accounts</a></p>');
+    res.end('<h1 style="font-family:sans-serif">404 - Not found</h1><p><a href="/signin">← Bansify Accounts</a></p>');
     return;
   }
 

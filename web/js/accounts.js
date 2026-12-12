@@ -1,7 +1,7 @@
 import { trustedRedirectOrigin } from './trusted-origins.js';
 /**
  * =============================================================================
- * MULTI-ACCOUNT SESSIONS — Server-Side `HttpOnly` Slots (`a`..`e` / `u/0..4`)
+ * MULTI-ACCOUNT SESSIONS - Server-Side `HttpOnly` Slots (`a`..`e` / `u/0..4`)
  * =============================================================================
  */
 

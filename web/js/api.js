@@ -1,6 +1,6 @@
 /**
  * =============================================================================
- * API HELPER — 100% Cookie-Only Identity + Per-Tab `authuser` Isolation
+ * API HELPER - 100% Cookie-Only Identity + Per-Tab `authuser` Isolation
  * =============================================================================
  * SECURITY INVARIANT:
  *   - ZERO JWTs, refresh tokens, or session credentials in `localStorage` or `sessionStorage`.

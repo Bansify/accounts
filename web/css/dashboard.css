@@ -1,5 +1,5 @@
 /* =============================================================================
-   DASHBOARD (/me) — Google "My Account" style
+   DASHBOARD (/me) - Google "My Account" style
    Top app bar (search + avatar) · left sidebar nav · Material-You cards.
    ============================================================================= */
 
@@ -45,7 +45,7 @@
   .me-menu-btn { display: inline-flex; }
 }
 
-/* Search bar — center pill (Google style) */
+/* Search bar - center pill (Google style) */
 .me-search {
   position: relative;
   flex: 1;
@@ -210,7 +210,7 @@
   .me-content { padding-left: 0; }
 }
 
-/* Section page heading — uppercase eyebrow + large display title */
+/* Section page heading - uppercase eyebrow + large display title */
 .me-section-label {
   font-size: 13px;
   font-weight: 500;
@@ -257,7 +257,7 @@
   margin-bottom: 14px;
 }
 
-/* Setting row — icon + label + value + chevron (Google personal info style) */
+/* Setting row - icon + label + value + chevron (Google personal info style) */
 .setting-row {
   display: flex;
   align-items: center;
@@ -303,7 +303,7 @@
 }
 .info-row:last-child { border-bottom: none; }
 
-/* Home hero — avatar + name */
+/* Home hero - avatar + name */
 .dash-header {
   display: flex;
   align-items: center;

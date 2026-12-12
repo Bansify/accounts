@@ -82,14 +82,14 @@ Runtime seeds run only once, recorded as `14_first_party_native` in
 ### Migration order and exact commands
 
 **These are review instructions, not permission to run remote operations.**
-Existing databases must have schema 00–13 before applying migration 14, **before**
+Existing databases must have schema 00-13 before applying migration 14, **before**
 enabling native/OAuth features. The recovery Worker can serve browser authentication
 without migration 14. Older databases are not silently altered by runtime PRAGMA,
-introspection or opportunistic ALTER TABLE. `sql/00`–`05` remain unchanged/idempotent.
+introspection or opportunistic ALTER TABLE. `sql/00`-`05` remain unchanged/idempotent.
 Wrangler now uses `migrations_dir = "../migrations"`; this directory starts at 14
-and does not replace the historical SQL setup instructions for 00–13.
+and does not replace the historical SQL setup instructions for 00-13.
 
-Run from the repository root against an existing **local** schema 00–13 database:
+Run from the repository root against an existing **local** schema 00-13 database:
 
 ```sh
 npx wrangler d1 migrations list accounts --local --config cloudflare-worker/wrangler.toml
@@ -206,8 +206,8 @@ a consumed refresh cannot be reused. Reconsent cannot revive a revoked binding.
 
 ## App Links and trusted-app discovery
 
-`GET /.well-known/assetlinks.json` is derived from D1 — the same rows `/api/apps/trusted`
-serves — for every active first-party app that has a certificate. There is no
+`GET /.well-known/assetlinks.json` is derived from D1 - the same rows `/api/apps/trusted`
+serves - for every active first-party app that has a certificate. There is no
 `ANDROID_ASSETLINKS_JSON` override any more: it let the file advertise packages that were
 never registered, and drift from the broker's list. Relation is
 `delegate_permission/common.handle_all_urls` and target namespace is `android_app`. Android

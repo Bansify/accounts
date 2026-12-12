@@ -92,7 +92,7 @@ export async function handleGoogleFinish(
     const dob = String(body.date_of_birth || '').trim();
     const gender = String(body.gender || '').trim();
     if (username.length < 3 || !isValidNewUsername(username) || RESERVED_USERNAMES.has(username)) {
-      return wrap(json({ error: 'invalid_username', message: 'Choose an available username with 3–24 letters and numbers only.' }, 400));
+      return wrap(json({ error: 'invalid_username', message: 'Choose an available username with 3-24 letters and numbers only.' }, 400));
     }
     if (!first || !last || first.length > 100 || last.length > 100) {
       return wrap(json({ error: 'invalid_name', message: 'Enter your first and last name (up to 100 characters each).' }, 400));

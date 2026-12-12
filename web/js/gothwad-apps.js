@@ -64,7 +64,7 @@ export const BANSIFY_PRODUCTS = [
     name: 'Bansify Tube (PlusTube)',
     url: `https://tube.${domain}`,
     icon: 'play',
-    description: 'Video — PlusTube',
+    description: 'Video - PlusTube',
   },
   {
     id: 'gothwad-chat',

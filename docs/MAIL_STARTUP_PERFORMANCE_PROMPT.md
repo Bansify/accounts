@@ -1,4 +1,4 @@
-# Mail Startup Performance — Standalone Implementation Prompt
+# Mail Startup Performance - Standalone Implementation Prompt
 
 Paste into the coding agent working in `Bansify/mail`:
 

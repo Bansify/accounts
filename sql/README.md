@@ -1,4 +1,4 @@
-# 🗄️ `sql/` — Cloudflare D1 Database Schema & Migrations
+# 🗄️ `sql/` - Cloudflare D1 Database Schema & Migrations
 
 > **Current policy:** OAuth is first-party-only with active/scope approval, exact
 > redirects and public S256. Existing databases require migration 14 before this
@@ -22,7 +22,7 @@ All database tables live inside the dedicated **Cloudflare D1** database (`accou
 | 2 | `02_account_activity.sql` | `account_activity` (auto-trimmed to latest 100 entries per user) |
 | 3 | `03_avatars_storage.sql` | `user_avatars` (256x256 photo storage in D1 + Edge CDN cache; R2 guide in `docs/AVATARS_R2.md`) |
 | 10 | `10_oauth_credential_bindings.sql` | OAuth credential snapshots and revocation bindings |
-| 14–18 | `migrations/0014..0018` | First-party OAuth clients (`0014`–`0017`) and schema simplification/drop cleanup (`0018_simplify_accounts.sql`) |
+| 14-18 | `migrations/0014..0018` | First-party OAuth clients (`0014`-`0017`) and schema simplification/drop cleanup (`0018_simplify_accounts.sql`) |
 
 SQL 12 runs after core tables and SQL 11. It retains all legacy identity rows and
 copies their metadata to `auth_external_account_links`. A schema-version marker
@@ -50,4 +50,4 @@ See [Google setup](../docs/GOOGLE_SIGN_IN.md) before an authorized production mi
    - Password Reset Tokens = `SHA-256(token)` (15-minute expiry, single-use)
    - OAuth Refresh Tokens = `SHA-256(token)`
    - Confidential Client Secrets = `SHA-256(secret)`
-3. **Zero Direct Browser DB Access:** Browsers can never connect to Cloudflare D1 directly — `env.DB` is bound privately inside the Cloudflare Worker runtime only.
+3. **Zero Direct Browser DB Access:** Browsers can never connect to Cloudflare D1 directly - `env.DB` is bound privately inside the Cloudflare Worker runtime only.

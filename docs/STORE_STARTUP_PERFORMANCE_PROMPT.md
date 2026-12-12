@@ -1,4 +1,4 @@
-# Store / Console / Admin Startup — Standalone Implementation Prompt
+# Store / Console / Admin Startup - Standalone Implementation Prompt
 
 Paste into the coding agent working in `Bansify/store`:
 

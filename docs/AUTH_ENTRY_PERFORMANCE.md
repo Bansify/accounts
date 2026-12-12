@@ -1,6 +1,6 @@
 # Sign In / Create New entry performance
 
-## UI-only changes — 2026-11-05
+## UI-only changes - 2026-11-05
 
 The two tabs still use ordinary `/signin` and `/signup` navigation. Authentication,
 redirect intent, account selection, session checks, cookie contracts and backend

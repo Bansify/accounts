@@ -64,13 +64,13 @@ validateModules(MODERN_MODULES);
 validateModules(LEGACY_MODULES);
 
 const stylesShim = [
-  '/* Fallback entrypoint for cached HTML — primary pages link modules directly in <head> */',
+  '/* Fallback entrypoint for cached HTML - primary pages link modules directly in <head> */',
   ...MODERN_MODULES.map((m) => `@import url('./${m}');`),
   '',
 ].join('\n');
 
 const legacyShim = [
-  '/* Frozen legacy snapshot fallback entrypoint — primary pages link modules directly in <head> */',
+  '/* Frozen legacy snapshot fallback entrypoint - primary pages link modules directly in <head> */',
   ...LEGACY_MODULES.map((m) => `@import url('./${m}');`),
   '',
 ].join('\n');

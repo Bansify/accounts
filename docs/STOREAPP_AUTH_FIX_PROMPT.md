@@ -1,4 +1,4 @@
-# Copy-paste prompt — Bansify/storeapp (Android)
+# Copy-paste prompt - Bansify/storeapp (Android)
 
 Work ONLY in `Bansify/storeapp`. Fix real **Sign in with Bansify**, callback
 handling and session refresh without redesigning unrelated screens or changing
@@ -12,14 +12,14 @@ These source findings were checked against main
 before changing it. No Android runtime/device reproduction was performed in the
 Accounts session; add focused tests to prove the failures and fixes.
 
-## Shared contract — do not change it to hide the error
+## Shared contract - do not change it to hide the error
 
 - `OAUTH_CLIENT_ID = bansify-store` (public client; no client secret in the APK).
 - `OAUTH_REDIRECT_URI = gothwadstore://oauth/callback`, exactly, no trailing slash.
 - Default Accounts API base: `https://accounts.bansify.com/api/`.
   Android already constructs `/api/oauth/authorize` correctly. Do not remove `/api`.
 - Scopes: `profile email offline_access`; S256 PKCE using a fresh random verifier
-  (43–128 RFC 7636 characters), base64url SHA-256 challenge (43 characters, no
+  (43-128 RFC 7636 characters), base64url SHA-256 challenge (43 characters, no
   padding), and a fresh nonempty state per request.
 - Code exchange and OAuth refresh go to `oauth/token`; profile to `oauth/userinfo`.
   Store API calls use `https://store.bansify.com/api/` with the OAuth Bearer token.
@@ -34,7 +34,7 @@ Accounts session; add focused tests to prove the failures and fixes.
 
 ## Confirmed source problems and required fixes
 
-1. **Refresh interceptor recursion / deadlock — highest priority.**
+1. **Refresh interceptor recursion / deadlock - highest priority.**
    `AuthManager.client` is built from `StoreNetwork.downloadClient.newBuilder()`.
    That client inherits `authInterceptor`, which calls `tokenProvider()` →
    `accessTokenBlocking()`. Refresh takes `refreshMutex` then calls `postJson()`

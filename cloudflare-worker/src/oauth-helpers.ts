@@ -1,6 +1,6 @@
 /**
  * =============================================================================
- * OAUTH 2.0 PROVIDER HELPERS — PKCE, Client Lookup & Consent Screen Renderer
+ * OAUTH 2.0 PROVIDER HELPERS - PKCE, Client Lookup & Consent Screen Renderer
  * =============================================================================
  */
 
@@ -162,7 +162,7 @@ export function consentPageHtml(
   const html = `<!doctype html>
 <html lang="en"><head>
 <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Authorize — Bansify</title>
+<title>Authorize - Bansify</title>
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" />
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }

@@ -1,6 +1,6 @@
 /**
  * =============================================================================
- * UNIVERSAL ACCOUNT WIDGET STYLES (`Shadow DOM` Encapsulated — Light & Dark)
+ * UNIVERSAL ACCOUNT WIDGET STYLES (`Shadow DOM` Encapsulated - Light & Dark)
  * Expressive Material You Account Switcher + Responsive Sheet/Popover
  * =============================================================================
  */

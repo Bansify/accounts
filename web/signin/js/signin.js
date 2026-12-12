@@ -52,7 +52,7 @@ export function showMode(name) {
     else if (new URLSearchParams(location.search).get('add') === '1') {
       sub.textContent = 'Add another Bansify Account on this device.';
     } else {
-      sub.textContent = "India's Account — one identity for all Bansify apps.";
+      sub.textContent = "India's Account - one identity for all Bansify apps.";
     }
   }
 }

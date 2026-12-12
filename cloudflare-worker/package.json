@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "version": "2.2.0",
-  "description": "Bansify Accounts auth API — Cloudflare Worker",
+  "description": "Bansify Accounts auth API - Cloudflare Worker",
   "scripts": {
     "build": "tsc --noEmit",
     "dev": "wrangler dev",

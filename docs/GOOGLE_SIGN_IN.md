@@ -1,6 +1,6 @@
 # Google sign-in: implementation and owner setup
 
-## Status — 2026-11-05
+## Status - 2026-11-05
 
 Implemented locally in Accounts only. Google is **disabled until both client
 credentials are configured**. No Google project, consent screen, production secret,
@@ -20,7 +20,7 @@ Microsoft, Apple, a domain purchase and a future rebrand are out of scope.
   Each Gothwad account may connect up to three Google accounts in Security settings.
   This is an Accounts product limit, not a Google restriction. The six-slot limit applies to
   simultaneous browser sessions, not the total number of Google-linked accounts.
-- New users choose an available 3–24-character Gothwad username, enter names,
+- New users choose an available 3-24-character Gothwad username, enter names,
   optionally supply gender, confirm the suggested Google recovery email,
   and accept the terms. Date of birth is not requested during signup.
   **No password is requested, generated or hashed.**
@@ -148,7 +148,7 @@ first-factor access never shares MFA, passwords or account-bound security proofs
 Existing six-slot/add-mode/authuser, parent-domain SSO and OAuth contracts remain.
 
 **Only transient Google handshake/proof cookies are host-only.** They are NOT SSO
-session cookies and do not change the parent-domain `gothwad_sess_a`–`f` contract.
+session cookies and do not change the parent-domain `gothwad_sess_a`-`f` contract.
 Proofs are single-use and bound to the user, requesting session, credential snapshot,
 MFA version and expiry. Their raw values live only in HttpOnly cookies, not JS or
 WebStorage. Settings use a popup with its opener removed; polling tolerates Google
@@ -156,7 +156,7 @@ COOP isolation. Allow popups; a cancelled window may need the five-minute timeou
 before retry. Only one Google flow per browser should be active at a time; conflicting
 flows fail closed. Expired rows are cleaned in bounded batches when flows start.
 
-## Owner setup — do not paste secrets in chat
+## Owner setup - do not paste secrets in chat
 
 1. Confirm the Accounts Worker is actually serving the current source at
    `AUTH_HUB_URL/api/*`. Existing deployed MFA/passkey 404 reports are not fixed by

@@ -1,4 +1,4 @@
-# Copy-paste prompt — Bansify/store (web + Store Worker)
+# Copy-paste prompt - Bansify/store (web + Store Worker)
 
 Work ONLY in `Bansify/store`. Fix its real **Sign in with Bansify** integration;
 do not redesign the UI, change unrelated catalog/upload behavior, rename Worker
@@ -10,7 +10,7 @@ These findings were checked against main `eb3147adb0f2217fe9b6cef96aec569636b057
 on 2026-10-17. Re-check current code before patching. These are source findings,
 not proof that the live database/deployment has already been fixed.
 
-## Shared contract — keep this compatible
+## Shared contract - keep this compatible
 
 - Public OAuth client: `bansify-store`; scopes `profile email offline_access`.
   No client secret in the browser or APK.

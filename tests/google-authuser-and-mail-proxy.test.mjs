@@ -72,7 +72,7 @@ test('Mail Worker Proxy Reproduction: server-to-server /api/auth/switch & signou
   await seedAccount(env, { username: 'work', firstName: 'Pawan', lastName: 'Work' });
 
   const jar = new BrowserJar();
-  // Sign in WITHOUT explicit `remember: true` — must default to persistent 30-day cookies!
+  // Sign in WITHOUT explicit `remember: true` - must default to persistent 30-day cookies!
   const loginA = await jar.fetch(env, '/api/auth/signin', {
     method: 'POST',
     origin: 'https://accounts.bansify.com',
@@ -173,7 +173,7 @@ test('Multi-Tab Race Resilience & Dead Active Slot Auto-Healing: stale sibling c
   const betaUser = await env.DB.prepare('SELECT id FROM users WHERE username = ?').bind('beta').first();
   await env.DB.prepare('DELETE FROM user_sessions WHERE user_id = ?').bind(betaUser.id).run();
 
-  // `GET /api/auth/me` must NOT return 401 or wipe slot `a` — it must auto-promote live slot `a`!
+  // `GET /api/auth/me` must NOT return 401 or wipe slot `a` - it must auto-promote live slot `a`!
   const healedRes = await jarTab1.fetch(env, '/api/auth/me');
   assert.equal(healedRes.status, 200);
   const healedBody = await healedRes.json();

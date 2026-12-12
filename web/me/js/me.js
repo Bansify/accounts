@@ -4,7 +4,7 @@ import { closeDialog } from './dialogs.js';
 import { initDrawer } from './drawer.js';
 /**
  * =============================================================================
- * `/u/<0..4>/me` — GOOGLE-GRADE MULTI-ACCOUNT ORCHESTRATOR
+ * `/u/<0..4>/me` - GOOGLE-GRADE MULTI-ACCOUNT ORCHESTRATOR
  * =============================================================================
  * - Single-call boot via `GET /api/auth/me` (returns `{ user, activeId, authuser, accounts }`)
  * - Canonical Google session URLs (`/u/0/me`, `/u/1/me`, `#personal`, `#security`, ...)

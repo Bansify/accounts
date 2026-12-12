@@ -15,7 +15,7 @@ export function previewConfig(environment) {
   const username = String(environment.LOCAL_PREVIEW_USERNAME || '').trim().toLowerCase();
   const password = String(environment.LOCAL_PREVIEW_PASSWORD || '');
   if (!isValidNewUsername(username) || RESERVED_USERNAMES.has(username) || password.length < 8 || password.length > 128) {
-    throw new Error('Set a valid LOCAL_PREVIEW_USERNAME and 8–128 character LOCAL_PREVIEW_PASSWORD privately in .env.preview.');
+    throw new Error('Set a valid LOCAL_PREVIEW_USERNAME and 8-128 character LOCAL_PREVIEW_PASSWORD privately in .env.preview.');
   }
   return { username, password, firstName: environment.LOCAL_PREVIEW_FIRST_NAME || 'Preview',
     lastName: environment.LOCAL_PREVIEW_LAST_NAME || 'User' };

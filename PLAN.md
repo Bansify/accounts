@@ -33,7 +33,7 @@ handoff in [HANDOVER.md](HANDOVER.md), and design details in [architecture](docs
 2. Supply actual release signing fingerprints and configure Turnstile privately; review
    Accounts App Links routing and equivalent sibling-host associations without editing
    sibling repositories in this task. Pin manifest verification keys in Android consumers.
-3. After separate authorization only, rehearse/backup schema 00–13 → 14, coordinate
+3. After separate authorization only, rehearse/backup schema 00-13 → 14, coordinate
    Pages/Worker rollout and test real provider/Android behavior. No remote action now.
 4. Prove independent Android account discovery/authenticator ownership/uninstall/failover
    before implementing any broker or optional PKCE-bound handoff. A shared UI library
@@ -51,7 +51,7 @@ handoff in [HANDOVER.md](HANDOVER.md), and design details in [architecture](docs
 3. The remaining **98** items are allocated exactly once into **five phases** of
    **20 / 20 / 20 / 20 / 18**. Full IDs, scope and acceptance gates are in
    [UI_REVIEW_PHASES.md](docs/UI_REVIEW_PHASES.md).
-4. **Owner explicitly approved Phases 1–2 together, then Phases 3–5 together.**
+4. **Owner explicitly approved Phases 1-2 together, then Phases 3-5 together.**
    All 110 scoped UI recommendations are addressed. The owner now authorizes commit,
    push and merge if checks pass; do not bypass failures or start unrelated features
    or manual production operations.
@@ -94,7 +94,7 @@ Google sign-in is owner-confirmed working. Public branding/consent approval and
 full production security verification are not independently established.
 Microsoft/Apple sign-in, domain purchase and product renaming remain deferred.
 
-## Dashboard UI review — implemented, awaiting owner visual review
+## Dashboard UI review - implemented, awaiting owner visual review
 
 - Preview review covers all six sections at desktop/mobile sizes, light/dark,
   search and a representative edit dialog. The conversation contains a numbered

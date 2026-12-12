@@ -9,9 +9,9 @@ Copy and paste this document (or instruct **Sarvam / Indus AI** to read `docs/SA
 ### A. Canonical Domain & Brand Architecture
 - **Root Domain:** `bansify.com` (`0` occurrences of `gothwadtech.com` or `bansifytech.com` permitted in runtime code, configs, or user-visible copy).
 - **Core Hosts:**
-  - `https://bansify.com` (`Bansify/bansify` — Official Website & shared shell assets)
+  - `https://bansify.com` (`Bansify/bansify` - Official Website & shared shell assets)
   - `https://accounts.bansify.com` (`Bansify/accounts` Pages UI + `/api/*` & `/.well-known/assetlinks.json` Worker routes)
-  - `https://api.bansify.com` (`Bansify/accounts` Worker Custom Domain — **must** be used for all server-to-server Worker calls such as `/api/auth/me` and `/api/oauth/userinfo`)
+  - `https://api.bansify.com` (`Bansify/accounts` Worker Custom Domain - **must** be used for all server-to-server Worker calls such as `/api/auth/me` and `/api/oauth/userinfo`)
   - `https://mail.bansify.com` (`Bansify/mail` Pages UI + `mail.bansify.com/api/*` Worker route + `*@bansify.com` Email Routing catch-all)
   - `https://ai.bansify.com` (`Bansify/ai` Pages UI + `ai.bansify.com/api/*` Worker route)
   - `https://meet.bansify.com` (`Bansify/meet` Pages UI + `meet.bansify.com/api/*` signaling Worker route)
@@ -27,17 +27,17 @@ Every Bansify web application must share the exact visual geometry established i
    - Dark mode (`html.dark` / `[data-theme="dark"]`): canvas `#212121`, card surface `#2a2a2a` / `#212121`, border `#333333`, text `#e8eaed`, muted `#9aa0a6`.
    - Fonts: `'Plus Jakarta Sans', system-ui, sans-serif` for body; `'Space Grotesk', sans-serif` for headings.
 2. **Five-Card Desktop & Responsive Mobile Geometry (`12px` outer gap, `18px` card radius):**
-   - **Card 1 — Left Navigation Card (`260px` expanded / `68px` collapsed):**
+   - **Card 1 - Left Navigation Card (`260px` expanded / `68px` collapsed):**
      - Header: `36x36px` rounded `10px` `#0494f4` brand icon tile (`/icon-192.png`) + two-tone title (`<b>Bansify</b> <span style="color:#0494f4"><Product></span>`) + collapse chevron button.
      - Body: vertical navigation items with a strict **`4px` gap** (`gap: 4px`) between every row, `40px` row height, `10px` border radius, active row tinted `rgba(4, 148, 244, 0.12)` with `#0494f4` text/icon.
      - Footer: `Settings` row + inline Light/Dark theme toggle button.
-   - **Card 2 — Bottom-Left Social Card (`56px` height):**
+   - **Card 2 - Bottom-Left Social Card (`56px` height):**
      - 6 brand-colored `32x32px` rounded `8px` social icon tiles (X `#000000`, Instagram `#E4405F`, YouTube `#FF0000`, LinkedIn `#0A66C2`, Telegram `#26A5E4`, GitHub `#24292F`).
-   - **Card 3 — Top Search / Action Bar Card (`52px` height):**
+   - **Card 3 - Top Search / Action Bar Card (`52px` height):**
      - Positioned strictly above Card 4 (never overlapping Card 1 or Card 5), containing the global search input (`Ctrl K`) and primary contextual actions.
-   - **Card 4 — Main Content Card (`flex: 1`, full width between Left Nav and Right Dock):**
+   - **Card 4 - Main Content Card (`flex: 1`, full width between Left Nav and Right Dock):**
      - Single unified card surface (`overflow-y: auto`), no nested double-card borders around the whole page.
-   - **Card 5 — Right-Hand App Dock Card (`60px` width, full height):**
+   - **Card 5 - Right-Hand App Dock Card (`60px` width, full height):**
      - Top: `36x36px` circular account avatar button that opens the shared Bansify Account Menu (`https://accounts.bansify.com/widget/account-menu.js` -> `window.BansifyAccountMenu.open(...)`).
      - Divider + vertical stack of `34x34px` rounded `10px` `#0494f4` app tiles linking to Bansify Website, Accounts, Mail, AI, Meet, Drive, Files, Notes, Photos, Pay, Store, and GitPlus.
 3. **Mail-Style Startup Splash Screen:**

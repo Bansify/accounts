@@ -1,4 +1,4 @@
-# 🤖 AGENTS.md — AI Engineering Guide (READ THIS FIRST!)
+# 🤖 AGENTS.md - AI Engineering Guide (READ THIS FIRST!)
 
 > **If you are an AI agent working in this repository:**
 > Read this guide completely before changing code, alongside [`TASK.md`](TASK.md) and [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
@@ -6,32 +6,32 @@
 
 ---
 
-## 🚨 PERMANENT RULE #0 — 100% PURE ENGLISH ONLY EVERYWHERE (ZERO HINDI / HINGLISH!)
+## 🚨 PERMANENT RULE #0 - 100% PURE ENGLISH ONLY EVERYWHERE (ZERO HINDI / HINGLISH!)
 
 > **STRICT PERMANENT MANDATE FROM FOUNDER (ENFORCED AUTOMATICALLY BY `npm test`):**
 > - **100% Pure, Crisp English Across Every Single File & UI Screen:** Even if the founder occasionally writes a quick note or question in casual Hinglish in chat, **EVERY SINGLE UI string, button label, modal subtitle, toast, error message, HTML element, TypeScript/JavaScript/CSS/SQL comment, test, and Markdown document in the repository MUST be written in 100% pure, idiomatic English ONLY.**
-> - **NEVER mix Hindi or Hinglish anywhere** inside `web/**`, `cloudflare-worker/**`, `sql/**`, `tools/**`, `tests/**`, or `*.md` / `docs/*.md` — enforced automatically by [`tests/frontend-and-filesize.test.mjs`](tests/frontend-and-filesize.test.mjs)!
+> - **NEVER mix Hindi or Hinglish anywhere** inside `web/**`, `cloudflare-worker/**`, `sql/**`, `tools/**`, `tests/**`, or `*.md` / `docs/*.md` - enforced automatically by [`tests/frontend-and-filesize.test.mjs`](tests/frontend-and-filesize.test.mjs)!
 
 ---
 
-## 🚨 PERMANENT CODEBASE HYGIENE RULE — FILE SIZE & MODULARITY (`RULE #8` — MANDATORY FOR EVERY AI SESSION!)
+## 🚨 PERMANENT CODEBASE HYGIENE RULE - FILE SIZE & MODULARITY (`RULE #8` - MANDATORY FOR EVERY AI SESSION!)
 
 > **HARD MANDATE FROM FOUNDER (ENFORCED AUTOMATICALLY BY `npm test`):**
-> 1. **Target `<= 500` lines per file (`500–800` lines MAX hard ceiling):** No source, stylesheet, HTML, SQL, test, or Markdown file (`TypeScript`, `JavaScript`, `HTML`, `CSS`, `SQL`, `Test`, `Markdown`) may grow past `500` lines (`TASK.md` archives older completed sessions into [`docs/TASK_HISTORY.md`](docs/TASK_HISTORY.md)).
+> 1. **Target `<= 500` lines per file (`500-800` lines MAX hard ceiling):** No source, stylesheet, HTML, SQL, test, or Markdown file (`TypeScript`, `JavaScript`, `HTML`, `CSS`, `SQL`, `Test`, `Markdown`) may grow past `500` lines (`TASK.md` archives older completed sessions into [`docs/TASK_HISTORY.md`](docs/TASK_HISTORY.md)).
 > 2. **Split Immediately With 100% Identical Logic:** Whenever any file approaches `500` lines, split it immediately into clean, cohesive modules with **100% identical behavior, API status codes, CSS cascade order, cookie contract, and zero regressions**.
-> 3. **Verify Static ESM Imports & CSS Cascade:** Always run `npm run build && npm test` before committing — [`tests/frontend-and-filesize.test.mjs`](tests/frontend-and-filesize.test.mjs) checks line counts, HTML `<script type="module">` / `<link rel="stylesheet">` paths, JS named imports/exports, and 100% pure-English compliance automatically!
+> 3. **Verify Static ESM Imports & CSS Cascade:** Always run `npm run build && npm test` before committing - [`tests/frontend-and-filesize.test.mjs`](tests/frontend-and-filesize.test.mjs) checks line counts, HTML `<script type="module">` / `<link rel="stylesheet">` paths, JS named imports/exports, and 100% pure-English compliance automatically!
 
 ---
 
-## 🔥 TECH STACK (v2.4 — 100% CLOUDFLARE NATIVE, MODULAR, ZERO SUPABASE!)
+## 🔥 TECH STACK (v2.4 - 100% CLOUDFLARE NATIVE, MODULAR, ZERO SUPABASE!)
 
-> ⚠️ **IMPORTANT:** Supabase has been **100% removed** from `Bansify/accounts`, `Bansify/mail`, and `Bansify/store`. (`PlusTube`, `Indogram`, and `GrixChat` remain on their own separate Supabase projects — never touch those three repos.)
+> ⚠️ **IMPORTANT:** Supabase has been **100% removed** from `Bansify/accounts`, `Bansify/mail`, and `Bansify/store`. (`PlusTube`, `Indogram`, and `GrixChat` remain on their own separate Supabase projects - never touch those three repos.)
 
 | Layer | Technology | Free Tier / Design |
 |-------|------------|--------------------|
 | **Frontend & Universal Widget** | Modular Vanilla HTML/CSS/ESM JS (`web/`, `web/widget/account-menu.js`, `web/_headers`) → Cloudflare Pages | Unlimited free bandwidth; zero framework bloat |
-| **Backend API** | Modular Cloudflare Worker (`cloudflare-worker/src/` — `<= 490` lines/file) | 100K req/day free |
-| **Database** | **Cloudflare D1** (`env.DB` SQLite — `accounts` DB `392aacf8-1b43-490a-9519-ced4daf5a40f`) | Dedicated D1 DB; **never auto-pauses** |
+| **Backend API** | Modular Cloudflare Worker (`cloudflare-worker/src/` - `<= 490` lines/file) | 100K req/day free |
+| **Database** | **Cloudflare D1** (`env.DB` SQLite - `accounts` DB `392aacf8-1b43-490a-9519-ced4daf5a40f`) | Dedicated D1 DB; **never auto-pauses** |
 | **Multi-Account SSO** | `HttpOnly; Secure; SameSite=Lax; Domain=.APP_DOMAIN` cookies (`bansify_sess_a`..`e`) + `/u/0..4` (`X-Bansify-Authuser`) | **Zero client storage tokens!** |
 | **Password Auth** | **Worker WebCrypto `PBKDF2-HMAC-SHA256`** (`100,000` iterations + 16B random salt) | **$0 Unlimited MAU!** |
 | **Avatars** | **D1 `user_avatars` + Cloudflare Edge Cache** (`0` credit card required) + optional drop-in **R2** (`env.AVATARS_BUCKET`) | Free |

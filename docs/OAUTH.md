@@ -1,4 +1,4 @@
-# 🔐 GOTHWAD OAUTH 2.0 PROVIDER — Technical Integration Guide
+# 🔐 GOTHWAD OAUTH 2.0 PROVIDER - Technical Integration Guide
 
 > **Current policy:** OAuth is first-party-only with active/scope approval, exact
 > redirects and public S256. Existing databases require migration 14 before this
@@ -38,11 +38,11 @@
 > The static frontend hosts `/signin`, `/signup`, `/me`, and `/widget/account-menu.js`.
 
 **Built-in Security Guarantees:**
-- **PKCE (`S256`)** — Mandatory for public clients at authorization, consent `POST`, and token exchange; verifier length `43–128` RFC 7636 chars, challenge length `43` base64url chars
-- **One-time codes** — 5-minute TTL, consumed atomically to prevent concurrent replay
-- **Refresh token rotation** — Single-winner atomic rotation; clients must single-flight refresh calls
-- **Hashed persistence only** — Raw refresh tokens and secrets are never stored in D1
-- **Exact `redirect_uri` allowlist match** — Open redirects are strictly rejected
+- **PKCE (`S256`)** - Mandatory for public clients at authorization, consent `POST`, and token exchange; verifier length `43-128` RFC 7636 chars, challenge length `43` base64url chars
+- **One-time codes** - 5-minute TTL, consumed atomically to prevent concurrent replay
+- **Refresh token rotation** - Single-winner atomic rotation; clients must single-flight refresh calls
+- **Hashed persistence only** - Raw refresh tokens and secrets are never stored in D1
+- **Exact `redirect_uri` allowlist match** - Open redirects are strictly rejected
 
 ---
 
@@ -54,9 +54,9 @@ Base URL options:
 - **Dedicated Worker Custom Domain:** `https://api.bansify.com`
   → endpoints: `/oauth/authorize`, `/oauth/token`, `/oauth/userinfo`
 
-⚠️ On `accounts.bansify.com`, the Worker route matches `/api/*` — never omit `/api` when calling via `accounts.bansify.com/api/...`!
+⚠️ On `accounts.bansify.com`, the Worker route matches `/api/*` - never omit `/api` when calling via `accounts.bansify.com/api/...`!
 
-### 1. `GET /oauth/authorize` — Authorization Endpoint
+### 1. `GET /oauth/authorize` - Authorization Endpoint
 
 Redirect the user's browser to:
 
@@ -81,7 +81,7 @@ Redirect the user's browser to:
 | `code_challenge` | ✅ Public clients | `base64url(sha256(verifier))` |
 | `code_challenge_method` | ✅ | Must be `S256` |
 
-### 2. `POST /oauth/token` — Token Exchange & Rotation Endpoint
+### 2. `POST /oauth/token` - Token Exchange & Rotation Endpoint
 
 **Exchange Authorization Code for Tokens:**
 
@@ -117,7 +117,7 @@ Response:
 
 > Both standard `application/x-www-form-urlencoded` and `application/json` request bodies are supported.
 
-### 3. `GET /oauth/userinfo` — UserInfo Endpoint
+### 3. `GET /oauth/userinfo` - UserInfo Endpoint
 
 ```bash
 curl {AUTH}/oauth/userinfo -H "Authorization: Bearer ACCESS_TOKEN"
@@ -131,7 +131,7 @@ Response (filtered by granted scopes):
   "name": "Pawan Gothwad",            // scope: profile
   "preferred_username": "pawan",      // scope: profile
   "picture": null,                    // scope: profile
-  "email": "pawan@bansify.com",   // scope: email (derived dynamically — username-only DB)
+  "email": "pawan@bansify.com",   // scope: email (derived dynamically - username-only DB)
   "email_verified": true,
   "drive": {                          // scope: drive / drive.read
     "used_bytes": 0,
@@ -141,7 +141,7 @@ Response (filtered by granted scopes):
 }
 ```
 
-### 4. `GET /oauth/app-info?client_id=` — Public App Metadata
+### 4. `GET /oauth/app-info?client_id=` - Public App Metadata
 
 Returns app name, icon, verification status, and metadata for consent screens.
 
@@ -180,7 +180,7 @@ WHERE id = 'gothwad-chat';
 ```
 
 **Confidential Client** (server-side backend holding a `client_secret`):
-- Store **only** the lowercase hex `SHA-256` digest in `secret_hash` — never store raw client secrets in the database.
+- Store **only** the lowercase hex `SHA-256` digest in `secret_hash` - never store raw client secrets in the database.
 - Leave `secret_hash = NULL` for public mobile/SPA clients protected by PKCE S256.
 
 ---
@@ -206,7 +206,7 @@ Add this login button and PKCE launcher to your client sign-in page:
 <button id="btn-signin-gothwad">🔥 Sign in with Bansify</button>
 
 <script type="module">
-  // ⚙️ Configuration — update for your registered OAuth client
+  // ⚙️ Configuration - update for your registered OAuth client
   const GOTHWAD_AUTH_URL = 'https://accounts.bansify.com/api'; // Worker base URL
   const CLIENT_ID = 'gothwad-chat';
   const REDIRECT_URI = location.origin + '/auth/gothwad/callback'; // must match ecosystem_apps.redirect_uris

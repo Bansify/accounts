@@ -4,11 +4,11 @@
 Work inside `Bansify/store` on the current branch from `main` (`e7758e2`).
 
 IMPORTANT ENGINEERING DIRECTIVE:
-Do NOT follow this prompt blindly — read the live files and run `npm test` + `npm run build` + `npm run lint` + `npm run test:ui` yourself first to verify every item below, and fix anything else you uncover while keeping every tracked file strictly `<= 500` lines and `100%` pure English (`ZERO` Hindi/Hinglish anywhere in code, UI, comments, SQL, or docs).
+Do NOT follow this prompt blindly - read the live files and run `npm test` + `npm run build` + `npm run lint` + `npm run test:ui` yourself first to verify every item below, and fix anything else you uncover while keeping every tracked file strictly `<= 500` lines and `100%` pure English (`ZERO` Hindi/Hinglish anywhere in code, UI, comments, SQL, or docs).
 
 ### Exact Post-Merge Bugs Verified on `main` (`e7758e2`)
 
-1. **`src/shared/AccountMenu.tsx` (`onSignOutAccount` contract bug — wipes ALL accounts instead of 1 slot!) + `+N` Avatar Badge:**
+1. **`src/shared/AccountMenu.tsx` (`onSignOutAccount` contract bug - wipes ALL accounts instead of 1 slot!) + `+N` Avatar Badge:**
    - Look at `src/shared/AccountMenu.tsx` around line 148:
      `https://accounts.bansify.com/widget/account-menu.js` calls `onSignOutAccount(slotId, targetAccount)` where the 1st argument `slotId` is a primitive `string` (e.g. `"b"`).
      Currently `AccountMenu.tsx` writes:

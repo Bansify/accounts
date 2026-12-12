@@ -1,6 +1,6 @@
 /**
  * =============================================================================
- * CRYPTOGRAPHY — WebCrypto PBKDF2-SHA256 Passwords, SHA-256 Tokens, HS256 JWTs
+ * CRYPTOGRAPHY - WebCrypto PBKDF2-SHA256 Passwords, SHA-256 Tokens, HS256 JWTs
  * =============================================================================
  * Cloudflare Workers V8 WebCrypto enforces max `100,000` PBKDF2 iterations.
  * Stored password format: `pbkdf2_sha256$100000$<base64url-salt>$<base64url-hash>`

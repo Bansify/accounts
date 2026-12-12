@@ -1,6 +1,6 @@
 import { formatProfileBirthday } from '../profile-date.js';
 /**
- * /me — PERSONAL INFO section (photo, name, dob, gender, contact rows + dialogs).
+ * /me - PERSONAL INFO section (photo, name, dob, gender, contact rows + dialogs).
  */
 
 import { bansifyEmail } from '../../../js/config.js';

@@ -2,7 +2,7 @@ import { beginView } from '../view-context.js';
 import { buildAppGroups } from '../catalog-view.js';
 import { renderDataFailure } from '../data-failure.js';
 /**
- * /me — PEOPLE & SHARING section (contacts info, sharing summary).
+ * /me - PEOPLE & SHARING section (contacts info, sharing summary).
  */
 
 import { getAuthorizations } from '../store.js';
@@ -11,7 +11,7 @@ import { BANSIFY_SERVICES, BANSIFY_PRODUCTS } from '../../../js/gothwad-apps.js'
 
 export function initPeople() {
   const emailEl = document.getElementById('people-email');
-  if (emailEl) emailEl.textContent = '—'; // populated once user profile loads
+  if (emailEl) emailEl.textContent = '-'; // populated once user profile loads
 }
 
 /** Refreshes the People & Sharing section with current user and connected app counts. */

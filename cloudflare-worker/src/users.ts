@@ -209,7 +209,7 @@ export async function sendResetEmail(env: Env, toEmail: string, resetLink: strin
         <a href="${resetLink}" style="display:inline-block;background:#1a73e8;color:#ffffff;padding:12px 28px;border-radius:100px;text-decoration:none;font-weight:500;font-size:14px;">Reset password</a>
       </p>
       <p style="font-size:12px;color:#5f6368;line-height:1.6;margin:0;">
-        If you didn't ask to reset your password, you can ignore this email — no action needed.
+        If you didn't ask to reset your password, you can ignore this email - no action needed.
       </p>
       <hr style="border:none;border-top:1px solid #dadce0;margin:24px 0;" />
       <p style="font-size:11px;color:#9aa0a6;margin:0;">Bansify · This is an automated security email.</p>

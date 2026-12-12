@@ -1,4 +1,4 @@
-/** Approved phase 1–2 regressions: truthful summaries, exact search and URL/reading context. */
+/** Approved phase 1-2 regressions: truthful summaries, exact search and URL/reading context. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

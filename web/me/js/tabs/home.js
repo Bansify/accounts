@@ -1,7 +1,7 @@
 import { beginView } from '../view-context.js';
 import { renderDataFailure } from '../data-failure.js';
 /**
- * /me — HOME section (welcome, security checkup, quick links, storage, activity).
+ * /me - HOME section (welcome, security checkup, quick links, storage, activity).
  */
 
 import { formatBytes, formatDate, escapeHtml, toast } from '../../../js/common.js';
@@ -50,7 +50,7 @@ export function renderUserEverywhere(user) {
   document.getElementById('home-stat-username').textContent = `@${user.username}`;
   document.getElementById('home-stat-created').textContent = user.created_at
     ? formatDate(user.created_at)
-    : '—';
+    : '-';
 
   // Storage (both Home and Data & privacy sections)
   const { used, limit, percent: pct } = storageSummary(user);

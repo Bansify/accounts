@@ -25,7 +25,7 @@ Read [AGENTS.md](AGENTS.md) for constraints and [TASK.md](TASK.md) for session h
   and consent auto-skip are deliberately not implemented. No Android broker was built.
 - Production DEV_MODE remains false; Turnstile is required and fails closed until
   keys are configured. Release certificates are unconfigured, not debug placeholders.
-  Apply migration 14 after schema 00–13 and before deploying this Worker. Its one-time
+  Apply migration 14 after schema 00-13 and before deploying this Worker. Its one-time
   public-client transition clears the seven registered clients' legacy secret hashes.
 - PR #30 was previously merged as the current base `885aeef`; its historical Worker
   deployment failure was disclosed and is not resolved or redeployed by this task.
@@ -34,7 +34,7 @@ Read [AGENTS.md](AGENTS.md) for constraints and [TASK.md](TASK.md) for session h
 ## Historical UI handoff (not the active backend scope)
 
 - **Earlier visual-review direction: visuals only; stop trying to prove real login in Arena.**
-  Run **`npm run preview:ui`**, labelled **Accounts visual preview — login and dashboard**,
+  Run **`npm run preview:ui`**, labelled **Accounts visual preview - login and dashboard**,
   on port **3002**. This separate simulator serves shared real UI files with no strip,
   preview buttons or alternate page design. It privately reads local credentials for
   a simulated input comparison, uses invented profile/activity data and a shared
@@ -53,7 +53,7 @@ Read [AGENTS.md](AGENTS.md) for constraints and [TASK.md](TASK.md) for session h
   Home/mobile/contrast polish, honest storage, keyboard search/drawer, account-preserving
   history/scroll, profile clarity/optional editing and explicit photo framing are complete.
   At that earlier checkpoint, 300/300 tests and extended browser QA passed.
-  **Latest owner approval also combined Phases 3–5; those 58 items are now implemented.**
+  **Latest owner approval also combined Phases 3-5; those 58 items are now implemented.**
   All 110 scoped UI IDs are addressed. Shared safe dialogs, truthful method metadata,
   local MFA QR/manual setup, session/activity/grant/data clarity, lazy loading and stale
   account guards pass **309/309 tests**, build, Worker types and extended browser QA.
@@ -88,7 +88,7 @@ Read [AGENTS.md](AGENTS.md) for constraints and [TASK.md](TASK.md) for session h
   Temporary marker probe did not execute in the real panel and was removed; no
   frontend diagnostic loader remains. Do not keep asking for password retries.
 - Current gate: owner reviews all 110 scoped UI improvements in the visual preview.
-  Phases 3–5 were explicitly approved together and are implemented. Further feature
+  Phases 3-5 were explicitly approved together and are implemented. Further feature
   work or any production release requires new owner direction.
 
 - Baseline: owner's UI commit `6f41d56`, following merged Google PRs #26/#27.
@@ -102,7 +102,7 @@ Read [AGENTS.md](AGENTS.md) for constraints and [TASK.md](TASK.md) for session h
   strength meter remains. The optional-details chevron reflects open/closed state;
   birthday stays optional and is sent only when filled. It is now one 48px joined
   Day / Month / Year control with internal dividers and numeric entry, no calendar.
-- New native/Google usernames allow only 3–24 lowercase letters and numbers.
+- New native/Google usernames allow only 3-24 lowercase letters and numbers.
   Historical punctuated usernames remain valid for sign-in/recovery.
 - Google supports many-to-many access: up to three Google methods per Gothwad
   account, and many Gothwad accounts per Google subject. Security lists/adds/removes

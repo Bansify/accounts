@@ -1,4 +1,4 @@
-/* Fallback entrypoint for cached HTML — primary pages link modules directly in <head> */
+/* Fallback entrypoint for cached HTML - primary pages link modules directly in <head> */
 @import url('./variables.css');
 @import url('./base.css');
 @import url('./components.css');

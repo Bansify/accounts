@@ -23,7 +23,7 @@ export function createSignupSubmit(submitBtn, showError, clearError) {
     if (!firstName || !lastName) return showError('First and last name are required.', 0, !firstName ? 'first_name' : 'last_name');
     if (birthday.error) return showError(birthday.error, 0, birthday.focusId);
     if (!/^[a-z0-9]{3,24}$/.test(username)) {
-      return showError('Username must be 3–24 characters: letters and numbers only.', 1, 'username');
+      return showError('Username must be 3-24 characters: letters and numbers only.', 1, 'username');
     }
     if (password.length < 8) return showError('Password must be at least 8 characters.', 1, 'password');
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recoveryEmail)) {

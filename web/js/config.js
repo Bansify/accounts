@@ -1,8 +1,8 @@
 /**
  * =============================================================================
- * BANSIFY CONFIG — SINGLE DOMAIN CONFIGURATION POINT (Rule #1)
+ * BANSIFY CONFIG - SINGLE DOMAIN CONFIGURATION POINT (Rule #1)
  * =============================================================================
- * Update only these values when changing domains — no domain string is
+ * Update only these values when changing domains - no domain string is
  * hardcoded anywhere in runtime code. Backend domain configuration lives in
  * `cloudflare-worker/wrangler.toml`.
  */

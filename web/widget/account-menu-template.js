@@ -1,6 +1,6 @@
 /**
  * =============================================================================
- * UNIVERSAL ACCOUNT WIDGET — PURE DATA NORMALIZERS & HTML TEMPLATE
+ * UNIVERSAL ACCOUNT WIDGET - PURE DATA NORMALIZERS & HTML TEMPLATE
  * =============================================================================
  */
 

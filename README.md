@@ -19,7 +19,7 @@ service is required by the core stack. Provider quotas still apply.
 - In-memory/Edge Cache auth rate limiting and single-query profile loading for
   low D1 free-tier read/write utilization (see [Simplification plan](docs/SIMPLIFICATION_PLAN.md)).
 - No session/OAuth credentials in browser storage. Secrets remain server-side.
-- New usernames use 3–24 lowercase letters and numbers only; no dots, dashes or
+- New usernames use 3-24 lowercase letters and numbers only; no dots, dashes or
   underscores. Historical usernames still work for sign-in/recovery. The optional
   birthday is one joined Day / Month / Year field, without a calendar picker.
 - Passwords need at least 8 characters with no composition/strength requirement;
@@ -60,7 +60,7 @@ initialize on the first native request. Turnstile keys remain required for confi
 interactive verification. See [browser-auth recovery](docs/AUTH_BOOTSTRAP_RECOVERY.md). See the [upgrade order](docs/NATIVE_ACCOUNTS.md#migration-order-and-exact-commands).
 
 All 110 scoped UI review items are addressed after explicit approval of all five
-phases, including Phases 3–5 together. 309 automated tests, build/types, extended
+phases, including Phases 3-5 together. 309 automated tests, build/types, extended
 visual/race checks and scoped automated accessibility scans pass. Stop for owner review;
 production authentication/security and manual accessibility validation remain separate. See [preview instructions](tools/README.md) and the
 [full UI plan and acceptance checks](docs/UI_REVIEW_PHASES.md).

@@ -1,6 +1,6 @@
 /**
  * =============================================================================
- * MULTI-ACCOUNT SESSIONS — LEGACY UPGRADE, CSRF, DB OUTAGE & STORAGE AUDIT (7–9)
+ * MULTI-ACCOUNT SESSIONS - LEGACY UPGRADE, CSRF, DB OUTAGE & STORAGE AUDIT (7-9)
  * =============================================================================
  */
 

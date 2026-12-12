@@ -4,7 +4,7 @@ Updated: 2026-10-30. **Coding is complete locally; nothing has been deployed or
 configured in production.** This is the single consolidated checklist requested
 after implementation. These actions still require owner review/approval.
 
-Related: [A–F findings](ACCOUNTS_SECURITY_HARDENING.md),
+Related: [A-F findings](ACCOUNTS_SECURITY_HARDENING.md),
 [release/restore/incident runbook](SECURITY_RELEASE_READINESS.md),
 [passkeys](PASSKEYS.md), [SSO/OAuth migration](SSO_TRUST_AND_OAUTH.md).
 
@@ -93,7 +93,7 @@ and reassess transport rather than enabling billing or weakening verification.
 - Obtain a protected backup and prove restore into an isolated test database using
   facilities actually available on the free plan. Keep real exports outside Git/chat.
   Store the MFA encryption key separately. Document snapshot/retention and access.
-- Review additive migrations **06–13** and runtime bootstrap against representative
+- Review additive migrations **06-13** and runtime bootstrap against representative
   existing data. Do not delete tables or declare historic recovery addresses verified.
 - Verify `DEV_MODE=false`, proper D1 binding, existing signing secret, exact origins,
   provider/key presence, and absence of credentials from public Pages variables/logs.

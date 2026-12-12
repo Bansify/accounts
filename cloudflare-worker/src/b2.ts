@@ -1,6 +1,6 @@
 /**
  * =============================================================================
- * BACKBLAZE B2 (S3-COMPATIBLE) CLIENT — ZERO DEPENDENCIES
+ * BACKBLAZE B2 (S3-COMPATIBLE) CLIENT - ZERO DEPENDENCIES
  * =============================================================================
  * AWS Signature Version 4 built on WebCrypto only. No aws-sdk, no polyfills.
  *

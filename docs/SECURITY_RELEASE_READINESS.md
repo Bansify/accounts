@@ -63,7 +63,7 @@ It uses Chromium virtual keys, not a physical biometric device.
 4. Obtain a protected backup/export and prove restoration into an isolated test
    database. Review representative existing accounts, unverified recovery addresses,
    OAuth grants, and existing cookie flows. Keep real exports outside Git/chat.
-5. Review additive SQL 06–10; runtime bootstrap is also idempotent. Use the actual
+5. Review additive SQL 06-10; runtime bootstrap is also idempotent. Use the actual
    Accounts database binding. Do not delete, rename, or overwrite existing tables.
 6. Configure approved secrets/domains, deploy coordinated Worker and Pages changes,
    and record the successful deployed revision and health/binding evidence.
@@ -74,7 +74,7 @@ It uses Chromium virtual keys, not a physical biometric device.
    Verify missing key/provider failures fail safely without an account lockout.
 9. Observe error/rate-limit/CPU/D1 quota trends before broader enrollment.
 
-A merge or dry-run is not any of steps 4–9. No changes to Supabase applications,
+A merge or dry-run is not any of steps 4-9. No changes to Supabase applications,
 paid infrastructure, R2, or card-gated service are part of this release.
 
 ## Backups and restore safety
@@ -96,7 +96,7 @@ paid infrastructure, R2, or card-gated service are part of this release.
   key. Do not bypass MFA because the seed cannot decrypt; use a saved recovery code
   or an already-enrolled user-verified passkey, then follow a controlled recovery.
 - Record restore date, snapshot reference, isolated validation outcome, affected
-  period, authorized operator, and credential invalidation actions—never raw secrets.
+  period, authorized operator, and credential invalidation actions-never raw secrets.
 
 The repository rehearsal proves local snapshot mechanics, not Cloudflare restore
 permissions, backup retention, or an operational recovery-time objective.

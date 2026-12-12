@@ -25,7 +25,7 @@ A missing MFA encryption key does not explain both feature routes returning 404.
 3. Inspect the connected repository, production branch, root directory, build
    command, deploy command, and branch/watch-path controls. Labels may differ.
 4. Open Builds -> the latest failed build. Read the failing phase and the final
-   20–30 log lines. Record its commit and branch so old errors are not misdiagnosed.
+   20-30 log lines. Record its commit and branch so old errors are not misdiagnosed.
 5. Share only redacted errors or screenshots of build settings. Do not show the
    Variables and Secrets values, API tokens, cookies, or passwords.
 

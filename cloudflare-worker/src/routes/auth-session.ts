@@ -1,7 +1,7 @@
 import { sessionResponse } from '../sso-policy.ts';
 /**
  * =============================================================================
- * AUTH CREDENTIAL LIFECYCLE ROUTES — `/auth/signin`, `/auth/signout`, `/auth/refresh`
+ * AUTH CREDENTIAL LIFECYCLE ROUTES - `/auth/signin`, `/auth/signout`, `/auth/refresh`
  * =============================================================================
  */
 

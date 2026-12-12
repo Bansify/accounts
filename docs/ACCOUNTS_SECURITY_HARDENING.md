@@ -1,4 +1,4 @@
-# Accounts Security Hardening: Findings A–F and Delivery Plan
+# Accounts Security Hardening: Findings A-F and Delivery Plan
 
 Updated: 2026-10-29. Owner instruction: build first; defer all configuration requests
 until one consolidated checklist after the coding phases; that checklist is now ready. Scope: `Bansify/accounts`, branch `arena/b5820242-accounts`.
@@ -35,13 +35,13 @@ secret disclosure, destructive migrations, or changes to other repositories.
 
 ## Phased implementation
 
-### Phase 0 — Baseline and planning
+### Phase 0 - Baseline and planning
 
-- Document findings A–F and their limitations.
+- Document findings A-F and their limitations.
 - Baseline: 105/105 tests passed before implementation.
 - Keep existing unrelated Realtime assessment changes intact.
 
-### Phase 1 — Immediate, backward-compatible defenses
+### Phase 1 - Immediate, backward-compatible defenses
 
 Implementation scope:
 - Persistent D1 fixed-window throttling on public sign-in, signup, recovery,
@@ -61,7 +61,7 @@ Acceptance: no cross-account regressions; no paid dependency; no secrets in Git;
 new abuse/error/hostile-origin/session/CSP tests pass. Local completion only until
 production deployment is separately verified.
 
-### Phase 2 — Sensitive account changes and recovery
+### Phase 2 - Sensitive account changes and recovery
 
 - Inspect email delivery availability without requesting secret values.
 - Add recent-authentication proof scoped to the correct account/session/action.
@@ -75,7 +75,7 @@ production deployment is separately verified.
 Acceptance: a stolen session alone cannot replace account recovery; failures
 leave the previous recovery route intact. Owner email configuration may be needed.
 
-### Phase 3 — MFA/passkeys
+### Phase 3 - MFA/passkeys
 
 - Choose initial rollout: authenticator-app MFA, passkeys, or staged support.
 - Use a maintained, reviewed implementation rather than custom WebAuthn parsing.
@@ -88,7 +88,7 @@ leave the previous recovery route intact. Owner email configuration may be neede
 Acceptance: real enforcement and recovery tests, not only a settings toggle.
 Optional user enrollment first unless the owner approves a different policy.
 
-### Phase 4 — SSO trust boundaries and browser credentials
+### Phase 4 - SSO trust boundaries and browser credentials
 
 - Inventory Mail, Store/Console/Admin, Drive, Meet, native clients, and proxies.
 - Replace broad credentialed browser trust with exact configured origins.
@@ -101,7 +101,7 @@ Optional user enrollment first unless the owner approves a different policy.
 Acceptance: trusted apps still work; unrelated sibling origins cannot read
 identity responses; existing cookies have a documented migration/rollback path.
 
-### Phase 5 — Production verification and operational readiness
+### Phase 5 - Production verification and operational readiness
 
 - Inspect Accounts Worker/Pages deployment logs and fix the recorded failure.
 - Apply additive migrations using a tested backup/rollback plan.
@@ -287,7 +287,7 @@ No deployment or configuration changes were applied to Cloudflare.
 
 ## Final disposition and accepted limits
 
-- A1, B1–B2, C1, D1–D3, E1–E4: implemented in the local source/test scope described
+- A1, B1-B2, C1, D1-D3, E1-E4: implemented in the local source/test scope described
   above. These are not assertions about the currently deployed service.
 - A2: account existence remains intentionally visible in the existing identifier/
   chooser flow. Rate limits reduce abuse but do not provide enumeration privacy.

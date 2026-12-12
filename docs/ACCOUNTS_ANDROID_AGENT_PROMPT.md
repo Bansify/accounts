@@ -63,7 +63,7 @@ To preserve backward compatibility with installed apps, Android Keystore storage
      - `"gothwad-notes"` -> `"Bansify Notes"`, `"Notes and lists, synced"`, `"https://notes.bansify.com"`
      - `"gothwad-calendar"` -> `"Bansify Calendar"`, `"Events and reminders"`, `"https://calendar.bansify.com"`
      - `"gothwad-contacts"` -> `"Bansify Contacts"`, `"People and addresses"`, `"https://contacts.bansify.com"`
-     - `"gothwad-tube"` -> `"Bansify Tube (PlusTube)"`, `"Video — PlusTube"`, `"https://tube.bansify.com"`
+     - `"gothwad-tube"` -> `"Bansify Tube (PlusTube)"`, `"Video - PlusTube"`, `"https://tube.bansify.com"`
      - `"gothwad-chat"` -> `"GrixChat (Bansify Chat)"`, `"Messaging"`, `"https://grixchat.bansify.com"`
      - `"gothwad-indogram"` -> `"Indogram"`, `"Messaging & communities"`, `"https://indogram.bansify.com"`
 5. **`ui/src/main/java/com/gothwad/accounts/ui/components/NativeAuthDialog.kt`**:

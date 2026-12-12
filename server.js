@@ -107,7 +107,7 @@ const server = http.createServer(async (req, res) => {
 
   if (!filePath) {
     res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' });
-    res.end('<h1 style="font-family:sans-serif;color:#e6edf3;background:#0d1117;padding:40px;margin:0;height:100vh;">404 — Not found<br><br><a href="/signin" style="color:#2f80ed;font-size:16px;">← Go to Bansify Sign In</a></h1>');
+    res.end('<h1 style="font-family:sans-serif;color:#e6edf3;background:#0d1117;padding:40px;margin:0;height:100vh;">404 - Not found<br><br><a href="/signin" style="color:#2f80ed;font-size:16px;">← Go to Bansify Sign In</a></h1>');
     return;
   }
 

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { isValidNewUsername, isValidUsername } from '../cloudflare-worker/src/http.ts';
 import { googleEnv, GoogleJar, mockGoogle, verifyGoogle, googlePost, onboarding } from './helpers/google-harness.mjs';
 
-test('new usernames accept only 3–24 lowercase letters and numbers; legacy lookup remains compatible', async () => {
+test('new usernames accept only 3-24 lowercase letters and numbers; legacy lookup remains compatible', async () => {
   for (const value of ['abc', 'user123', 'a'.repeat(24)]) assert.equal(isValidNewUsername(value), true);
   for (const value of ['a_b', 'a-b', 'a.b', 'ab', 'a'.repeat(25), 'MixedCase', 'has space']) assert.equal(isValidNewUsername(value), false);
   const env = googleEnv(), jar = new GoogleJar();

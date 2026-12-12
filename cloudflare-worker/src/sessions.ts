@@ -1,6 +1,6 @@
 /**
  * =============================================================================
- * SESSION ENGINE — Atomic Rotation, Multi-Tab Cookie Resilience & `authuser`
+ * SESSION ENGINE - Atomic Rotation, Multi-Tab Cookie Resilience & `authuser`
  * =============================================================================
  * Supports Google-style multi-account resolution across:
  *   1. Explicit `?authuser=<0..4|slot|username|email>`, `?u=<0..4>`, or
@@ -336,7 +336,7 @@ export async function resolveSession(
         }
       }
 
-      // Active slot cookie expired/revoked — heal automatically if another slot is still alive!
+      // Active slot cookie expired/revoked - heal automatically if another slot is still alive!
       const healed = await inspectBrowserAccounts(request, db, env);
       if (healed.validSlots.length > 0) {
         const nextSlot = pickMostRecentSlot(healed.validSlots);

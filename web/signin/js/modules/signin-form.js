@@ -1,6 +1,6 @@
 import { bindFormSubmit } from '../../../js/form-submit.js';
 /**
- * Sign-In Form Module — Google-style Two-Step Flow (`Identifier -> Password`)
+ * Sign-In Form Module - Google-style Two-Step Flow (`Identifier -> Password`)
  * Zero tokens in `localStorage` / `sessionStorage`.
  * Preserves `?add=1` when appending a new account slot via `POST /api/auth/signin?add=1`.
  */

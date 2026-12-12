@@ -1,5 +1,5 @@
 /**
- * `/me` — Avatar renderer helper (profile photo with monogram fallback).
+ * `/me` - Avatar renderer helper (profile photo with monogram fallback).
  * Extracted to avoid circular imports between `me.js` and section tabs.
  */
 

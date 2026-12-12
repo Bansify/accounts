@@ -1,11 +1,11 @@
 /* =============================================================================
-   BANSIFY ACCOUNTS DESIGN SYSTEM — VARIABLES & EXPRESSIVE TOKENS
+   BANSIFY ACCOUNTS DESIGN SYSTEM - VARIABLES & EXPRESSIVE TOKENS
    Expressive Material You palette: Light & Dark themes (js/theme.js)
    ============================================================================= */
 
 :root,
 [data-theme='light'] {
-  /* Light Theme — Expressive Violet & Tinted Surfaces */
+  /* Light Theme - Expressive Violet & Tinted Surfaces */
   --bg: #f7f5fa;
   --bg-panel: #eceaf3;
   --bg-elevated: #f1eff7;
@@ -80,7 +80,7 @@
   --mono: 'Source Code Pro', 'Roboto Mono', ui-monospace, 'SF Mono', Menlo, monospace;
 }
 
-/* Dark Theme — Deep Midnight Violet Surfaces */
+/* Dark Theme - Deep Midnight Violet Surfaces */
 [data-theme='dark'],
 body.dark {
   --bg: #121118;

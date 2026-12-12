@@ -1,6 +1,6 @@
 /**
  * =============================================================================
- * MULTI-ACCOUNT SESSIONS — SLOT LIST, SWITCHING, PRUNING & SIGNOUT (SCENARIOS 1–6)
+ * MULTI-ACCOUNT SESSIONS - SLOT LIST, SWITCHING, PRUNING & SIGNOUT (SCENARIOS 1-6)
  * =============================================================================
  */
 

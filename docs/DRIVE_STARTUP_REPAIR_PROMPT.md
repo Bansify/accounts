@@ -1,4 +1,4 @@
-# Drive Startup, Vault Recovery, and Account Isolation — Implementation Prompt
+# Drive Startup, Vault Recovery, and Account Isolation - Implementation Prompt
 
 Paste into the coding agent working in `Bansify/drive`:
 

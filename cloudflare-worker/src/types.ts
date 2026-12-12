@@ -1,6 +1,6 @@
 /**
  * =============================================================================
- * BANSIFY ACCOUNTS — CORE TYPES & MULTI-ACCOUNT SESSION MODELS (`a`..`e` / `u/0..4`)
+ * BANSIFY ACCOUNTS - CORE TYPES & MULTI-ACCOUNT SESSION MODELS (`a`..`e` / `u/0..4`)
  * =============================================================================
  */
 

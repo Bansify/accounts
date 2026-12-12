@@ -102,7 +102,7 @@ const BOOTSTRAP_STATEMENTS: string[] = [
     ('gothwad-notes',    'gothwad-notes',    'Bansify Notes',             'Notes and lists, synced',                 'file-text',      1, 1),
     ('gothwad-calendar', 'gothwad-calendar', 'Bansify Calendar',          'Events and reminders',                    'calendar',       1, 1),
     ('gothwad-contacts', 'gothwad-contacts', 'Bansify Contacts',          'People and addresses',                    'users',          1, 1),
-    ('gothwad-tube',     'gothwad-tube',     'Bansify Tube (PlusTube)',   'Video — PlusTube',                        'play',           1, 0),
+    ('gothwad-tube',     'gothwad-tube',     'Bansify Tube (PlusTube)',   'Video - PlusTube',                        'play',           1, 0),
     ('gothwad-chat',     'gothwad-chat',     'GrixChat (Bansify Chat)',   'Messaging',                               'message-circle', 1, 0),
     ('gothwad-indogram', 'gothwad-indogram', 'Indogram',                  'Telegram-style chat',                     'send',           1, 0),
     ('gothwad-ai',       'gothwad-ai',       'Bansify AI',                'Chat with Bansify AI on web and Android', 'sparkles',       1, 1)

@@ -2,25 +2,25 @@
 
 You are an autonomous Principal Full-Stack, Security, & Cloudflare Edge Architect working inside **`Bansify/store`**.
 
-Write all UI strings, code comments, tests, documentation, and engineering summaries strictly in **100% pure, clear English** (never Hindi or Hinglish). The project operates on a strict **$0/month, ZERO-credit-card** budget — build everything end-to-end cleanly in one complete pass with zero hidden traps.
+Write all UI strings, code comments, tests, documentation, and engineering summaries strictly in **100% pure, clear English** (never Hindi or Hinglish). The project operates on a strict **$0/month, ZERO-credit-card** budget - build everything end-to-end cleanly in one complete pass with zero hidden traps.
 
 ---
 
-## ⚠️ 0. CRITICAL MANDATE — DO NOT BLINDLY TRUST THIS PROMPT! AUDIT & BUILD WHAT IS GENUINELY BEST!
+## ⚠️ 0. CRITICAL MANDATE - DO NOT BLINDLY TRUST THIS PROMPT! AUDIT & BUILD WHAT IS GENUINELY BEST!
 
 **READ THIS BEFORE DOING ANYTHING ELSE:**
 
-1. **Zero Blind Trust — Perform Your Own Independent Live Audit First:**
-   - Treat every bug report, line reference, schema detail, and design suggestion in this document as an **initial engineering brief — NOT blind dogma**.
+1. **Zero Blind Trust - Perform Your Own Independent Live Audit First:**
+   - Treat every bug report, line reference, schema detail, and design suggestion in this document as an **initial engineering brief - NOT blind dogma**.
    - Codebases evolve. Line numbers, helper names, edge cases, or subtle interactions in `Bansify/store`, `Bansify/accounts`, or `Bansify/storeapp` may have details beyond or slightly different from what is written here.
-2. **Mandatory Independent Audit First — Give Your 100% Best Effort:**
+2. **Mandatory Independent Audit First - Give Your 100% Best Effort:**
    - Before writing code, **inspect EVERY relevant file yourself** in:
      1. **This repo (`Bansify/store`)**: `package.json`, `worker/wrangler.toml`, `worker/src/*`, `shared/*`, `src/*`, `sql/*`, and all `.md` documentation files.
      2. **Live Accounts repo (`https://github.com/Bansify/accounts`, `main` branch)**: specifically `cloudflare-worker/src/` (`routes/auth-profile.ts`, `routes/oauth.ts`, `cookies.ts`, `index.ts`), `web/js/authuser.js`, `sql/00_d1_console_bootstrap.sql`, `sql/03_avatars_storage.sql`, `sql/04_bansify_store_oauth_migration.sql`, `sql/05_bansify_store_android_oauth.sql`, `tests/bansify-store-migration.test.mjs`, and `tools/local-d1.mjs`.
      3. **Live Android Store client (`https://github.com/Bansify/storeapp`)**: specifically `StoreApi.kt`, `StoreModels.kt`, and OAuth callback/deep-link handling so you verify every JSON property name, HTTP status code, and auth header expected by the live Android APK!
-3. **Full Engineering Autonomy — Build Whatever Solution Is Genuinely Best:**
-   - If your independent audit uncovers **additional bugs, race conditions, security flaws, UI/UX rough edges, missing indexes, or a cleaner technical solution** than suggested below — **FIX THEM AND IMPLEMENT THE SUPERIOR SOLUTION!**
-   - Never leave a real bug unfixed just because this prompt didn't mention it, and never force an awkward pattern if live code reveals a cleaner, safer, faster architecture — **as long as you strictly honor Section 1's Hard Non-Negotiable Constraints**.
+3. **Full Engineering Autonomy - Build Whatever Solution Is Genuinely Best:**
+   - If your independent audit uncovers **additional bugs, race conditions, security flaws, UI/UX rough edges, missing indexes, or a cleaner technical solution** than suggested below - **FIX THEM AND IMPLEMENT THE SUPERIOR SOLUTION!**
+   - Never leave a real bug unfixed just because this prompt didn't mention it, and never force an awkward pattern if live code reveals a cleaner, safer, faster architecture - **as long as you strictly honor Section 1's Hard Non-Negotiable Constraints**.
 4. **World-Class Documentation Maintenance:**
    - Do **NOT** treat docs as an afterthought. Clean up all stale Supabase/ImgBB references across every `.md` file and maintain crystal-clear, honest, up-to-date documentation (`README.md`, `TASK.md`, `HANDOVER.md`, `PLAN.md`, `sql/README.md` / `sql/01_store_schema.sql`) so Pawan or any future AI engineer understands the whole system in **2 minutes**.
 
@@ -33,8 +33,8 @@ Write all UI strings, code comments, tests, documentation, and engineering summa
    - **ZERO Supabase** (`@supabase/supabase-js`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` completely removed).
    - **ZERO ImgBB** (`IMGBB_API_KEY` completely removed).
    - **ZERO external paid or card-gated services.** Everything must run **100% Free Forever with ZERO card**:
-     - **Structured Store Data + Native App Icons/Screenshots Binary Storage:** **Cloudflare D1 (`BLOB` table `store_images`) + Cloudflare Edge CDN Cache (`caches.default`)** — exact proven pattern running in production on `Bansify/accounts` (`sql/03_avatars_storage.sql` + `routes/auth-profile.ts`).
-     - **APK Binary Storage (`1 MB – 100 MB+`):** Existing **`Bansify/storefiles`** GitHub Releases / Contents storage via `worker/src/apk.ts` (`GITHUB_STOREFILES_TOKEN` + optional non-breaking future R2 fallback ONLY if `env.APK_BUCKET` is bound in the future, never required).
+     - **Structured Store Data + Native App Icons/Screenshots Binary Storage:** **Cloudflare D1 (`BLOB` table `store_images`) + Cloudflare Edge CDN Cache (`caches.default`)** - exact proven pattern running in production on `Bansify/accounts` (`sql/03_avatars_storage.sql` + `routes/auth-profile.ts`).
+     - **APK Binary Storage (`1 MB - 100 MB+`):** Existing **`Bansify/storefiles`** GitHub Releases / Contents storage via `worker/src/apk.ts` (`GITHUB_STOREFILES_TOKEN` + optional non-breaking future R2 fallback ONLY if `env.APK_BUCKET` is bound in the future, never required).
 2. **Exact Live Cloudflare D1 Database Binding (Already Created by Pawan):**
    - Wire this exact production D1 database directly into `worker/wrangler.toml`:
      ```toml
@@ -61,7 +61,7 @@ Write all UI strings, code comments, tests, documentation, and engineering summa
 
 Verify each of these against the actual files in `Bansify/store` and fix all of them cleanly:
 
-### Bug #1 — Broken OAuth Authorize Base URL (`404` on Sign-In!)
+### Bug #1 - Broken OAuth Authorize Base URL (`404` on Sign-In!)
 - **What we found in `shared/brand.ts`:** `BRAND_DEFAULTS.accountsApiUrl` was set to `'https://accounts.bansify.com/api'`.
 - When `src/lib/auth.ts` executes `new URL('/oauth/authorize', AUTH_BASE + '/')`, URL resolution drops `/api` and points the browser to `https://accounts.bansify.com/oauth/authorize` (**static Pages `404`**!), whereas OAuth lives on **`https://api.bansify.com/oauth/authorize`** (and token exchange on `https://api.bansify.com/api/oauth/token`)!
 - **Verify against `Bansify/accounts`:**
@@ -73,20 +73,20 @@ Verify each of these against the actual files in `Bansify/store` and fix all of 
     - `https://storeadmin.bansify.com/auth/callback`
     - `http://localhost:3000/auth/callback`
     - Android deep links: `gothwadstore://oauth/callback` & `store://oauth/callback`
-    - `https://storeapp.bansify.com/auth/callback` is **intentionally NOT registered** because `storeapp` is the public Store APK download landing page (`StoreAppLanding.tsx`) — keep `storeapp` fast and public, routing any sign-in CTA to `store` instead of triggering an unregistered `redirect_uri` error!
+    - `https://storeapp.bansify.com/auth/callback` is **intentionally NOT registered** because `storeapp` is the public Store APK download landing page (`StoreAppLanding.tsx`) - keep `storeapp` fast and public, routing any sign-in CTA to `store` instead of triggering an unregistered `redirect_uri` error!
 
-### Bug #2 — Cookie SSO Field Mismatch, Cookie Rotation Loss & Multi-Account `/u/0..5` Support
+### Bug #2 - Cookie SSO Field Mismatch, Cookie Rotation Loss & Multi-Account `/u/0..5` Support
 - **What we found in `worker/src/index.ts` (`verifyUser`):**
   1. When authenticating via `.bansify.com` SSO cookies against `GET https://api.bansify.com/api/auth/me`, the Worker looked for `d.user.name` and `d.user.picture`, whereas live `Bansify/accounts` `/api/auth/me` actually returns `first_name`, `last_name`, `avatar_url`, `username`, `activeId`, `authuser`, and `accounts` (`0..5` slots)! Because of that mismatch, web users lost their real full name and avatar!
   2. When `api.bansify.com/api/auth/me` transparently refreshes/rotates an expiring slot cookie via `Set-Cookie`, the Store Worker discarded those `Set-Cookie` headers instead of forwarding them back to the browser (`headers.append('Set-Cookie', ...)`).
   3. Forward `X-Gothwad-Authuser` from browser requests to `api.bansify.com/api/auth/me`, allow `X-Gothwad-Authuser` in CORS `Access-Control-Allow-Headers` (with `Access-Control-Allow-Credentials: true` on allowed `*.${appDomain}` + localhost origins), and expose multi-account `accounts` + `activeSlot` cleanly so users switching accounts (`/u/0`..`/u/5` or `?authuser=0..5` or in-app Google-style account switcher menu) switch **instantly with zero token leaks in `localStorage`/`sessionStorage`**!
   4. **Keep `Authorization: Bearer <token>` 100% intact** alongside cookie SSO! Android `Bansify/storeapp` sends `Authorization: Bearer <oauth_access_token>`, which validates via `GET https://api.bansify.com/api/oauth/userinfo` (returning standard OIDC `{ sub, preferred_username, username, name, given_name, family_name, email, picture }`). Support BOTH paths normalized into one clean `VerifiedSession` object!
 
-### Bug #3 — Fake No-Op `POST /api/auth/signout` & Frontend Stale Error Banners
+### Bug #3 - Fake No-Op `POST /api/auth/signout` & Frontend Stale Error Banners
 - **What we found:** `POST /api/auth/signout` simply returned `{ ok: true }` without notifying `api.bansify.com/api/auth/signout` or forwarding cookie-clearing `Set-Cookie` headers, so clicking Sign Out left the user logged right back in on refresh! Fix real sign-out properly (supporting single-slot / active session sign-out cleanly).
-- Also inspect `src/shared/BackendNotice.tsx`, health checks, and error states across `StoreApp`, `ConsoleApp`, and `AdminApp` — remove stale `"Supabase is not configured"` / `"ImgBB"` notices and replace them with clean, accurate diagnostics only if truly offline.
+- Also inspect `src/shared/BackendNotice.tsx`, health checks, and error states across `StoreApp`, `ConsoleApp`, and `AdminApp` - remove stale `"Supabase is not configured"` / `"ImgBB"` notices and replace them with clean, accurate diagnostics only if truly offline.
 
-### Bug #4 — `reports` Table Column Mismatch & SQLite Type Pitfalls
+### Bug #4 - `reports` Table Column Mismatch & SQLite Type Pitfalls
 - Verify every column written/read across ALL routes in `worker/` against your SQL schema! For example, the existing Worker code inserted `reporter_username` into `reports` even though old SQL schemas had drift, and Postgres booleans/arrays (`is_verified`, `verified_safety`, `tags`, `permissions`) come back from SQLite/D1 as `0 | 1` integers and JSON strings (`'["tools"]'`) unless cleanly mapped with `Boolean(Number(row.col))` and safe `parseJsonArray(row.col)` helpers in `worker/src/mappers.ts`!
 - Make download tracking atomic (`env.DB.batch([...])` inserting into `downloads`, upserting `library`, and incrementing `apps.downloads_count = downloads_count + 1` in one round-trip instead of counting all historical rows on every download).
 - In `GET /api/health`, return clear status including `configured: { d1: true, images: true, github: Boolean(...), auth: true, supabase: true }` (keeping `supabase: true` alias ONLY if older Android/web clients inspect that field, alongside real `d1: true`!).
@@ -99,12 +99,12 @@ Replace `ImgBB` completely across `ConsoleApp` (app icon upload, screenshots upl
 
 1. **Client-Side WebP/PNG Optimization Helper (`src/lib/imageUpload.ts`):**
    - Before uploading from `storeconsole` / web UI, resize & compress cleanly on HTML5 `<canvas>`:
-     - **App Icons:** crisp `512×512` (WebP quality `0.86`, preserving alpha transparency smoothly; typically `20–45 KB`!).
-     - **App Screenshots & Feature Banners:** max dimension `1280px` (`720p/1080p`-class clarity, WebP quality `0.82`; typically `45–95 KB`!).
+     - **App Icons:** crisp `512×512` (WebP quality `0.86`, preserving alpha transparency smoothly; typically `20-45 KB`!).
+     - **App Screenshots & Feature Banners:** max dimension `1280px` (`720p/1080p`-class clarity, WebP quality `0.82`; typically `45-95 KB`!).
    - With `~40 KB` icons and `~70 KB` screenshots deduplicated by SHA-256, a free `500 MB` D1 database comfortably holds **thousands of apps and tens of thousands of screenshots for ₹0**, while serving **99%+ of traffic directly from Cloudflare's Edge Cache (`caches.default`) with ZERO D1 row reads on cache hits**!
 2. **D1 Table `store_images`:**
    - `id TEXT PRIMARY KEY` (`crypto.randomUUID()` or clean slug ID)
-   - `sha256 TEXT NOT NULL UNIQUE` (automatic binary deduplication — re-uploading the same icon/screenshot returns the existing image instantly with zero duplicate bytes!)
+   - `sha256 TEXT NOT NULL UNIQUE` (automatic binary deduplication - re-uploading the same icon/screenshot returns the existing image instantly with zero duplicate bytes!)
    - `owner_username TEXT NOT NULL`
    - `kind TEXT NOT NULL DEFAULT 'screenshot'` (`'icon' | 'screenshot' | 'banner'`)
    - `mime_type TEXT NOT NULL` (`image/webp`, `image/png`, `image/jpeg`)
@@ -114,8 +114,8 @@ Replace `ImgBB` completely across `ConsoleApp` (app icon upload, screenshots upl
    - `created_at TEXT NOT NULL`
 3. **Worker Endpoints (`POST /api/uploads/image` & `GET /api/images/:id`):**
    - **`POST /api/uploads/image`** (authenticated user):
-     - Supports BOTH `multipart/form-data` (`file`) AND raw binary/base64 JSON if currently used by `ConsoleApp` — check existing `ConsoleApp` call signature so nothing breaks!
-     - Validates magic bytes (`WEBP`, `PNG`, `JPEG` — block SVGs/HTML to prevent stored XSS!).
+     - Supports BOTH `multipart/form-data` (`file`) AND raw binary/base64 JSON if currently used by `ConsoleApp` - check existing `ConsoleApp` call signature so nothing breaks!
+     - Validates magic bytes (`WEBP`, `PNG`, `JPEG` - block SVGs/HTML to prevent stored XSS!).
      - Computes WebCrypto `SHA-256` digest -> if `sha256` already exists in `store_images`, returns existing URL immediately without storing duplicate bytes!
      - **CRITICAL CROSS-DOMAIN + ANDROID URL RULE:** Return a **canonical absolute HTTPS URL** (`https://<apiOrStoreOrigin>/api/images/<id>?v=<sha256_slice12>`), NOT a bare relative `/api/images/...` string! Why? Because an image uploaded on `storeconsole.<domain>` MUST render directly inside:
        1. `store.<domain>`
@@ -144,9 +144,9 @@ Replace `ImgBB` completely across `ConsoleApp` (app icon upload, screenshots upl
    - Put human documentation and architectural notes cleanly inside **`sql/01_store_schema.sql`** and **`sql/README.md`**.
 2. **Cold-Start Auto-Bootstrap (`ensureStoreSchema(env.DB)` in `worker/src/db.ts`):**
    - Using a `WeakMap<object, Promise<void>>`, automatically execute all idempotent `CREATE TABLE IF NOT EXISTS ...`, `CREATE INDEX IF NOT EXISTS ...`, and default `categories` `INSERT OR IGNORE` statements via `env.DB.batch(...)` once per isolate cold start.
-   - That means **the moment `wrangler deploy` runs against `database_id = "a3dc3e71-cf89-4e0a-89d1-693fcf6f227a"`, the live `"store"` database initializes ALL tables, indexes, and categories automatically on first request** — zero manual step failure possible!
+   - That means **the moment `wrangler deploy` runs against `database_id = "a3dc3e71-cf89-4e0a-89d1-693fcf6f227a"`, the live `"store"` database initializes ALL tables, indexes, and categories automatically on first request** - zero manual step failure possible!
 3. **Complete Table Coverage (Verify Every Column Against Live Worker + UI + Android `storeapp`):**
-   - Cover all store entities cleanly (`developers`, `categories`, `apps`, `app_releases`, `app_screenshots`, `store_images`, `reviews`, `wishlists`, `downloads`, `library`, `review_submissions`, `reports`, `featured` — plus any additional table or column your audit of `Bansify/store` and `Bansify/storeapp` reveals is needed!).
+   - Cover all store entities cleanly (`developers`, `categories`, `apps`, `app_releases`, `app_screenshots`, `store_images`, `reviews`, `wishlists`, `downloads`, `library`, `review_submissions`, `reports`, `featured` - plus any additional table or column your audit of `Bansify/store` and `Bansify/storeapp` reveals is needed!).
 
 ---
 
@@ -154,13 +154,13 @@ Replace `ImgBB` completely across `ConsoleApp` (app icon upload, screenshots upl
 
 Audit every file's line count across the entire repo (`worker/`, `shared/`, `src/`, `sql/`, `tests/`, `*.md`). Split oversized monoliths (`worker/src/index.ts`, `src/console/ConsoleApp.tsx`, `src/store/StoreApp.tsx`, `src/lib/AppContext.tsx`, and any `.md` files over 500 lines) cleanly into focused modules where **EVERY single file in the repository is `<= 500` lines**:
 - `worker/src/`: e.g. `index.ts` (slim router + middleware), `db.ts` (D1 helpers + auto-bootstrap), `mappers.ts` (SQLite -> wire JSON boolean/array mappers), `auth.ts` (cookie SSO + `/u/0..5` + Bearer token + cookie passthrough), `apk.ts` (GitHub `storefiles` storage), and modular route files (`routes/apps.ts`, `routes/console.ts`, `routes/admin.ts`, `routes/user.ts`, `routes/images.ts`).
-- `src/`: clean split of `StoreApp`, `ConsoleApp`, `AdminApp`, `StoreAppLanding`, `AppContext`, multi-account switcher UI (`/u/0..5`), and client image compression/upload utilities — zero broken imports, clean TypeScript `tsc --noEmit` + production `vite build`.
+- `src/`: clean split of `StoreApp`, `ConsoleApp`, `AdminApp`, `StoreAppLanding`, `AppContext`, multi-account switcher UI (`/u/0..5`), and client image compression/upload utilities - zero broken imports, clean TypeScript `tsc --noEmit` + production `vite build`.
 
 ---
 
 ## 🧪 6. REAL `node:sqlite` AUTOMATED TEST SUITE (PROVE EVERYTHING WORKS!)
 
-Build a comprehensive automated test suite (using Node 22 built-in `node:sqlite` `DatabaseSync` mimicking Cloudflare D1 `.prepare().bind().first()/.all()/.run()` + `.batch()`, modeled after `Bansify/accounts/tools/local-d1.mjs` — zero extra native packages needed!) verifying:
+Build a comprehensive automated test suite (using Node 22 built-in `node:sqlite` `DatabaseSync` mimicking Cloudflare D1 `.prepare().bind().first()/.all()/.run()` + `.batch()`, modeled after `Bansify/accounts/tools/local-d1.mjs` - zero extra native packages needed!) verifying:
 1. **Cold-start schema auto-bootstrap & `sql/00_d1_console_bootstrap.sql`** execute cleanly with zero errors and no `PRAGMA` statements.
 2. **Auth & Multi-Account `/u/0..5`:**
    - Web `.bansify.com` SSO cookie verification via mocked `api.bansify.com/api/auth/me` (`first_name`, `last_name`, `avatar_url`, `activeId`, `authuser`, `accounts`), `X-Gothwad-Authuser` forwarding, and upstream `Set-Cookie` rotation passthrough!
@@ -179,9 +179,9 @@ Build a comprehensive automated test suite (using Node 22 built-in `node:sqlite`
 ## 📚 7. DOCUMENTATION EXCELLENCE CHECKLIST
 
 Before finishing, write clean, accurate, well-structured documentation (every file strictly `<= 500` lines, zero stale Supabase/ImgBB mentions):
-1. **`README.md`** — Crisp overview of Bansify Store ecosystem (all 4 web domains + Worker + D1 `"store"` + `storefiles` GitHub APK storage + Android `storeapp`), local dev & test commands, and a **super simple 2-minute Cloudflare deploy guide** for Pawan.
-2. **`TASK.md`** — Clear record of everything audited, fixed, migrated, and tested, plus exact human steps remaining (if any).
-3. **`HANDOVER.md`** — Deep, crystal-clear engineering guide covering SSO + `/u/0..5` multi-account flow, Bearer token flow for Android, D1 schema & mappers, Zero-Card `store_images` D1 `BLOB` + `caches.default` CDN architecture, and quick debugging tips.
-4. **`PLAN.md` & `sql/README.md` (plus `sql/00_d1_console_bootstrap.sql` & `sql/01_store_schema.sql`)** — Cleanly updated to match the real v2 Cloudflare D1 architecture 100%.
+1. **`README.md`** - Crisp overview of Bansify Store ecosystem (all 4 web domains + Worker + D1 `"store"` + `storefiles` GitHub APK storage + Android `storeapp`), local dev & test commands, and a **super simple 2-minute Cloudflare deploy guide** for Pawan.
+2. **`TASK.md`** - Clear record of everything audited, fixed, migrated, and tested, plus exact human steps remaining (if any).
+3. **`HANDOVER.md`** - Deep, crystal-clear engineering guide covering SSO + `/u/0..5` multi-account flow, Bearer token flow for Android, D1 schema & mappers, Zero-Card `store_images` D1 `BLOB` + `caches.default` CDN architecture, and quick debugging tips.
+4. **`PLAN.md` & `sql/README.md` (plus `sql/00_d1_console_bootstrap.sql` & `sql/01_store_schema.sql`)** - Cleanly updated to match the real v2 Cloudflare D1 architecture 100%.
 
 Now start by running your full independent audit of `Bansify/store`, `Bansify/accounts`, and `Bansify/storeapp`, and execute the complete migration, testing, build verification, and documentation upgrade end-to-end!

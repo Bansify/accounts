@@ -1,6 +1,6 @@
 /**
  * =============================================================================
- * THEME — Google-style light/dark appearance toggle
+ * THEME - Google-style light/dark appearance toggle
  * =============================================================================
  * Defaults to LIGHT mode and persists the user's preference in `localStorage`.
  * Each HTML `<head>` runs a tiny inline script before paint to prevent FOUC.

@@ -144,7 +144,7 @@ body.bs-collapsed .bs-theme-inline {
   display: none;
 }
 
-/* ── Right App Dock (.bs-dock — hidden in Expressive layout) ──────────── */
+/* ── Right App Dock (.bs-dock - hidden in Expressive layout) ──────────── */
 .bs-dock {
   display: none !important;
 }

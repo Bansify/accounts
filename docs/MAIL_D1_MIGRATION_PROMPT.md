@@ -12,10 +12,10 @@
 
 You are an autonomous senior full-stack + Cloudflare Workers engineer on Arena.ai working inside **`Bansify/mail`** (`mail.bansify.com`).
 
-### 0. MANDATORY FIRST STEP — READ PUBLIC `Bansify/accounts` REPO DOCS FIRST!
+### 0. MANDATORY FIRST STEP - READ PUBLIC `Bansify/accounts` REPO DOCS FIRST!
 Before writing any code, inspect BOTH:
 1. All files in this repository (`Bansify/mail`: `AGENTS.md`, `PLAN.md`, `TASK.md`, `docs/SETUP.md`, `docs/MAIL.md`, `package.json`, `worker/wrangler.toml`, `worker/src/*`, `worker/test/worker.test.ts`, `supabase/mail.sql`, `src/*`, `tests/*`).
-2. The live public sibling repository **`https://github.com/Bansify/accounts`** (`main` branch — already migrated to **v2.0 100% Cloudflare D1 Native with ZERO Supabase**!), specifically:
+2. The live public sibling repository **`https://github.com/Bansify/accounts`** (`main` branch - already migrated to **v2.0 100% Cloudflare D1 Native with ZERO Supabase**!), specifically:
    - `Bansify/accounts/docs/MAIL_INTERNAL.md`
    - `Bansify/accounts/PLAN.md`
    - `Bansify/accounts/docs/SETUP.md`
@@ -50,9 +50,9 @@ Bansify follows a locked **Hybrid Cloud Free-Tier Architecture ($0 cost)**:
      ```
    - Accounts OAuth `client_id`: **`gothwad-mail`**
 2. **Domain-Agnostic (`Rule #1`) & Pure Username DB (`Rule #2`):**
-   - Never hardcode `bansify.com` inside application logic — always read from `config.appDomain` (`APP_DOMAIN` in `worker/wrangler.toml`).
-   - Store **only lowercase `username`** (`to_username` / `username`) in D1 — derive `username@${config.appDomain}` at runtime.
-3. **Same-Zone Accounts URL Split (CRITICAL — DO NOT BREAK!):**
+   - Never hardcode `bansify.com` inside application logic - always read from `config.appDomain` (`APP_DOMAIN` in `worker/wrangler.toml`).
+   - Store **only lowercase `username`** (`to_username` / `username`) in D1 - derive `username@${config.appDomain}` at runtime.
+3. **Same-Zone Accounts URL Split (CRITICAL - DO NOT BREAK!):**
    - `AUTH_HUB_URL = "https://api.bansify.com"` → used for **ALL server-to-server Worker calls** (`/api/auth/me`, `/api/oauth/userinfo`, `/api/internal/usernames/:username`). NEVER use `accounts.bansify.com` for Worker-to-Worker `fetch()`!
    - `AUTH_SIGNIN_URL = "https://accounts.bansify.com"` → used ONLY for browser-facing sign-in & `/me` links.
    - Preserve upstream cookie rotation forwarding (`takeUpstreamCookies(request)` in `worker/src/session.ts` & `worker/src/index.ts`)!
@@ -74,10 +74,10 @@ Bansify follows a locked **Hybrid Cloud Free-Tier Architecture ($0 cost)**:
 2. **Tables in `mail` D1 Database:**
    - **`mail_settings`** (per-user mailbox preferences):
      - `username TEXT PRIMARY KEY` (lowercase `1..64` chars)
-     - `retention_limit INTEGER NOT NULL DEFAULT 500` — allowed values:
-       - **`500`** *(Default — keeps latest 500 unstarred inbox/sent emails)*
-       - **`1500`** *(Extended — keeps latest 1,500 unstarred emails)*
-       - **`0`** *(`Store All Emails` — keeps ALL emails up to the user's generous `quota_bytes` fair-use cap!)*
+     - `retention_limit INTEGER NOT NULL DEFAULT 500` - allowed values:
+       - **`500`** *(Default - keeps latest 500 unstarred inbox/sent emails)*
+       - **`1500`** *(Extended - keeps latest 1,500 unstarred emails)*
+       - **`0`** *(`Store All Emails` - keeps ALL emails up to the user's generous `quota_bytes` fair-use cap!)*
      - `quota_bytes INTEGER NOT NULL DEFAULT 52428800` *(`50 MB` per-user compressed mailbox quota ≈ **~25,000 compressed emails**, protecting the shared free `500 MB` D1 DB so 1 spam-flooded account can never exhaust storage for everyone else!)*
      - `updated_at TEXT NOT NULL`
    - **`mail_messages`**:
@@ -94,7 +94,7 @@ Bansify follows a locked **Hybrid Cloud Free-Tier Architecture ($0 cost)**:
      - `body_html TEXT`
      - `body_gzip BLOB` *(Compressed payload via built-in Web Streams `CompressionStream('gzip')` / `DecompressionStream('gzip')`! Compress message bodies before D1 storage so a `12 KB` HTML newsletter takes only **`~2 KB`** in D1 → **~250,000 emails fit inside one free `500 MB` D1 database**, while keeping backward compatibility if plain `body_text`/`body_html` columns are populated!)*
      - `size_bytes INTEGER NOT NULL DEFAULT 0` *(actual stored byte footprint of the message row so per-user storage usage is instant via `SELECT COALESCE(SUM(size_bytes), 0), COUNT(*) FROM mail_messages WHERE to_username = ?`!)*
-     - `attachments TEXT NOT NULL DEFAULT '[]'` (JSON array of `{name, type, size}` metadata only — never store raw attachment bytes)
+     - `attachments TEXT NOT NULL DEFAULT '[]'` (JSON array of `{name, type, size}` metadata only - never store raw attachment bytes)
      - `folder TEXT NOT NULL DEFAULT 'inbox' CHECK (folder IN ('inbox', 'sent', 'drafts', 'trash'))`
      - `is_read INTEGER NOT NULL DEFAULT 0 CHECK (is_read IN (0, 1))`
      - `is_starred INTEGER NOT NULL DEFAULT 0 CHECK (is_starred IN (0, 1))`
@@ -106,10 +106,10 @@ Bansify follows a locked **Hybrid Cloud Free-Tier Architecture ($0 cost)**:
    - **D1 Row Size Guard:** Always cap raw `bodyText` (`<= 100_000` chars) and `bodyHtml` (`<= 250_000` chars) before compression so no single email ever approaches Cloudflare D1's `2 MB` row ceiling.
 
 3. **Smart Automatic Retention Enforcement (Runs Cleanly on Inbound/Send & When Saving Settings!):**
-   - **Rule A — 30-Day Trash Auto-Purge:** Automatically delete items in `folder = 'trash'` older than 30 days (`received_at < iso30DaysAgo`).
-   - **Rule B — `⭐ Starred` Protection (CRITICAL UX RULE!):** Automatic retention cleanup **NEVER deletes starred messages (`is_starred = 1`)** or `drafts`! Important starred emails stay safe forever!
-   - **Rule C — Count Cap (`retention_limit > 0`, Default `500`):** Keep the newest `retention_limit` unstarred non-draft messages for `to_username` and delete older overflow rows automatically in a single fast indexed SQL query!
-   - **Rule D — Fair-Use Quota Cap (`retention_limit = 0` "Store All"):** Keep **all** messages as long as total `SUM(size_bytes) <= quota_bytes` (`50 MB` compressed ≈ ~25,000 emails); if exceeded, trim oldest unstarred `trash` first, then oldest unstarred messages until back under `quota_bytes`.
+   - **Rule A - 30-Day Trash Auto-Purge:** Automatically delete items in `folder = 'trash'` older than 30 days (`received_at < iso30DaysAgo`).
+   - **Rule B - `⭐ Starred` Protection (CRITICAL UX RULE!):** Automatic retention cleanup **NEVER deletes starred messages (`is_starred = 1`)** or `drafts`! Important starred emails stay safe forever!
+   - **Rule C - Count Cap (`retention_limit > 0`, Default `500`):** Keep the newest `retention_limit` unstarred non-draft messages for `to_username` and delete older overflow rows automatically in a single fast indexed SQL query!
+   - **Rule D - Fair-Use Quota Cap (`retention_limit = 0` "Store All"):** Keep **all** messages as long as total `SUM(size_bytes) <= quota_bytes` (`50 MB` compressed ≈ ~25,000 emails); if exceeded, trim oldest unstarred `trash` first, then oldest unstarred messages until back under `quota_bytes`.
 
 ---
 
@@ -123,21 +123,21 @@ Bansify follows a locked **Hybrid Cloud Free-Tier Architecture ($0 cost)**:
    - Add a sleek **Mailbox Storage & Email Retention** card right inside `SettingsModal.tsx` matching the exact existing `#0494f4` light/dark aesthetic:
      - Live storage progress bar: e.g. **`Used: 0.4 MB of 50 MB (42 emails · 3 starred)`**
      - Clean selector with clear descriptions:
-       1. **`Latest 500 emails (Default)`** — *"Automatically clears oldest unstarred emails beyond 500"*
-       2. **`Latest 1,500 emails`** — *"Keep up to 1,500 recent emails"*
-       3. **`Store All Emails`** — *"Keep all emails (up to 50 MB / ~25,000 emails)"*
+       1. **`Latest 500 emails (Default)`** - *"Automatically clears oldest unstarred emails beyond 500"*
+       2. **`Latest 1,500 emails`** - *"Keep up to 1,500 recent emails"*
+       3. **`Store All Emails`** - *"Keep all emails (up to 50 MB / ~25,000 emails)"*
      - Helpful reassurance badge: *"⭐ Starred emails & Drafts are never auto-deleted. Trash empties after 30 days."*
 
 ---
 
 ### 5. TESTING, LOCAL DEV & VERIFICATION REQUIREMENTS
 
-1. Add a real local SQLite D1 adapter using Node 22 built-in `node:sqlite` (`DatabaseSync`) — zero fake mocks — and write comprehensive automated tests covering:
+1. Add a real local SQLite D1 adapter using Node 22 built-in `node:sqlite` (`DatabaseSync`) - zero fake mocks - and write comprehensive automated tests covering:
    - Schema auto-bootstrap & SQL idempotency
    - Gzip body compression + decompression round-trip (including Unicode Hindi/emojis & large HTML newsletters)
    - Inbound `handleInbound()` email parsing + `ACCOUNTS_INTERNAL_TOKEN` lookup + automatic `500`-email trimming + **`⭐ Starred` immunity** + **30-day `Trash` purge** + **`Store All` (`retention_limit = 0`) mode**
    - Full CRUD endpoints (`list`, `get`, `patch`, `drafts`, `send`, `delete`, `GET/PATCH /api/mail/settings`) + CSRF & CORS checks + cookie forwarding
-   - Frontend build (`npm run build`), strict TypeScript (`npm run lint`), full test suite (`npm test`), and Worker dry-run (`npx wrangler deploy --config worker/wrangler.toml --dry-run`) — **ALL MUST PASS WITH 0 ERRORS!**
+   - Frontend build (`npm run build`), strict TypeScript (`npm run lint`), full test suite (`npm test`), and Worker dry-run (`npx wrangler deploy --config worker/wrangler.toml --dry-run`) - **ALL MUST PASS WITH 0 ERRORS!**
 2. Request the **`mail` D1 `Database ID`** (if not pasted below) or insert it directly into `worker/wrangler.toml`, and document final Cloudflare Dashboard verification clearly step-by-step in pure English!
 
 My `mail` D1 Database ID (paste below if ready):

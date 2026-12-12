@@ -70,5 +70,5 @@ test('destructive, export and storage copy discloses actual Accounts-only limits
   assert.match(html, /up to 100 recent activity records/); assert.match(html, /Not Mail messages, Drive files/);
   assert.match(html, /measurement time is not provided/); assert.match(html, /catalog listing is not an availability/);
   assert.match(deletion, /Other signed-in accounts are not deleted/); assert.match(deletion, /separate databases, backups or legal records/);
-  assert.doesNotMatch(deletion, /strong password/); assert.match(deletion, /8–128 characters/);
+  assert.doesNotMatch(deletion, /strong password/); assert.match(deletion, /8-128 characters/);
 });
