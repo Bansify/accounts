@@ -24,6 +24,14 @@
 
 ## ✅ DONE (Newest First)
 
+### Bansify Notes first-party OAuth and the shipped Drive callback (2026-12-13)
+- **`cloudflare-worker/src/first-party.ts`:** `gothwad-notes` is now an official client (`com.bansify.notes`, scopes `profile`, `email`, `offline_access`, `notes`, callbacks for `notes.<domain>/oauth/callback`, `notes.<domain>/auth/callback` and the custom scheme). `gothwad-drive` accepts `com.bansify.drive:/oauth/callback` alongside the legacy `com.gothwad.drive` scheme. Before this, Notes answered `400 unauthorized_client` because the catalogue row stayed `first_party = 0` with empty scopes.
+- **`cloudflare-worker/src/db.ts`:** a fresh database now seeds the Notes callbacks in `buildDefaultCallbackSeedStatements()`.
+- **`migrations/0019_approve_notes_and_drive_callbacks.sql`:** idempotent, zero `PRAGMA`, merges redirect URIs so operator additions survive a re-run.
+- **`tests/first-party-notes.test.mjs`:** asserts the client list, the migration result, and that a second run adds no duplicates.
+- **Verified already fixed:** `pay.bansify.com` is present in both `origins.ts` and `web/js/trusted-origins.js` (handoff Bug 1.1 was written against `c9fe10a`).
+- **Not done:** migration 0019 was not applied to the remote D1 database, and nothing was deployed.
+
 ### Backblaze B2 Avatar Storage & D1 Cleanup (2026-12-11)
 - **Storage client:** Added zero-dependency `cloudflare-worker/src/b2.ts` (AWS Signature V4 over WebCrypto, path-style URLs) with `b2Configured`, `b2PutObject`, `b2GetObject` and `b2DeleteObject`.
 - **Upload (`POST /auth/avatar`):** When B2 is configured, the photo is written to `accounts/avatars/<userId>` and the legacy `user_avatars` row is deleted in the same request, so D1 never keeps a second copy. Without B2 values the existing D1 fallback stays active for local development and tests.
