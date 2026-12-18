@@ -302,7 +302,7 @@ body.bs-collapsed .bs-sk-profile-lines {
   left: var(--bs-panel, 288px);
   right: 0;
   height: var(--bs-top, 70px);
-  padding: 10px 24px 6px;
+  padding: 12px 24px 8px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -315,32 +315,32 @@ body.bs-collapsed .bs-sk-top {
 .bs-sk-top-inner {
   width: 100%;
   max-width: 772px;
-  height: 54px;
+  height: 48px;
   margin: 0 auto;
-  padding: 6px;
-  border-radius: 9999px;
-  background: var(--bs-subcard, #eceaf3);
-  border: 1px solid var(--bs-border, rgba(122, 119, 135, 0.16));
+  padding: 4px 5px 4px 6px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 10px;
+  border-radius: 9999px;
+  background: var(--bs-subcard, #eceaf3);
+  border: 1px solid var(--bs-border, rgba(122, 119, 135, 0.16));
 }
 
 .bs-sk-top-group {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
 }
 
 .bs-sk-main {
   position: fixed;
-  top: calc(var(--bs-gap, 12px) + var(--bs-top, 56px));
+  top: var(--bs-top, 70px);
   bottom: 0;
   left: var(--bs-panel, 288px);
   right: 0;
   overflow: hidden;
-  padding: 0 24px;
+  padding: 0;
 }
 
 body.bs-collapsed .bs-sk-main {
@@ -348,20 +348,18 @@ body.bs-collapsed .bs-sk-main {
 }
 
 .bs-sk-inner {
-  max-width: 980px;
+  max-width: 820px;
   margin: 0 auto;
-  padding-top: 8px;
+  padding: 6px 24px 36px;
 }
 
 .bs-sk-card-head {
   display: flex;
   align-items: center;
   gap: 12px;
-  min-height: 54px;
-  margin-bottom: 14px;
-  max-width: 820px;
-  margin-left: auto;
-  margin-right: auto;
+  min-height: 48px;
+  padding: 2px 2px 14px;
+  margin: 0 0 2px;
 }
 
 .bs-sk-hero {
@@ -415,18 +413,25 @@ body.bs-collapsed .bs-sk-main {
   body.bs-collapsed .bs-sk-top {
     left: 0;
     top: 0;
-    height: var(--bs-top, 66px);
-    padding: 8px 12px 4px;
+    height: var(--bs-top, 64px);
+    padding: 10px 14px 6px;
   }
   .bs-sk-top-inner {
-    height: 52px;
-    padding: 6px;
+    height: 46px;
+    padding: 4px 4px 4px 5px;
+    gap: 8px;
   }
   .bs-sk-main,
   body.bs-collapsed .bs-sk-main {
     left: 0;
-    padding-left: 16px;
-    padding-right: 16px;
+    top: var(--bs-top, 64px);
+  }
+  .bs-sk-inner {
+    padding: 6px 16px 28px;
+  }
+  .bs-sk-card-head {
+    min-height: 44px;
+    padding: 2px 2px 12px;
   }
   .bs-sk-hero-avatar {
     width: 64px;

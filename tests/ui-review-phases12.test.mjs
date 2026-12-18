@@ -100,7 +100,10 @@ test('dashboard navigation preserves query, hash history, aria-current, and targ
   // Mobile drawer must sit outside #dash-root (z-index: 10) so .bs-panel (z-index: 60) paints above .bs-drawer-backdrop (z-index: 59)
   const navIdx = dashboard.indexOf('<ShellNavPanel');
   const rootIdx = dashboard.indexOf('<div id="dash-root">');
+  const mainContentIdx = dashboard.indexOf('<main className="me-content"');
+  const cardHeadIdx = dashboard.indexOf('<ShellCardHeader');
   assert.ok(navIdx > 0 && rootIdx > navIdx, 'ShellNavPanel must mount outside #dash-root');
+  assert.ok(cardHeadIdx > mainContentIdx && mainContentIdx > rootIdx, 'ShellCardHeader must scroll inside main.me-content');
   assert.match(shellPanel, /touchstart/);
   assert.match(shellPanel, /bs-mobile-open/);
   assert.match(shellTopBar, /bs-mobile-menu/);

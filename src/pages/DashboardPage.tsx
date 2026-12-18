@@ -170,6 +170,7 @@ export function DashboardPage() {
           node?.scrollIntoView({ behavior: 'smooth', block: 'center' });
         }, 50);
       } else if (opts?.focus) {
+        document.querySelector('.me-body')?.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
         window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
       }
     },
@@ -317,13 +318,6 @@ export function DashboardPage() {
       />
 
       <div id="dash-root">
-        <ShellCardHeader
-          user={user}
-          activeSection={activeSection}
-          activeShellTab={shellTab}
-          onOpenAccountSheet={openAccountSheet}
-        />
-
         <div className="me-body">
           <aside className="me-sidebar" id="me-sidebar" aria-label="Account navigation">
             <nav className="me-nav" id="me-nav" aria-label="Account sections">
@@ -344,6 +338,13 @@ export function DashboardPage() {
           </aside>
 
           <main className="me-content" id="me-content" tabIndex={-1}>
+            <ShellCardHeader
+              user={user}
+              activeSection={activeSection}
+              activeShellTab={shellTab}
+              onOpenAccountSheet={openAccountSheet}
+            />
+
             <div className="page-status" id="page-status" role="status" tabIndex={0} hidden />
 
             <HomeTab

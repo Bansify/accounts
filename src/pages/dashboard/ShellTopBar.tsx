@@ -120,7 +120,7 @@ export function ShellTopBarAndDock({
       />
 
       <header className="bs-top">
-        <div className="bs-top-inner">
+        <div className="bs-top-inner" ref={searchWrapRef}>
           <button
             type="button"
             className="bs-mobile-menu"
@@ -138,7 +138,6 @@ export function ShellTopBarAndDock({
 
           <div
             className={`bs-search${searchOpen ? ' is-open' : ''}`}
-            ref={searchWrapRef}
             onClick={() => topSearchInputRef.current?.focus()}
           >
             <Icon name="search" className="bs-search-lead-icon" />

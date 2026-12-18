@@ -130,11 +130,11 @@ export function DashboardSkeleton() {
 
       <header className="bs-sk-top" aria-hidden="true">
         <div className="bs-sk-top-inner">
-          <ShimmerCircle size={40} />
+          <ShimmerCircle size={38} />
           <div className="sk-flex-grow">
-            <ShimmerLine width="100%" height={40} className="sk-pill" />
+            <ShimmerLine width="56%" height={16} />
           </div>
-          <ShimmerCircle size={40} />
+          <ShimmerCircle size={38} />
         </div>
       </header>
 
