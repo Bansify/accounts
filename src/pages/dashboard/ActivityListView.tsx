@@ -3,6 +3,7 @@ import { Icon } from '../../components/Icon.tsx';
 import { fullDate, localDay } from '../../lib/displayData.ts';
 import type { ActivityEntry } from '../../lib/store.ts';
 import { DataFailureBox } from './DataFailureBox.tsx';
+import { ActivityRowsSkeleton } from './Skeletons.tsx';
 
 export const SECURITY_TYPES = [
   'signin',
@@ -93,7 +94,11 @@ export function ActivityListView({
   }
 
   if (rows === null) {
-    return <div className="text-muted text-sm">{emptyNotice || 'Loading…'}</div>;
+    return emptyNotice ? (
+      <div className="text-muted text-sm">{emptyNotice}</div>
+    ) : (
+      <ActivityRowsSkeleton count={4} />
+    );
   }
 
   const sorted = [...rows].sort(

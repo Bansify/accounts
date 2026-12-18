@@ -7,6 +7,11 @@ import { bansifyEmail } from '../../lib/config.ts';
 import { fullDate, permissionLabel } from '../../lib/displayData.ts';
 import type { AuthorizationsResponse } from '../../lib/store.ts';
 import { DataFailureBox } from './DataFailureBox.tsx';
+import {
+  AppsGridSkeleton,
+  DeviceRowsSkeleton,
+  InlineTextSkeleton,
+} from './Skeletons.tsx';
 import type { DialogKind } from './shellConfig.ts';
 
 const ICON_MAP: Record<string, string> = {
@@ -99,7 +104,7 @@ export function PeopleTab({ visible, user, authData, authError, onRetry }: Peopl
               {authError ? (
                 <DataFailureBox onRetry={onRetry} />
               ) : !groups ? (
-                '-'
+                <InlineTextSkeleton width="260px" />
               ) : (
                 `${groups.included.length} included identity services · ${groups.connected.length} optional app grants. Inclusion is not a mailbox or service-availability guarantee.`
               )}
@@ -150,7 +155,7 @@ export function AppsTab({
           {authError ? (
             <DataFailureBox onRetry={onRetry} />
           ) : !groups ? (
-            <div className="text-muted text-sm">Loading…</div>
+            <DeviceRowsSkeleton count={2} />
           ) : groups.included.length === 0 ? (
             <p>No included services were returned.</p>
           ) : (
@@ -192,7 +197,7 @@ export function AppsTab({
           {authError ? (
             <DataFailureBox onRetry={onRetry} />
           ) : !groups ? (
-            <div className="text-muted text-sm">Loading…</div>
+            <DeviceRowsSkeleton count={2} />
           ) : groups.connected.length === 0 ? (
             <p>No optional apps have a permission grant for this account.</p>
           ) : (
@@ -245,7 +250,7 @@ export function AppsTab({
           {authError ? (
             <DataFailureBox onRetry={onRetry} />
           ) : !groups ? (
-            <div className="text-muted text-sm">Loading…</div>
+            <AppsGridSkeleton count={3} />
           ) : groups.available.length === 0 ? (
             <p>No other catalog entries.</p>
           ) : (

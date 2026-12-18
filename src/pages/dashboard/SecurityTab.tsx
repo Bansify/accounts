@@ -6,6 +6,11 @@ import type { SessionRowLike } from '../../lib/displayData.ts';
 import type { ActivityEntry } from '../../lib/store.ts';
 import { ActivityListView, SECURITY_TYPES } from './ActivityListView.tsx';
 import { DataFailureBox } from './DataFailureBox.tsx';
+import {
+  DeviceRowsSkeleton,
+  InlineTextSkeleton,
+  OverviewReadinessSkeleton,
+} from './Skeletons.tsx';
 import type { DialogKind, ParentSectionId, ShellTabId } from './shellConfig.ts';
 
 export interface SecurityOverviewState {
@@ -84,7 +89,7 @@ export function SecurityTab({
         <div className="card-title">Backup access</div>
         <div id="security-readiness" className="text-sm text-muted">
           {overview.loading ? (
-            'Open Security to check recovery and registered-method metadata.'
+            <OverviewReadinessSkeleton />
           ) : (
             <>
               <p>
@@ -155,7 +160,7 @@ export function SecurityTab({
           <span className="setting-main">
             <span className="setting-label">Google sign-in</span>
             <span className="setting-value" id="sec-google-count">
-              {overview.googleText}
+              {overview.loading ? <InlineTextSkeleton width="170px" /> : overview.googleText}
             </span>
           </span>
           <Icon name="chevron_right" className="msym setting-chevron" />
@@ -213,7 +218,7 @@ export function SecurityTab({
           {sessionsError ? (
             <DataFailureBox onRetry={onRetrySessions} />
           ) : sessions === null ? (
-            <div className="text-muted text-sm">Loading sessions…</div>
+            <DeviceRowsSkeleton count={2} />
           ) : orderedSessions.length === 0 ? (
             <p>No active sessions were returned. Reload to confirm your sign-in status.</p>
           ) : (
@@ -314,7 +319,7 @@ export function SecurityTab({
           {appsSummaryError ? (
             <DataFailureBox onRetry={onRetryAppsSummary} />
           ) : appsSummaryCount === null ? (
-            'Loading…'
+            <InlineTextSkeleton width="260px" />
           ) : (
             `${appsSummaryCount} optional app grant${appsSummaryCount === 1 ? '' : 's'}. Review permissions and disconnect effects in Connected apps.`
           )}

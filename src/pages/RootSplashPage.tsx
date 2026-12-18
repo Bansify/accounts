@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { DashboardSkeleton } from './dashboard/Skeletons.tsx';
 
 const CRAWLER_RE =
   /\b(Googlebot|Google-InspectionTool|Storebot-Google|GoogleOther|bingbot|DuckDuckBot|Slurp|Baiduspider|YandexBot|facebookexternalhit|Twitterbot|LinkedInBot|WhatsApp|TelegramBot)\b/i;
@@ -7,17 +8,23 @@ const CRAWLER_RE =
 export function RootSplashPage() {
   const navigate = useNavigate();
   const location = useLocation();
+  const isCrawler = typeof navigator !== 'undefined' && CRAWLER_RE.test(navigator.userAgent || '');
 
   useEffect(() => {
     document.title = 'Bansify Account';
-    document.body.classList.add('auth-legacy-page');
-    if (!CRAWLER_RE.test(navigator.userAgent || '')) {
+    if (!isCrawler) {
       navigate(`/me${location.search}${location.hash}`, { replace: true });
+      return undefined;
     }
+    document.body.classList.add('auth-legacy-page');
     return () => {
       document.body.classList.remove('auth-legacy-page');
     };
-  }, [navigate, location.search, location.hash]);
+  }, [isCrawler, navigate, location.search, location.hash]);
+
+  if (!isCrawler) {
+    return <DashboardSkeleton />;
+  }
 
   return (
     <main className="root-splash" aria-live="polite">

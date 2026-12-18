@@ -111,6 +111,11 @@ test('root opens the dashboard shell without an auth timeout or Sign in detour',
   const rootPage = readFileSync(new URL('../src/pages/RootSplashPage.tsx', import.meta.url), 'utf8');
   assert.doesNotMatch(rootPage, /getSession|Promise\.race|1200/);
   assert.match(rootPage, /navigate\(`\/me/);
+  assert.match(rootPage, /DashboardSkeleton/);
+  const dashboardPage = readFileSync(new URL('../src/pages/DashboardPage.tsx', import.meta.url), 'utf8');
+  assert.doesNotMatch(dashboardPage, /me-splash-tile|Checking your Bansify account/);
+  assert.match(dashboardPage, /DashboardSkeleton/);
+  assert.match(dashboardPage, /navigate\(`\/signin\?next=/);
   const mainTsx = readFileSync(new URL('../src/main.tsx', import.meta.url), 'utf8');
   assert.ok(mainTsx.includes('primeSession()'), 'Entrypoint must prime session discovery before async page chunks');
 });

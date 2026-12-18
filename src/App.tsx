@@ -1,6 +1,7 @@
 import { Suspense, lazy } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { RootSplashPage } from './pages/RootSplashPage.tsx';
+import { DashboardSkeleton } from './pages/dashboard/Skeletons.tsx';
 
 const DashboardPage = lazy(() =>
   import('./pages/DashboardPage.tsx').then((m) => ({ default: m.DashboardPage })),
@@ -27,16 +28,22 @@ const OAuthCallbackPage = lazy(() =>
   import('./pages/OAuthCallbackPage.tsx').then((m) => ({ default: m.OAuthCallbackPage })),
 );
 
+const dashboardElement = (
+  <Suspense fallback={<DashboardSkeleton />}>
+    <DashboardPage />
+  </Suspense>
+);
+
 export function App() {
   return (
     <BrowserRouter>
       <Suspense fallback={null}>
         <Routes>
           <Route path="/" element={<RootSplashPage />} />
-          <Route path="/me" element={<DashboardPage />} />
-          <Route path="/me/*" element={<DashboardPage />} />
-          <Route path="/u/:authuser" element={<DashboardPage />} />
-          <Route path="/u/:authuser/*" element={<DashboardPage />} />
+          <Route path="/me" element={dashboardElement} />
+          <Route path="/me/*" element={dashboardElement} />
+          <Route path="/u/:authuser" element={dashboardElement} />
+          <Route path="/u/:authuser/*" element={dashboardElement} />
           <Route path="/signin" element={<SigninPage />} />
           <Route path="/signin/google" element={<GoogleAuthPage />} />
           <Route path="/signup" element={<SignupPage />} />

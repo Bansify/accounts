@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Icon } from '../components/Icon.tsx';
 import type { AccountSummary, UserProfile } from '../lib/accounts.ts';
 import { parsePageAuthuser, syncMeBrowserUrl } from '../lib/authuser.ts';
@@ -15,6 +15,7 @@ import { ProfileDialogs } from './dashboard/ProfileDialogs.tsx';
 import { SecurityDialogs } from './dashboard/SecurityDialogs.tsx';
 import { SecurityTab } from './dashboard/SecurityTab.tsx';
 import { ShellPanelAndHeader, ShellTopBarAndDock } from './dashboard/ShellChrome.tsx';
+import { DashboardSkeleton } from './dashboard/Skeletons.tsx';
 import { findShellSection } from './dashboard/shellConfig.ts';
 import type { DialogKind, ParentSectionId, ShellTabId } from './dashboard/shellConfig.ts';
 import { useAccountSwitch } from './dashboard/useAccountSwitch.ts';
@@ -43,6 +44,7 @@ function defaultShellTabForParent(section: ParentSectionId): ShellTabId {
 
 export function DashboardPage() {
   const location = useLocation();
+  const navigate = useNavigate();
   const [user, setUser] = useState<UserProfile | null>(null);
   const [authuser, setAuthuser] = useState(0);
   const [activeSlot, setActiveSlot] = useState<string | null>(null);
@@ -105,7 +107,7 @@ export function DashboardPage() {
         if (cancelled) return;
         if (!session.authenticated || !session.user) {
           const next = encodeURIComponent(window.location.pathname + window.location.search);
-          window.location.href = `/signin?next=${next}`;
+          navigate(`/signin?next=${next}`, { replace: true });
           return;
         }
         const resolvedIdx = Number.isInteger(session.authuser) ? session.authuser : 0;
@@ -130,7 +132,7 @@ export function DashboardPage() {
     return () => {
       cancelled = true;
     };
-  }, [loadSectionData]);
+  }, [loadSectionData, navigate]);
 
   useEffect(() => {
     const params = new URLSearchParams(location.search);
@@ -292,22 +294,7 @@ export function DashboardPage() {
   }
 
   if (!user) {
-    return (
-      <div id="auth-loading" className="me-loading" role="status" data-nosnippet>
-        <span className="me-splash-tile">
-          <img src="/icon-192.png" alt="" />
-        </span>
-        <p className="me-splash-name">
-          <b>Bansify</b> <span>Accounts</span>
-        </p>
-        <p className="me-splash-tagline">India&apos;s Accounts</p>
-        <span className="me-splash-line">
-          <span />
-        </span>
-        <p className="me-splash-status">Checking your Bansify account…</p>
-        <p className="me-splash-credit">Made In India By Bansify</p>
-      </div>
-    );
+    return <DashboardSkeleton />;
   }
 
   return (

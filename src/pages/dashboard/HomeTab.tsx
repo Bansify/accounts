@@ -7,6 +7,7 @@ import type { ActivityEntry } from '../../lib/store.ts';
 import { ActivityRowItem } from './ActivityListView.tsx';
 import { AvatarView } from './AvatarView.tsx';
 import { DataFailureBox } from './DataFailureBox.tsx';
+import { ActivityRowsSkeleton } from './Skeletons.tsx';
 import type { DialogKind, ParentSectionId, ShellTabId } from './shellConfig.ts';
 
 interface HomeTabProps {
@@ -282,7 +283,7 @@ export function HomeTab({
           {activityError ? (
             <DataFailureBox onRetry={onRetryActivity} />
           ) : activity === null ? (
-            <div className="text-muted text-sm">Loading…</div>
+            <ActivityRowsSkeleton count={3} />
           ) : activity.length === 0 ? (
             <div className="text-muted text-sm">No recent activity yet.</div>
           ) : (
