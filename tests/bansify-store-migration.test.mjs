@@ -1,5 +1,5 @@
-import { GOTHWAD_SERVICES } from '../web/js/gothwad-apps.js';
-import { GOTHWAD_CONFIG } from '../web/js/config.js';
+import { GOTHWAD_SERVICES } from '../src/lib/apps.ts';
+import { GOTHWAD_CONFIG } from '../src/lib/config.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
@@ -8,7 +8,7 @@ import { buildCorsHeaders, cookieDomain } from '../cloudflare-worker/src/index.t
 
 const coreSchema = await readFile(new URL('../sql/01_core_schema.sql', import.meta.url), 'utf8');
 const migration = await readFile(new URL('../sql/04_bansify_store_oauth_migration.sql', import.meta.url), 'utf8');
-const appCatalog = await readFile(new URL('../web/js/gothwad-apps.js', import.meta.url), 'utf8');
+const appCatalog = await readFile(new URL('../src/lib/apps.ts', import.meta.url), 'utf8');
 
 const env = { DB: createLocalD1(':memory:'), APP_DOMAIN: 'bansify.com', AUTH_HUB_URL: 'https://accounts.bansify.com' };
 

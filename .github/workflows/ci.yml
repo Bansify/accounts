@@ -1,7 +1,6 @@
 name: CI
 
-# Until now the only workflow in this repository built the TWA APK; the web bundle, the
-# Worker and the 50-odd test files never ran on a push. This runs them.
+# Runs Vite SPA build + typecheck, Worker typecheck, and the test suite on every push.
 
 on:
   push:
@@ -19,7 +18,7 @@ concurrency:
 
 jobs:
   web:
-    name: Web build
+    name: Vite SPA build & lint
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -29,12 +28,14 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci
-      - name: Build the stylesheets and auth modules
+      - name: Typecheck SPA and Worker
+        run: npm run lint
+      - name: Build Vite SPA bundle
         run: npm run build
-      - name: Fail if the build changed tracked files
+      - name: Fail if tracked files changed
         run: |
           if [ -n "$(git status --porcelain)" ]; then
-            echo "::error title=Build output drifted::The committed bundles do not match the sources. Run npm run build and commit the result."
+            echo "::error title=Working tree modified::Build modified tracked files."
             git status --porcelain
             exit 1
           fi

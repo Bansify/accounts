@@ -21,10 +21,10 @@ from browser authentication so the latter works without migration 14. See
 
 ```text
 ┌────────────────────────────────────────────────────────┐
-│  BROWSER (Modular Static Vanilla HTML + CSS + ESM JS)  │
-│  accounts.bansify.com  (Cloudflare Pages + ETag)   │
+│  BROWSER (Vite + React + TypeScript SPA → dist/)       │
+│  accounts.bansify.com  (Cloudflare Pages + ETag)       │
 │  Routes: /u/0/me .. /u/5/me · /signin · /signup        │
-│  web/_redirects (`200` rewrite) + web/_headers (`304`) │
+│  public/_redirects (`200` SPA) + public/_headers       │
 └───────────────────────────┬────────────────────────────┘
                             │ fetch('/api/*') - HttpOnly `.bansify.com` Slots (`a`..`f`) + `X-Gothwad-Authuser`
 ┌───────────────────────────▼────────────────────────────┐
@@ -52,7 +52,7 @@ Every source, stylesheet, SQL migration, test, and active documentation file acr
 
 - **Target limit:** **`<= 500` lines per file** (every file in the repo satisfies `<= 500` lines).
 - **Hard ceiling:** **`500-800` lines absolute maximum** - whenever any new or existing file grows past `500` lines, split it cleanly by responsibility **without altering any API contract, status code, SQL query, cookie behavior, or visual styling**.
-- **Static ESM Link Verification:** Every `<script type="module">` and static/dynamic `import` across `web/**` has its target file and exported symbols verified automatically in `npm test`, and `web/_headers` sets `Cache-Control: public, max-age=0, must-revalidate` so Cloudflare Pages never mixes stale cached ES modules with newly deployed ones across releases.
+- **Static ESM & TypeScript Verification:** Every module import/export across `src/**/*.{ts,tsx}` and `public/widget/*.js` has its target file and exported symbols verified automatically in `npm test` (alongside `npm run lint` TypeScript checks), and `public/_headers` sets `Cache-Control: public, max-age=0, must-revalidate` for HTML/SW/widget assets alongside immutable caching for hashed `dist/assets/*`.
 
 ### Worker Module Map (`cloudflare-worker/src/`)
 | File | Responsibility |

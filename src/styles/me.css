@@ -1,0 +1,140 @@
+/* =============================================================================
+   DASHBOARD (/me) REFINEMENTS & RELIABILITY STYLES
+   ============================================================================= */
+.dash-header { animation: fadeIn 0.25s ease-out; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+#google-method-form .device-info { min-width: 0; overflow-wrap: anywhere; }
+#google-method-form .device-info > div { min-width: 0; }
+
+@media (max-width: 960px) { .me-menu-btn { display: inline-flex; } }
+
+@media (max-width: 720px) {
+  .me-appbar-inner { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; height: auto; padding: 8px 12px 12px; gap: 8px; }
+  .me-menu-btn { width: 48px; height: 48px; }
+  .me-appbar-title { display: block; font-size: 17px; overflow: hidden; text-overflow: ellipsis; }
+  .me-appbar-actions { grid-column: 3; grid-row: 1; }
+  .me-search { grid-column: 1 / -1; grid-row: 2; width: 100%; max-width: none; min-width: 0; }
+  .me-search input { height: 48px; font-size: 16px; }
+  .quick-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .quick-item { min-width: 0; padding: 12px 8px; gap: 8px; }
+  .quick-item .setting-icon { width: 30px; height: 30px; }
+}
+@media (max-width: 359px) { .quick-grid { grid-template-columns: 1fr; } }
+
+.skip-link { position: fixed; top: 8px; left: 12px; transform: translateY(-180%); z-index: 10000; padding: 12px 16px; background: var(--surface); color: var(--accent); border: 2px solid var(--accent); border-radius: 8px; }
+.skip-link:focus { transform: none; }
+.page-status { padding: 16px; border: 1px solid var(--accent-border); border-radius: 12px; background: var(--accent-soft); margin-bottom: 20px; font-size: 14px; overflow-wrap: anywhere; }
+.page-status[data-kind='error'] { border-color: var(--danger); background: var(--danger-soft); }
+[hidden] { display: none !important; }
+#dash-root[aria-busy='true'] .me-content { visibility: hidden; }
+#dash-root[aria-busy='true']::after { content: 'Switching account…'; position: fixed; top: 45%; left: 50%; transform: translateX(-50%); color: var(--text); }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.modal { max-height: min(90dvh, calc(var(--modal-viewport, 100dvh) - 24px)); overscroll-behavior: contain; scroll-padding: 20px; overflow-wrap: anywhere; }
+.modal-account { font-size: 13px; color: var(--text-muted); margin: 4px 0 12px; }
+.modal-sub { font-size: 14px; line-height: 1.5; }
+.modal p { line-height: 1.5; margin-bottom: 12px; }
+.modal .input { max-width: 100%; font-size: 16px; }
+.modal-actions { position: sticky; bottom: -24px; background: var(--surface); padding: 12px 0; border-top: 1px solid var(--border); z-index: 2; flex-wrap: wrap; }
+.modal [aria-invalid='true'] { outline: 2px solid var(--danger); outline-offset: -2px; }
+.dialog-error, #passkey-error, #google-method-error { color: var(--danger); font-size: 14px; padding: 8px 0; }
+.discard-changes { border: 1px solid var(--border-strong); border-radius: 12px; padding: 16px; margin: 16px 0 4px; }
+.discard-changes .btn { margin: 4px; }
+.confirmation-check { display: flex; align-items: flex-start; gap: 12px; font-size: 14px; line-height: 1.5; padding: 12px 0; }
+.confirmation-check input { min-width: 24px; width: 24px; height: 24px; margin: 0; accent-color: var(--accent); }
+.mfa-qr { background: white; color: black; width: min(240px, 100%); margin: 12px auto; }
+.mfa-qr svg { display: block; width: 100%; height: auto; }
+#mfa-recovery-list { white-space: pre-wrap; overflow-wrap: anywhere; user-select: all; font: 16px/1.7 var(--mono); padding: 16px; background: var(--bg-panel); border-radius: 12px; }
+#security-readiness p { margin-bottom: 8px; }
+.current-session { border: 2px solid var(--accent-border); background: var(--accent-soft); }
+.device { min-width: 0; }
+.device-meta { overflow-wrap: anywhere; line-height: 1.6; }
+.activity-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+.activity-controls label { font-size: 14px; }
+.activity-controls select { flex: 1; min-width: 160px; width: auto; font-size: 16px; min-height: 48px; }
+.activity-day { font-size: 15px; font-weight: 500; padding: 12px 4px 4px; }
+.activity-time { display: block; line-height: 1.5; }
+.app-grant { display: block; }
+.app-permissions { margin: 12px 0; }
+.app-permissions p, .app-permissions li { font-size: 14px; line-height: 1.6; }
+.app-permissions ul { padding-left: 20px; }
+.app-access { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+#connected-list, #bansify-services-list { grid-template-columns: minmax(0, 1fr); }
+#apps-grid .app-card .device-info { align-items: flex-start; text-align: left; }
+#apps-grid .app-card { min-width: 0; }
+@media (max-width: 720px) {
+  .modal-backdrop { padding: 12px; }
+  .modal { padding: 20px; max-height: calc(var(--modal-viewport, 100dvh) - 24px); }
+  .modal-actions { bottom: -20px; }
+  .modal .device { flex-wrap: wrap; }
+  .modal .btn { min-height: 48px; }
+  .activity-controls select { min-width: 0; flex-basis: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+.me-section .btn, .modal .btn { max-width: 100%; white-space: normal; overflow-wrap: anywhere; text-align: center; }
+.me-section p, .modal-account { overflow-wrap: anywhere; }
+.me-content { overflow-anchor: none; }
+.twofa-row { opacity: 1; }
+.modal-backdrop { top: var(--modal-offset, 0px); bottom: auto; height: var(--modal-viewport, 100dvh); }
+.modal .btn-field-box:has(> label.floating) {
+  height: 56px;
+  align-items: flex-end;
+  padding: 0 16px;
+}
+.modal .btn-field-box:has(> .input-eye) {
+  padding-right: 48px;
+}
+.modal .btn-field-box:has(> label.floating) .input {
+  padding: 20px 0 8px !important;
+  appearance: none;
+  -webkit-appearance: none;
+}
+.modal .btn-field-box > select.input option {
+  background: var(--surface, #201e28);
+  color: var(--text, #e6e3ee);
+}
+.modal .btn-field-box > label.floating {
+  position: absolute;
+  left: 16px;
+  right: 44px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 14.5px;
+  color: var(--text-muted);
+  pointer-events: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: top 0.14s ease, transform 0.14s ease, font-size 0.14s ease, color 0.14s ease;
+}
+.modal .btn-field-box > .input:focus ~ label.floating,
+.modal .btn-field-box > .input:not(:placeholder-shown) ~ label.floating,
+.modal .btn-field-box > select.input ~ label.floating,
+.modal .btn-field-box > input[placeholder]:not([placeholder=' ']) ~ label.floating {
+  top: 9px;
+  transform: none;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+.modal .btn-field-box > .input:focus ~ label.floating {
+  color: var(--accent);
+}
+.modal .btn-field-box.box-error > label.floating {
+  color: var(--danger);
+}
+.modal .btn-field-box .input-eye {
+  color: var(--text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.modal .btn-field-box .input-eye:hover {
+  background: var(--bg-hover);
+  color: var(--text);
+}

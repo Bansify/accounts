@@ -105,15 +105,14 @@ test('bootstrap DB outage is a retryable 503 and does not clear session cookies'
 });
 
 test('root opens the dashboard shell without an auth timeout or Sign in detour', () => {
-  const redirects = readFileSync(new URL('../web/_redirects', import.meta.url), 'utf8');
-  assert.match(redirects, /^\/\s+\/me\/index\.html\s+200$/m);
-  const root = readFileSync(new URL('../web/index.html', import.meta.url), 'utf8');
-  assert.doesNotMatch(root, /getSession|Promise\.race|1200/);
-  assert.match(root, /src="\/js\/root-redirect\.js"/);
-  const redirect = readFileSync(new URL('../web/js/root-redirect.js', import.meta.url), 'utf8');
-  assert.match(redirect, /location\.replace\('\/me'/);
-  const dashboard = readFileSync(new URL('../web/me/index.html', import.meta.url), 'utf8');
-  assert.ok(dashboard.indexOf('/js/session-bootstrap.js') < dashboard.indexOf('/me/js/me.js'));
+  const redirects = readFileSync(new URL('../public/_redirects', import.meta.url), 'utf8');
+  assert.match(redirects, /^\/\s+\/index\.html\s+200$/m);
+  assert.match(redirects, /^\/u\/:authuser\/me\s+\/index\.html\s+200$/m);
+  const rootPage = readFileSync(new URL('../src/pages/RootSplashPage.tsx', import.meta.url), 'utf8');
+  assert.doesNotMatch(rootPage, /getSession|Promise\.race|1200/);
+  assert.match(rootPage, /navigate\(`\/me/);
+  const mainTsx = readFileSync(new URL('../src/main.tsx', import.meta.url), 'utf8');
+  assert.ok(mainTsx.includes('primeSession()'), 'Entrypoint must prime session discovery before async page chunks');
 });
 
 for (const selector of [null, '0']) {

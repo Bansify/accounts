@@ -1,8 +1,0 @@
-/* Frozen legacy snapshot fallback entrypoint - primary pages link modules directly in <head> */
-@import url('./legacy/variables.css');
-@import url('./legacy/base.css');
-@import url('./legacy/components.css');
-@import url('./legacy/auth.css');
-@import url('./legacy/dashboard.css');
-@import url('./legacy/legal-layout.css');
-@import url('./legacy/legal-content.css');

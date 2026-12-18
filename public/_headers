@@ -1,0 +1,53 @@
+# =============================================================================
+# CLOUDFLARE PAGES HEADERS - Revalidate HTML/assets on every reload (`ETag` 304)
+# =============================================================================
+# Prevents browsers from mixing a cached old ES module with a newly deployed one
+# across releases, eliminating link-time errors and stuck loading screens.
+
+/*
+  Cache-Control: public, max-age=0, must-revalidate
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: DENY
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://challenges.cloudflare.com; frame-src 'self' https://*.bansify.com https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' https: data: blob:; connect-src 'self' https:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'
+
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/u/*
+  Cache-Control: public, max-age=0, must-revalidate
+
+/js/*
+  Cache-Control: public, max-age=0, must-revalidate
+
+/me/*
+  Cache-Control: public, max-age=0, must-revalidate
+
+/signin/*
+  Cache-Control: public, max-age=0, must-revalidate
+
+/signup/*
+  Cache-Control: public, max-age=0, must-revalidate
+
+/widget/*
+  Cache-Control: public, max-age=0, must-revalidate
+  Access-Control-Allow-Origin: *
+  Cross-Origin-Resource-Policy: cross-origin
+
+# Google callback documents must never be reused from cache.
+/signin/google
+  Cache-Control: no-store, max-age=0
+
+/signin/google/*
+  Cache-Control: no-store, max-age=0
+
+/oauth/callback
+  Cache-Control: no-store, max-age=0
+
+/oauth/callback/*
+  Cache-Control: no-store, max-age=0
+
+/.well-known/assetlinks.json
+  Content-Type: application/json; charset=utf-8
+  Cache-Control: public, max-age=300
+  Access-Control-Allow-Origin: *

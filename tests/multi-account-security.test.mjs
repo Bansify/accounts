@@ -115,7 +115,7 @@ test('8. CSRF protection: POST /api/auth/switch and POST /api/auth/accounts/:id/
   assert.equal((await (await browser.fetch(env, '/api/auth/me')).json()).user.username, 'csrfb');
 });
 
-test('9. Resilience & security invariants: 5-slot max cap, 503 JSON on DB error (never false 401), and zero client storage tokens across web/', async () => {
+test('9. Resilience & security invariants: 5-slot max cap, 503 JSON on DB error (never false 401), and zero client storage tokens across src/ & public/', async () => {
   const env = makeEnv();
   const browser = new BrowserJar();
 
@@ -204,12 +204,12 @@ test('9. Resilience & security invariants: 5-slot max cap, 503 JSON on DB error 
     for (const entry of readdirSync(dir)) {
       const full = join(dir, entry);
       if (statSync(full).isDirectory()) walkFiles(full, acc);
-      else if (/\.(?:js|mjs|html)$/i.test(full)) acc.push(full);
+      else if (/\.(?:ts|tsx|js|mjs|html)$/i.test(full)) acc.push(full);
     }
     return acc;
   }
 
-  for (const file of walkFiles('web')) {
+  for (const file of ['index.html', ...walkFiles('src'), ...walkFiles('public')]) {
     const src = readFileSync(file, 'utf8');
     assert.equal(
       /sessionStorage\.setItem\s*\(/.test(src),

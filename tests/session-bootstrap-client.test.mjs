@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { getSession, primeSession } from '../web/js/session.js';
-import { requireAuth } from '../web/js/common.js';
+import { readFileSync } from 'node:fs';
+import { getSession, primeSession } from '../src/lib/session.ts';
+import { onToast } from '../src/lib/common.ts';
 
 // Globals are restored after each test; top-level tests run sequentially.
 function browser(t, fetch) {
@@ -74,13 +75,16 @@ test('confirmed anonymous identity does not trigger a redundant refresh waterfal
 for (const status of [503, 500, 429]) {
   test(`HTTP ${status} does not redirect a signed-in visitor to Sign in`, async (t) => {
     browser(t, async () => Response.json({ message: 'Please retry.' }, { status }));
-    await assert.rejects(requireAuth(), /Please retry/);
+    await assert.rejects(getSession(), /Please retry/);
     assert.equal(globalThis.location.href, undefined);
   });
 }
 
 test('network errors preserve the dashboard retry state instead of redirecting', async (t) => {
   browser(t, async () => { throw new TypeError('Network unavailable'); });
-  await assert.rejects(requireAuth(), /Cannot reach/);
+  await assert.rejects(getSession(), /Cannot reach/);
   assert.equal(globalThis.location.href, undefined);
+  const dashboard = readFileSync(new URL('../src/pages/DashboardPage.tsx', import.meta.url), 'utf8');
+  assert.match(dashboard, /setBootError\(/);
+  assert.equal(typeof onToast, 'function');
 });

@@ -18,7 +18,8 @@ test('visual screens use shared markup, simulate login with no cookies, and do n
   const origin = `http://127.0.0.1:${server.address().port}`;
   const signin = await fetch(origin + '/signin/');
   const html = await signin.text();
-  assert.match(html, /id="identifier"/); assert.doesNotMatch(html, /__visual/);
+  assert.match(html, /type="module"[^>]+src="\/assets\/index-/); assert.doesNotMatch(html, /__visual/);
+  assert.match(readFileSync('src/pages/SigninPage.tsx', 'utf8'), /id="identifier"/);
   assert.doesNotMatch(html, /ui-preview-notice|UI-only preview/);
   assert.equal((await fetch(origin + '/api/auth/me')).status, 401);
   const post = body => fetch(origin + '/api/auth/signin', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });

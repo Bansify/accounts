@@ -1,0 +1,115 @@
+/* =============================================================================
+   BANSIFY ACCOUNTS DESIGN SYSTEM - VARIABLES & EXPRESSIVE TOKENS
+   Expressive Material You palette: Light & Dark themes
+   ============================================================================= */
+
+:root,
+[data-theme='light'] {
+  --bg: #f7f5fa;
+  --bg-panel: #eceaf3;
+  --bg-elevated: #f1eff7;
+  --bg-input: #ffffff;
+  --bg-hover: #e4e1ec;
+
+  --surface: #eceaf3;
+  --surface-dim: #e8e5f0;
+  --surface-bright: #ffffff;
+  --surface-container-lowest: #ffffff;
+  --surface-container-low: #f1eff7;
+  --surface-container: #eceaf3;
+  --surface-container-high: #e4e1ec;
+  --surface-container-highest: #ddd9e7;
+  --chip: #e4e1ec;
+
+  --border: #d0ccd9;
+  --border-strong: #7a7787;
+
+  --text: #1c1b22;
+  --text-muted: #53515e;
+  --text-faint: #7a7787;
+
+  --accent: #4b46c8;
+  --accent-hover: #3e39b3;
+  --accent-soft: rgba(75, 70, 200, 0.12);
+  --accent-border: rgba(75, 70, 200, 0.35);
+  --accent-on: #ffffff;
+  --primary-container: #4b46c8;
+  --on-primary-container: #ffffff;
+
+  --card-blue: #d3e2fc;
+  --on-card-blue: #0d3d7a;
+  --card-purple: #e8d5fc;
+  --on-card-purple: #4b1c80;
+  --card-cyan: #cdeaf4;
+  --on-card-cyan: #0c5166;
+  --card-peach: #f3ddc4;
+  --on-card-peach: #63380a;
+  --card-mint: #cdefd8;
+  --on-card-mint: #115c2d;
+  --card-rose: #f6d4e3;
+  --on-card-rose: #741945;
+
+  --success: #1a7f42;
+  --success-soft: rgba(26, 127, 66, 0.12);
+  --danger: #ba1a1a;
+  --danger-soft: rgba(186, 26, 26, 0.1);
+  --warning: #b25e09;
+  --warning-soft: rgba(178, 94, 9, 0.12);
+
+  --scallop-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill='black' d='M50,4 C57,4 60,11 67,13 C74,15 80,10 85,17 C90,24 86,31 89,38 C92,45 97,47 96,54 C95,61 88,63 85,70 C82,77 86,83 80,88 C74,93 67,89 60,92 C53,95 51,98 44,96 C37,94 36,88 29,86 C22,84 16,88 11,82 C6,76 10,69 7,62 C4,55 2,52 4,45 C6,38 12,37 14,30 C16,23 11,17 18,12 C25,7 32,11 39,8 C46,5 43,4 50,4 Z'/%3E%3C/svg%3E");
+
+  --radius: 16px;
+  --radius-sm: 6px;
+  --radius-lg: 24px;
+  --radius-pill: 9999px;
+  --shadow: 0 10px 30px rgba(28, 27, 34, 0.12), 0 2px 8px rgba(28, 27, 34, 0.06);
+  --shadow-soft: 0 2px 10px rgba(28, 27, 34, 0.07);
+
+  --font: 'Instrument Sans', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-display: 'Space Grotesk', 'Plus Jakarta Sans', system-ui, sans-serif;
+  --mono: 'Source Code Pro', 'Roboto Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+}
+
+[data-theme='dark'],
+body.dark {
+  --bg: #121118;
+  --bg-panel: #201e28;
+  --bg-elevated: #1b1a22;
+  --bg-input: #1b1a22;
+  --bg-hover: #2a2833;
+
+  --surface: #201e28;
+  --surface-dim: #121118;
+  --surface-bright: #383641;
+  --surface-container-lowest: #0d0c12;
+  --surface-container-low: #1b1a22;
+  --surface-container: #201e28;
+  --surface-container-high: #2a2833;
+  --surface-container-highest: #35333e;
+  --chip: #2a2833;
+
+  --border: #464452;
+  --border-strong: #918e9e;
+
+  --text: #e6e3ee;
+  --text-muted: #c7c4d3;
+  --text-faint: #918e9e;
+
+  --accent: #c2c0ff;
+  --accent-hover: #d7d5ff;
+  --accent-soft: rgba(194, 192, 255, 0.14);
+  --accent-border: rgba(194, 192, 255, 0.38);
+  --accent-on: #1d1779;
+  --primary-container: #4b46c8;
+  --on-primary-container: #ffffff;
+
+  --success: #81c995;
+  --success-soft: rgba(129, 201, 149, 0.14);
+  --danger: #ffb4ab;
+  --danger-soft: rgba(147, 0, 10, 0.35);
+  --warning: #ffb885;
+  --warning-soft: rgba(255, 184, 133, 0.14);
+
+  --shadow: 0 14px 38px rgba(0, 0, 0, 0.52), 0 4px 12px rgba(0, 0, 0, 0.34);
+  --shadow-soft: 0 4px 14px rgba(0, 0, 0, 0.36);
+}

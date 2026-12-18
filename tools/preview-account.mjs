@@ -5,7 +5,7 @@ import { isValidNewUsername, RESERVED_USERNAMES } from '../cloudflare-worker/src
 import { verifyPassword } from '../cloudflare-worker/src/crypto.ts';
 import { getDb } from '../cloudflare-worker/src/db.ts';
 import worker from '../cloudflare-worker/src/index.ts';
-import { BANSIFY_CONFIG } from '../web/js/config.js';
+import { BANSIFY_CONFIG } from '../src/lib/config.ts';
 
 export function previewConfig(environment) {
   if (environment.NODE_ENV === 'production' || environment.DEV_MODE !== 'true' ||

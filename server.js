@@ -13,18 +13,31 @@ const __dirname = path.dirname(__filename);
 
 const PORT = Number(process.env.PORT || 3000);
 const HOST = '0.0.0.0';
+const IS_PROD = process.env.NODE_ENV === 'production';
 const PUBLIC_PREVIEW_ORIGIN = arenaPreviewOrigin(process.env);
-const WEB_ROOT = path.join(__dirname, 'web');
+const DIST_ROOT = path.join(__dirname, 'dist');
+const PUBLIC_ROOT = path.join(__dirname, 'public');
 const DB_FILE = process.env.LOCAL_D1_PATH || path.join(__dirname, '.local-d1.sqlite');
 
-// Real persistent SQLite engine matching Cloudflare D1 (`env.DB`) 100%!
+const APP_URL_ORIGIN = (() => {
+  if (PUBLIC_PREVIEW_ORIGIN || !process.env.APP_URL) return null;
+  if (process.env.CI || process.env.CF_PAGES || process.env.WORKERS_CI) return null;
+  try {
+    return new URL(process.env.APP_URL).origin;
+  } catch {
+    return null;
+  }
+})();
+
+// Real persistent SQLite engine matching Cloudflare D1 (`env.DB`) 100%.
 const localDb = createLocalD1(DB_FILE);
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
-  '.json': 'application/json',
+  '.mjs': 'text/javascript; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
   '.png': 'image/png',
   '.ico': 'image/x-icon',
   '.svg': 'image/svg+xml',
@@ -33,110 +46,177 @@ const MIME = {
   '.txt': 'text/plain; charset=utf-8',
 };
 
-const server = http.createServer(async (req, res) => {
-  const url = new URL(req.url, `http://${req.headers.host || 'localhost:3000'}`);
+function isWorkerRoute(pathname) {
+  if (pathname.startsWith('/api/') || pathname.startsWith('/avatars/')) return true;
+  if (pathname === '/.well-known/assetlinks.json') return true;
+  if (pathname.startsWith('/oauth/') && !pathname.startsWith('/oauth/callback')) return true;
+  return false;
+}
 
-  // ---------------- /api/* & /oauth/* -> in-process Cloudflare Worker + Local D1
-  if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/oauth/')) {
-    try {
-      const chunks = [];
-      for await (const chunk of req) chunks.push(chunk);
-      const body = chunks.length > 0 ? Buffer.concat(chunks) : undefined;
-
-      const proto = req.headers['x-forwarded-proto'] || 'http';
-      // Arena can rewrite Host/protocol at its proxy. Use only this process's exact
-      // public preview URL, not Origin/X-Forwarded-Host or a wildcard CSRF allowance.
-      const origin = PUBLIC_PREVIEW_ORIGIN || `${proto}://${req.headers.host || `localhost:${PORT}`}`;
-      const webReq = new Request(`${origin}${url.pathname}${url.search}`, {
-        method: req.method,
-        headers: req.headers,
-        body: req.method !== 'GET' && req.method !== 'HEAD' ? body : undefined,
-        duplex: 'half',
-      });
-
-      const env = {
-        DB: localDb,
-        APP_DOMAIN: process.env.APP_DOMAIN || 'bansify.com',
-        AUTH_HUB_URL: process.env.AUTH_HUB_URL || origin,
-        API_DOMAIN: process.env.API_DOMAIN || '',
-        DEV_MODE: process.env.DEV_MODE || 'true',
-        GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID,
-        GOOGLE_CLIENT_SECRET: process.env.GOOGLE_CLIENT_SECRET,
-        JWT_SECRET: process.env.JWT_SECRET || 'dev-only-jwt-secret-key',
-        MAIL_INTERNAL_TOKEN: process.env.MAIL_INTERNAL_TOKEN || 'dev-mail-internal-token',
-        MFA_ENCRYPTION_KEY: process.env.MFA_ENCRYPTION_KEY,
-        WEBAUTHN_RP_ID: process.env.WEBAUTHN_RP_ID,
-        SSO_PROXY_TOKEN: process.env.SSO_PROXY_TOKEN,
-        ALLOWED_ORIGINS: process.env.ALLOWED_ORIGINS || origin,
-      };
-
-      const webRes = await workerModule.fetch(webReq, env);
-      res.statusCode = webRes.status;
-      webRes.headers.forEach((v, k) => {
-        if (k.toLowerCase() !== 'set-cookie') res.setHeader(k, v);
-      });
-      const cookies = (webRes.headers.getSetCookie?.() || []).map(cookie => previewSetCookie(cookie, process.env));
-      if (cookies.length) res.setHeader('Set-Cookie', cookies);
-      const trace = previewAuthTrace(req, url.pathname, webRes.status, cookies, process.env);
-      if (trace) console.log('[preview-auth]', JSON.stringify(trace));
-      const resBuf = await webRes.arrayBuffer();
-      res.end(Buffer.from(resBuf));
-      return;
-    } catch (err) {
-      console.error('API Error:', err);
-      res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
-      res.end(JSON.stringify({ error: 'Internal server error' }));
-      return;
-    }
+function adaptSetCookieForFrame(cookie, env, appOrigin) {
+  const afterPreview = previewSetCookie(cookie, env);
+  if (!appOrigin || !/^(?:bansify|gothwad)_[a-z_]+=/.test(afterPreview)) return afterPreview;
+  if (!/;\s*Secure(?:;|$)/i.test(afterPreview) || /;\s*Partitioned(?:;|$)/i.test(afterPreview)) {
+    return afterPreview;
   }
+  return afterPreview.replace(/;\s*SameSite=Lax(?=;|$)/i, '; SameSite=None') + '; Partitioned';
+}
 
-  // ---------------- static files from web/ (+ Google-style `/u/<n>/me` rewrites)
-  const uMatch = url.pathname.match(/^\/u\/\d+(?:\/me)?\/?$/);
-  const rel = uMatch || url.pathname === '/' ? 'me/index.html' : url.pathname.slice(1);
-  const base = path.join(WEB_ROOT, rel);
+function readCspHeader() {
+  const headersPath = fs.existsSync(path.join(DIST_ROOT, '_headers'))
+    ? path.join(DIST_ROOT, '_headers')
+    : path.join(PUBLIC_ROOT, '_headers');
+  if (!fs.existsSync(headersPath)) return null;
+  const match = fs.readFileSync(headersPath, 'utf8').match(/^  Content-Security-Policy: (.+)$/m);
+  if (!match) return null;
+  return match[1].replace("frame-ancestors 'none'", 'frame-ancestors *');
+}
 
-  const candidates = [base, path.join(base, 'index.html'), `${base}.html`];
+async function handleWorkerRequest(req, res, url) {
+  try {
+    const chunks = [];
+    for await (const chunk of req) chunks.push(chunk);
+    const body = chunks.length > 0 ? Buffer.concat(chunks) : undefined;
+
+    const proto = req.headers['x-forwarded-proto'] || 'http';
+    const hostOrigin = `${proto}://${req.headers.host || `localhost:${PORT}`}`;
+    const origin =
+      PUBLIC_PREVIEW_ORIGIN ||
+      (APP_URL_ORIGIN && req.headers.origin === APP_URL_ORIGIN ? APP_URL_ORIGIN : hostOrigin);
+    const allowedOrigins = process.env.ALLOWED_ORIGINS || [origin, APP_URL_ORIGIN].filter(Boolean).join(',');
+
+    const webReq = new Request(`${origin}${url.pathname}${url.search}`, {
+      method: req.method,
+      headers: req.headers,
+      body: req.method !== 'GET' && req.method !== 'HEAD' ? body : undefined,
+      duplex: 'half',
+    });
+
+    const env = {
+      DB: localDb,
+      APP_DOMAIN: process.env.APP_DOMAIN || 'bansify.com',
+      AUTH_HUB_URL: process.env.AUTH_HUB_URL || APP_URL_ORIGIN || origin,
+      API_DOMAIN: process.env.API_DOMAIN || '',
+      DEV_MODE: process.env.DEV_MODE || 'true',
+      GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID,
+      GOOGLE_CLIENT_SECRET: process.env.GOOGLE_CLIENT_SECRET,
+      JWT_SECRET: process.env.JWT_SECRET || 'dev-only-jwt-secret-key',
+      MAIL_INTERNAL_TOKEN: process.env.MAIL_INTERNAL_TOKEN || 'dev-mail-internal-token',
+      MFA_ENCRYPTION_KEY: process.env.MFA_ENCRYPTION_KEY,
+      WEBAUTHN_RP_ID: process.env.WEBAUTHN_RP_ID,
+      SSO_PROXY_TOKEN: process.env.SSO_PROXY_TOKEN,
+      ALLOWED_ORIGINS: allowedOrigins,
+    };
+
+    const webRes = await workerModule.fetch(webReq, env);
+    res.statusCode = webRes.status;
+    webRes.headers.forEach((v, k) => {
+      if (k.toLowerCase() !== 'set-cookie') res.setHeader(k, v);
+    });
+    const cookies = (webRes.headers.getSetCookie?.() || []).map((c) =>
+      adaptSetCookieForFrame(c, process.env, APP_URL_ORIGIN),
+    );
+    if (cookies.length) res.setHeader('Set-Cookie', cookies);
+    const trace = previewAuthTrace(req, url.pathname, webRes.status, cookies, process.env);
+    if (trace) console.log('[preview-auth]', JSON.stringify(trace));
+    const resBuf = await webRes.arrayBuffer();
+    res.end(Buffer.from(resBuf));
+  } catch (err) {
+    console.error('API Error:', err);
+    res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
+    res.end(JSON.stringify({ error: 'Internal server error' }));
+  }
+}
+
+function serveProductionStatic(req, res, url) {
+  const cleanRel = url.pathname === '/' ? 'index.html' : url.pathname.replace(/^\/+/, '');
+  const candidate = path.join(DIST_ROOT, cleanRel);
   let filePath = null;
-  for (const c of candidates) {
-    if (!path.resolve(c).startsWith(WEB_ROOT)) continue;
-    if (fs.existsSync(c) && fs.statSync(c).isFile()) {
-      filePath = c;
-      break;
-    }
+  if (path.resolve(candidate).startsWith(DIST_ROOT) && fs.existsSync(candidate) && fs.statSync(candidate).isFile()) {
+    filePath = candidate;
+  } else if (!path.extname(url.pathname)) {
+    const spaFallback = path.join(DIST_ROOT, 'index.html');
+    if (fs.existsSync(spaFallback)) filePath = spaFallback;
   }
 
   if (!filePath) {
     res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' });
-    res.end('<h1 style="font-family:sans-serif;color:#e6edf3;background:#0d1117;padding:40px;margin:0;height:100vh;">404 - Not found<br><br><a href="/signin" style="color:#2f80ed;font-size:16px;">← Go to Bansify Sign In</a></h1>');
+    res.end('<h1 style="font-family:sans-serif;color:#e6edf3;background:#0d1117;padding:40px;margin:0;height:100vh;">404 - Not found<br><br><a href="/signin" style="color:#2f80ed;font-size:16px;">Go to Bansify Sign In</a></h1>');
     return;
   }
 
   const ext = path.extname(filePath).toLowerCase();
-  const rawCsp = fs.readFileSync(path.join(WEB_ROOT, '_headers'), 'utf8')
-    .match(/^  Content-Security-Policy: (.+)$/m)[1];
-  // Allow iframe preview in local development while maintaining all other strict CSP rules
-  const devCsp = rawCsp.replace("frame-ancestors 'none'", 'frame-ancestors *');
-
-  const staticHeaders = {
+  const isAsset = /^\/assets\/.+/.test(url.pathname);
+  const headers = {
     'Content-Type': MIME[ext] || 'application/octet-stream',
-    'Cache-Control': /^\/assets\/auth\/(?:signin|signup|google|shared)-[A-Z0-9]{8}\.js$/.test(url.pathname)
-      ? 'public, max-age=31536000, immutable' : 'no-store, max-age=0',
+    'Cache-Control': isAsset ? 'public, max-age=31536000, immutable' : 'no-store, max-age=0',
     'X-Content-Type-Options': 'nosniff',
     'Referrer-Policy': 'strict-origin-when-cross-origin',
-    'Content-Security-Policy': devCsp,
   };
+  const csp = readCspHeader();
+  if (csp) headers['Content-Security-Policy'] = csp;
   if (url.pathname.startsWith('/widget/')) {
-    staticHeaders['Access-Control-Allow-Origin'] = '*';
-    staticHeaders['Cross-Origin-Resource-Policy'] = 'cross-origin';
+    headers['Access-Control-Allow-Origin'] = '*';
+    headers['Cross-Origin-Resource-Policy'] = 'cross-origin';
   }
   const trace = previewAuthTrace(req, url.pathname, 200, [], process.env);
   if (trace) console.log('[preview-auth]', JSON.stringify(trace));
-  res.writeHead(200, staticHeaders);
+  res.writeHead(200, headers);
   fs.createReadStream(filePath).pipe(res);
-});
+}
 
-server.listen(PORT, HOST, () => {
-  console.log(`🔥 Bansify Accounts (100% Cloudflare D1 Native) running on http://${HOST}:${PORT}`);
-  console.log(`🗄️  Local SQLite D1 database: ${DB_FILE}`);
-  console.log(`📁 Serving web/ directory (/signin · /signup · /me)`);
+async function startServer() {
+  let vite = null;
+  if (!IS_PROD) {
+    const { createServer: createViteServer } = await import('vite');
+    vite = await createViteServer({
+      server: { middlewareMode: true, hmr: false },
+      appType: 'spa',
+    });
+  }
+
+  const server = http.createServer(async (req, res) => {
+    const url = new URL(req.url, `http://${req.headers.host || `localhost:${PORT}`}`);
+
+    if (isWorkerRoute(url.pathname)) {
+      await handleWorkerRequest(req, res, url);
+      return;
+    }
+
+    if (url.pathname.startsWith('/__local-preview')) {
+      res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+      res.end('Not found');
+      return;
+    }
+
+    if (url.pathname.startsWith('/widget/')) {
+      res.setHeader('Access-Control-Allow-Origin', '*');
+      res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
+    }
+
+    if (vite) {
+      const trace = previewAuthTrace(req, url.pathname, 200, [], process.env);
+      if (trace) console.log('[preview-auth]', JSON.stringify(trace));
+      res.setHeader('X-Content-Type-Options', 'nosniff');
+      res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+      vite.middlewares(req, res, () => {
+        res.statusCode = 404;
+        res.end('Not found');
+      });
+      return;
+    }
+
+    serveProductionStatic(req, res, url);
+  });
+
+  server.listen(PORT, HOST, () => {
+    console.log(`Bansify Accounts (React + Vite + Cloudflare D1 Native) running on http://${HOST}:${PORT}`);
+    console.log(`Local SQLite D1 database: ${DB_FILE}`);
+    console.log(IS_PROD ? 'Serving production dist/ bundle' : 'Serving Vite React dev middleware (/signin, /signup, /me)');
+  });
+}
+
+startServer().catch((err) => {
+  console.error('Failed to start server:', err);
+  process.exit(1);
 });

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { bindFormSubmit } from '../web/js/form-submit.js';
+import { bindFormSubmit } from '../src/lib/formSubmit.ts';
 
 function fixture(action) {
   const listeners = {}, buttons = [{ disabled: false }, { disabled: true }];

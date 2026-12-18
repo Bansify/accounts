@@ -1,0 +1,52 @@
+/* =============================================================================
+   SIGN IN PAGE STYLES (EXPRESSIVE MATERIAL YOU - SCOPED)
+   ============================================================================= */
+
+body.page-signin .auth-container-modern {
+  --font: 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Space Grotesk', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --mono: 'Source Code Pro', ui-monospace, 'SF Mono', Menlo, monospace;
+}
+
+body.page-signin .auth-recovery-action {
+  display: flex; align-items: center; margin: 0 0 var(--auth-field-gap, 12px);
+  text-align: left; padding-left: 4px;
+}
+
+body.page-signin #signin-btn { display: flex; margin-top: 0; }
+
+body.page-signin .auth-inline-text-btn {
+  display: inline-flex; align-items: center; min-height: 24px; line-height: 1.55;
+  background: transparent; border: none; font-family: inherit; font-size: 13px;
+  font-weight: 600; color: var(--accent); letter-spacing: 0.01em; padding: 0;
+  cursor: pointer; text-align: left; text-decoration: none; transition: color 0.15s ease; user-select: none;
+}
+body.page-signin .auth-inline-text-btn:hover { color: var(--accent-hover); text-decoration: underline; }
+body.page-signin .auth-inline-text-btn:focus-visible { outline: 2px solid var(--accent); border-radius: 4px; }
+
+body.page-signin .btn-google,
+body.page-google-signin .btn-google {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  width: 100%; height: 48px; border-radius: 999px;
+  background: var(--surface-container-high, var(--bg-elevated)); border: 1px solid var(--border);
+  color: var(--text); font-family: var(--font-display, inherit); font-weight: 600; font-size: 14px;
+  cursor: pointer; transition: background 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease;
+  user-select: none; text-decoration: none; margin-top: 14px;
+}
+body.page-signin .btn-google:hover:not(:disabled),
+body.page-google-signin .btn-google:hover:not(:disabled) {
+  background: var(--surface-container-highest, var(--bg-hover)); border-color: var(--border-strong);
+}
+body.page-signin .btn-google:active:not(:disabled) { transform: scale(0.99); }
+body.page-signin .btn-google:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+body.page-signin .auth-separator {
+  display: flex; align-items: center; text-align: center; width: 100%; margin: 18px 0 14px;
+}
+body.page-signin .auth-separator::before,
+body.page-signin .auth-separator::after {
+  content: ''; flex: 1; border-bottom: 1px solid var(--border);
+}
+body.page-signin .auth-separator span {
+  padding: 0 14px; font-size: 12px; font-weight: 600; color: var(--text-muted); text-transform: lowercase;
+}

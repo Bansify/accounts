@@ -31,7 +31,7 @@ No paid service, card requirement, SMS, R2, or automatic deployment is authorize
   exactly equal it. Never set the parent domain as the RP ID or change it casually.
 - Review the explicit first-party origins in [SSO policy](SSO_TRUST_AND_OAUTH.md).
   Add only genuinely required **exact HTTPS** origins to `ALLOWED_ORIGINS`; coordinate
-  additional UI redirect destinations with `web/js/config.js` `SSO_REDIRECT_ORIGINS`.
+  additional UI redirect destinations with `src/lib/config.ts` `SSO_REDIRECT_ORIGINS`.
   No wildcard previews or blanket sibling trust.
 - Current audited Mail switch/signout code already forwards a trusted Origin.
   Check the **deployed** Mail/Store revisions, plus Drive/Meet/older native consumers.

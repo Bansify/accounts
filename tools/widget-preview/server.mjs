@@ -5,7 +5,7 @@ import { dirname, extname, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const directory = dirname(fileURLToPath(import.meta.url));
-const web = resolve(directory, '../../web');
+const publicDir = resolve(directory, '../../public');
 const port = Number(process.env.PORT || 3010);
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.ico': 'image/x-icon' };
 http.createServer(async (request, response) => {
@@ -14,7 +14,7 @@ http.createServer(async (request, response) => {
   let pathname;
   try { pathname = decodeURIComponent(url.pathname); }
   catch { response.writeHead(400).end(); return; }
-  const root = previews[pathname] ? directory : web;
+  const root = previews[pathname] ? directory : publicDir;
   const file = previews[pathname] ? resolve(root, previews[pathname]) : resolve(root, `.${pathname}`);
   if (!file.startsWith(root + sep)) { response.writeHead(403).end(); return; }
   try {

@@ -20,6 +20,7 @@ globalThis.localStorage = {
 const jar = new Map();
 const baseFetch = globalThis.fetch;
 const baseOrigin = process.env.TEST_BASE_URL || 'http://127.0.0.1:3000';
+const requestOrigin = process.env.APP_URL || baseOrigin;
 
 function applySetCookies(res) {
   const headers = typeof res.headers.getSetCookie === 'function' ? res.headers.getSetCookie() : [];
@@ -40,7 +41,7 @@ function applySetCookies(res) {
 
 globalThis.fetch = async (input, init = {}) => {
   const headers = new Headers(init.headers || {});
-  if (!headers.has('Origin')) headers.set('Origin', baseOrigin);
+  if (!headers.has('Origin')) headers.set('Origin', requestOrigin);
   if (jar.size > 0 && !headers.has('Cookie')) {
     headers.set(
       'Cookie',
@@ -54,8 +55,8 @@ globalThis.fetch = async (input, init = {}) => {
   return res;
 };
 
-const { api, clearTokens } = await import('../web/js/api.js');
-const { BANSIFY_CONFIG } = await import('../web/js/config.js');
+const { api, clearTokens } = await import('../src/lib/api.ts');
+const { BANSIFY_CONFIG } = await import('../src/lib/config.ts');
 BANSIFY_CONFIG.API_URL = baseOrigin;
 
 let fails = 0;
@@ -64,7 +65,7 @@ const check = (name, cond) => {
   if (!cond) fails++;
 };
 
-const uname = `sf_${Date.now().toString(36).slice(-6)}`;
+const uname = `sf${Date.now().toString(36).slice(-6)}`;
 const pw = 'SingleFlightPass!9';
 
 // 1) Sign up account & confirm zero tokens in sessionStorage/localStorage

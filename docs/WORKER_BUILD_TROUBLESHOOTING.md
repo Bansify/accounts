@@ -49,7 +49,7 @@ Do not combine one layout's root directory with the other layout's paths.
 
 Check that production deployments are enabled and relevant Worker/config/lockfile
 changes are not excluded by watch paths. Do not blindly alter the existing Pages
-configuration; it is a separate integration serving `web/`.
+configuration; it is a separate integration serving `dist/` (built from `src/` + `public/`).
 
 These are compatible configuration values, **not evidence of current dashboard
 settings or the cause of this failure**. Compare them with the actual log before

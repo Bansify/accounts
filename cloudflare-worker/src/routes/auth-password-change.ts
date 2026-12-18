@@ -12,20 +12,21 @@ export async function handlePasswordChangeRoute(request: Request, db: D1Database
   if (!['/auth/change-password', '/auth/add-password'].includes(route) || request.method !== 'POST') return null;
   const session = await resolveSession(request, db, env);
   if (!session.ok || !session.authUser) return withCors(apiError('Please sign in first', 401));
+  const respond = (res: Response) => withCors(res, session.newCookies || []);
   const body = await readJson(request);
   const current = String(body.current_password || '');
   const next = String(body.new_password || '');
-  if (next.length < 8 || next.length > 128) return withCors(apiError('New password must be between 8 and 128 characters'));
+  if (next.length < 8 || next.length > 128) return respond(apiError('New password must be between 8 and 128 characters'));
   const userId = session.authUser.id;
   const sid = session.authUser.sessionId;
-  if (!sid) return withCors(apiError('Please sign in again before changing your password', 401));
+  if (!sid) return respond(apiError('Please sign in again before changing your password', 401));
   const account = await db.prepare('SELECT password_hash FROM users WHERE id = ?').bind(userId).first();
   const adding = route === '/auth/add-password';
   if (!account || adding === hasPassword(account.password_hash)) {
-    return withCors(apiError(adding ? 'A password is already set. Use Change password.' : 'No password is set. Use Add password.', 409));
+    return respond(apiError(adding ? 'A password is already set. Use Change password.' : 'No password is set. Use Add password.', 409));
   }
   if (!(await confirmAccountCredential(request, db, env, userId, sid, current, account.password_hash))) {
-    return withCors(apiError('Confirm your current password or verify with Google again.', 400));
+    return respond(apiError('Confirm your current password or verify with Google again.', 400));
   }
   const hash = await hashPassword(next);
   const now = new Date().toISOString();
@@ -40,7 +41,7 @@ export async function handlePasswordChangeRoute(request: Request, db: D1Database
     db.prepare(`UPDATE profiles SET recovery_token_jti = NULL WHERE id = ? AND (${won})`).bind(userId, ...params),
     db.prepare(`UPDATE password_reset_tokens SET used = 1 WHERE user_id = ? AND used = 0 AND (${won})`).bind(userId, ...params),
   ]);
-  if (!results[0].results?.length) return withCors(apiError('Security state changed. Verify again before retrying.', 409));
+  if (!results[0].results?.length) return respond(apiError('Security state changed. Verify again before retrying.', 409));
   await logActivity(db, userId, 'password_change', adding ? 'Password added' : 'Password changed', 'Your password was updated and other devices were signed out', request);
-  return withCors(json({ ok: true, user: presentUser(await fetchProfile(db, userId), env), message: 'Password saved. Other devices were signed out.' }), session.newCookies || []);
+  return respond(json({ ok: true, user: presentUser(await fetchProfile(db, userId), env), message: 'Password saved. Other devices were signed out.' }));
 }

@@ -13,7 +13,7 @@ You are an autonomous Principal Full-Stack & Cloudflare Edge Architect working i
 1. **Zero Blind Trust - Perform Your Own Full Live Code Audit First:**
    - Treat this document as an engineering starting brief - **NOT blind dogma**. Before changing code, **inspect EVERY relevant file yourself** in:
      1. **`Bansify/store`** (`worker/wrangler.toml`, `worker/src/*`, `shared/brand.ts`, `src/lib/auth.ts`, `src/lib/api.ts`, `src/lib/config.ts`, `src/lib/AppContext.tsx`, `src/shared/AccountMenu.tsx`, `src/store/*`, `src/console/*`, `src/admin/*`, `src/landing/*`, tests, and all `.md` files).
-     2. **Live `Bansify/accounts` (`main` branch)** (`gh api` / `git clone --depth=1`): specifically **`web/widget/account-menu.js`**, **`web/widget/account-menu-styles.js`**, **`cloudflare-worker/src/http.ts`**, and **`cloudflare-worker/src/browser-slots.ts`**.
+     2. **Live `Bansify/accounts` (`main` branch)** (`gh api` / `git clone --depth=1`): specifically **`public/widget/account-menu.js`**, **`public/widget/account-menu-styles.js`**, **`cloudflare-worker/src/http.ts`**, and **`cloudflare-worker/src/browser-slots.ts`**.
      3. **Live `Bansify/storeapp`** (`StoreApi.kt`, `StoreModels.kt`): confirm Android native app OAuth PKCE + `Authorization: Bearer <token>` routes stay **100% untouched & compatible**!
 2. **Full Engineering Autonomy - Give Your 100% Best Effort:**
    - Think critically! If you discover additional reasons why auto-login failed, edge cases across the 4 web surfaces (`store`, `storeconsole`, `storeadmin`, `storeapp`), CORS issues, or UX rough edges - **fix all of them cleanly and implement whatever is genuinely best**.

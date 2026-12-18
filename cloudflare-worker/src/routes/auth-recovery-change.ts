@@ -16,19 +16,20 @@ export async function handleRecoveryChangeRoute(
   if (route === '/auth/recovery-email/request') {
     const session = await resolveSession(request, db, env);
     if (!session.ok || !session.authUser?.sessionId) return withCors(apiError('Please sign in again', 401));
+    const respond = (res: Response) => withCors(res, session.newCookies || []);
     const body = await readJson(request);
     const newEmail = String(body.recovery_email || '').trim().toLowerCase();
     const password = String(body.current_password || '');
-    if (!isValidEmail(newEmail) || newEmail.length > 254) return withCors(apiError('Enter a valid recovery email'));
+    if (!isValidEmail(newEmail) || newEmail.length > 254) return respond(apiError('Enter a valid recovery email'));
     const account = await db.prepare(
       `SELECT u.password_hash, p.recovery_email FROM users u JOIN profiles p ON p.id = u.id WHERE u.id = ?`,
     ).bind(session.authUser.id).first();
     if (!account || !(await confirmAccountCredential(request, db, env, session.authUser.id, session.authUser.sessionId, password, account.password_hash))) {
-      return withCors(apiError('Credential verification failed', 400));
+      return respond(apiError('Credential verification failed', 400));
     }
-    if (newEmail === account.recovery_email) return withCors(apiError('This recovery email is already set', 400));
+    if (newEmail === account.recovery_email) return respond(apiError('This recovery email is already set', 400));
     if (!env.RESEND_API_KEY || !env.RESEND_FROM) {
-      return withCors(json({ error: 'email_unavailable', message: 'Recovery verification email is not configured. Your current recovery email has not changed.' }, 503));
+      return respond(json({ error: 'email_unavailable', message: 'Recovery verification email is not configured. Your current recovery email has not changed.' }, 503));
     }
     const jti = randomToken().slice(0, 32);
     const expSec = Math.floor(Date.now() / 1000) + 15 * 60;
@@ -50,7 +51,7 @@ export async function handleRecoveryChangeRoute(
          WHERE u.id = profiles.id AND u.password_hash = ? AND s.id = ?
        ) RETURNING id`,
     ).bind(jti, session.authUser.id, account.password_hash, session.authUser.sessionId).first();
-    if (!stored) return withCors(apiError('Security state changed. Verify again before retrying.', 409));
+    if (!stored) return respond(apiError('Security state changed. Verify again before retrying.', 409));
 
     const link = `${env.AUTH_HUB_URL.replace(/\/+$/, '')}/verify-recovery/#token=${encodeURIComponent(token)}`;
     const delivered = await sendSecurityEmail(env, newEmail, 'Verify your Bansify recovery email',
@@ -58,10 +59,10 @@ export async function handleRecoveryChangeRoute(
     if (!delivered) {
       await db.prepare('UPDATE profiles SET recovery_token_jti = NULL WHERE id = ? AND recovery_token_jti = ?')
         .bind(session.authUser.id, jti).run();
-      return withCors(json({ error: 'email_unavailable', message: 'Could not send verification. Your current recovery email has not changed.' }, 503));
+      return respond(json({ error: 'email_unavailable', message: 'Could not send verification. Your current recovery email has not changed.' }, 503));
     }
     await logActivity(db, session.authUser.id, 'recovery_change_requested', 'Recovery verification requested', undefined, request);
-    return withCors(json({ ok: true, pending: true, message: 'Check the replacement email for a verification link. Your current recovery email stays active until you confirm.' }), session.newCookies || []);
+    return respond(json({ ok: true, pending: true, message: 'Check the replacement email for a verification link. Your current recovery email stays active until you confirm.' }));
   }
 
   if (route === '/auth/recovery-email/verify') {

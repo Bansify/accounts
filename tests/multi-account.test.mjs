@@ -259,7 +259,7 @@ test('6. Tampered bansify_accounts cookie (1-byte flip in signature or payload) 
 });
 
 test('Backwards compatibility & multi-account redirect: legacy gothwad_* cookies work cleanly and isInternalAccountHubPath recognizes full hub URLs', async () => {
-  const { isInternalAccountHubPath } = await import('../web/js/authuser.js');
+  const { isInternalAccountHubPath } = await import('../src/lib/authuser.ts');
   assert.equal(isInternalAccountHubPath('/u/0/me'), true);
   assert.equal(isInternalAccountHubPath('https://accounts.bansify.com/u/0/me'), true);
   assert.equal(isInternalAccountHubPath('https://accounts.bansify.com/me#security'), true);
@@ -291,3 +291,47 @@ test('Backwards compatibility & multi-account redirect: legacy gothwad_* cookies
   assert.equal(noAddJson.authuser, 1);
   assert.equal(noAddJson.activeId, 'b');
 });
+
+test('Expired access cookie with valid refresh cookie rotates Set-Cookie headers on OAuth and session endpoints', async () => {
+  const env = makeEnv();
+  const seeded = await seedAccount(env, { username: 'rotator', firstName: 'Rotate', lastName: 'Check' });
+  const browser = new BrowserJar();
+  const signinRes = await browser.fetch(env, '/api/auth/signin', {
+    method: 'POST',
+    origin: 'https://accounts.bansify.com',
+    body: { identifier: 'rotator', password: seeded.password, remember: true },
+  });
+  assert.equal(signinRes.status, 200);
+
+  const expireAccess = () => {
+    browser.cookies.set('bansify_at', 'EXPIRED.DEAD.JWT');
+    const parts = (browser.cookies.get('bansify_sess_a') || '').split('~');
+    parts[1] = 'EXPIRED.DEAD.JWT';
+    browser.cookies.set('bansify_sess_a', parts.join('~'));
+  };
+
+  expireAccess();
+  const authzRes = await browser.fetch(env, '/api/oauth/authorizations', {
+    origin: 'https://accounts.bansify.com',
+  });
+  assert.equal(authzRes.status, 200);
+  assert.notEqual(browser.cookies.get('bansify_at'), 'EXPIRED.DEAD.JWT');
+  assert.equal(browser.cookies.get('bansify_sess_a').split('~')[1] !== 'EXPIRED.DEAD.JWT', true);
+
+  expireAccess();
+  const sessionsRes = await browser.fetch(env, '/api/auth/sessions', {
+    origin: 'https://accounts.bansify.com',
+  });
+  assert.equal(sessionsRes.status, 200);
+  assert.notEqual(browser.cookies.get('bansify_at'), 'EXPIRED.DEAD.JWT');
+
+  expireAccess();
+  const revokeRes = await browser.fetch(env, '/api/oauth/revoke', {
+    method: 'POST',
+    origin: 'https://accounts.bansify.com',
+    body: { app_id: 'non-core-test-app' },
+  });
+  assert.equal(revokeRes.status, 200);
+  assert.notEqual(browser.cookies.get('bansify_at'), 'EXPIRED.DEAD.JWT');
+});
+

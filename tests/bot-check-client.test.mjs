@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { apiCall } from '../web/js/api.js';
+import { apiCall } from '../src/lib/api.ts';
 
 function property(t, key, value) {
   const previous = Object.getOwnPropertyDescriptor(globalThis, key);

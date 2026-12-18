@@ -7,7 +7,7 @@
 >
 > Engineering guide: [`AGENTS.md`](AGENTS.md) · Architecture: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) · Simplification Plan: [`docs/SIMPLIFICATION_PLAN.md`](docs/SIMPLIFICATION_PLAN.md)
 
-**Last updated:** 2026-12-11 - Backblaze B2 avatar storage, avatar removal and D1 cleanup
+**Last updated:** 2026-12-17 - Vite + React + TypeScript SPA migration with 100% UI, routing, SSO, and security parity
 
 ---
 
@@ -19,10 +19,17 @@
 | 3 | First-Party OAuth + PKCE (`Bansify/drive`, `Bansify/notes`, Browser, TWA `assetlinks.json`) | ✅ DONE |
 | 4 | **4-Phase Simplification & D1 Optimization (Passkeys/MFA/Android removed, 1 Google link, Edge rate limits, Consolidated sessions, Migration `0018`)** | ✅ **DONE (`refactor/simplify-accounts`)** |
 | 5 | Backblaze B2 profile avatars (`accounts/avatars/<userId>`), avatar removal endpoint and D1 `user_avatars` cleanup | ✅ **DONE (`feat/b2-avatars`)** |
+| 6 | **Vite + React + TypeScript Frontend Migration (`src/`, `src/styles/`, `public/`, `dist/`, zero UI/logic regressions)** | ✅ **DONE** |
 
 ---
 
 ## ✅ DONE (Newest First)
+
+### Vite + React + TypeScript Frontend Migration & Audit (2026-12-17)
+- **Full React + TypeScript SPA (`src/`):** Migrated all routes (`/`, `/signin`, `/signup`, `/signin/google`, `/me`, `/u/0..5/*`, `/privacy`, `/terms`, `/verify-recovery`, `/oauth/callback`, and `/authorize` fallback) to modular Vite + React 19 + React Router 7 + TypeScript components preserving 100% identical DOM IDs, ARIA/keyboard semantics, inert step handling, multi-account tab isolation, OAuth PKCE/consent UX, and Google onboarding.
+- **Modular Stylesheets & Static Assets (`src/styles/`, `public/`):** Migrated CSS modules to `src/styles/*` preserving exact cascade order via `src/styles/index.css` and `tools/bundle-css.js` validation; moved static assets (`_headers`, `_redirects`, `.well-known/assetlinks.json`, icons, `manifest.json`, `robots.txt`, `sitemap.xml`, `sw.js`, `js/theme-init.js`, `widget/*`) to `public/` and removed legacy `web/`.
+- **Deep Contract, Cookie-Rotation, UI & Domain-Agnostic Audit:** Fixed `PhotoEditorDialog.tsx` photo removal to call `DELETE /api/auth/avatar` (and enabled `DELETE` in Worker CORS preflights) so Backblaze B2/R2/D1 blobs and edge cache are properly cleared; preserved `session.newCookies` across OAuth (`/oauth/authorizations`, `/oauth/revoke`), profile/session/avatar (`/auth/sessions*`, `/auth/activity`, `/auth/avatar`, `/auth/export`, `/auth/update-profile`, `/auth/delete-account`), password-change, recovery-change, and Google method endpoints so concurrent expired-access rotations never drop fresh `HttpOnly` cookies; added dashboard modal floating-label CSS in `src/styles/me.css`; fixed the Calendar subdomain typo in `src/lib/apps.ts`; wired `.bs-pane-head` app logo error fallback in `ShellTopBar.tsx`; and removed remaining hardcoded domain literals across UI/legal components via `BANSIFY_CONFIG.APP_DOMAIN`.
+- **Strict Parity, Security & Hygiene (`npm run lint && npm run build && npm test`):** Verified 282/282 automated tests passing alongside Cloudflare Worker (`cloudflare-worker/`), cookie contracts (`bansify_sess_a..e`), zero-browser-storage auth boundary, `APP_URL` CSRF protection, Rule #0 pure English, and Rule #8 `<= 500` lines per file across all `.ts`/`.tsx`/`.css`/`.mjs`/`.md` files.
 
 ### Backblaze B2 Avatar Storage & D1 Cleanup (2026-12-11)
 - **Storage client:** Added zero-dependency `cloudflare-worker/src/b2.ts` (AWS Signature V4 over WebCrypto, path-style URLs) with `b2Configured`, `b2PutObject`, `b2GetObject` and `b2DeleteObject`.

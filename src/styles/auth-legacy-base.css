@@ -1,0 +1,118 @@
+/* =============================================================================
+   SCOPED LEGACY AUTH VARIABLES, BASE & BUTTONS (body.auth-legacy-page)
+   Matches web/css/legacy/variables.css, base.css, and components.css cleanly.
+   ============================================================================= */
+
+body.auth-legacy-page {
+  --bg: #121118;
+  --bg-panel: #201e28;
+  --bg-elevated: #2a2833;
+  --bg-input: #1b1a22;
+  --bg-hover: #35333e;
+
+  --surface: #201e28;
+  --surface-container-low: #1b1a22;
+  --surface-container: #201e28;
+  --surface-container-high: #2a2833;
+  --surface-container-highest: #35333e;
+
+  --border: rgba(199, 196, 211, 0.14);
+  --border-strong: #464452;
+
+  --text: #e6e3ee;
+  --text-muted: #c7c4d3;
+  --text-faint: #918e9e;
+
+  --accent: #c2c0ff;
+  --accent-hover: #d6d4ff;
+  --accent-soft: rgba(194, 192, 255, 0.14);
+  --accent-border: rgba(194, 192, 255, 0.38);
+  --primary-container: #4b46c8;
+  --on-primary-container: #ffffff;
+
+  --success: #81c995;
+  --success-soft: rgba(26, 127, 66, 0.2);
+  --danger: #ffb4ab;
+  --danger-soft: rgba(147, 0, 10, 0.32);
+  --warning: #ffb885;
+
+  --radius: 16px;
+  --radius-sm: 8px;
+  --radius-lg: 24px;
+  --shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+
+  --font: 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+  --mono: 'Source Code Pro', ui-monospace, 'SF Mono', Menlo, monospace;
+
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+}
+
+html[data-theme='light'] body.auth-legacy-page {
+  --bg: #f7f5fa;
+  --bg-panel: #eceaf3;
+  --bg-elevated: #e4e1ec;
+  --bg-input: #ffffff;
+  --bg-hover: #ddd9e7;
+  --surface: #eceaf3;
+  --surface-container-low: #f1eff7;
+  --surface-container: #eceaf3;
+  --surface-container-high: #e4e1ec;
+  --surface-container-highest: #ddd9e7;
+  --border: rgba(122, 119, 135, 0.22);
+  --border-strong: #d0ccd9;
+  --text: #1c1b22;
+  --text-muted: #53515e;
+  --text-faint: #7a7787;
+  --accent: #4b46c8;
+  --accent-hover: #3d38b2;
+  --accent-soft: rgba(75, 70, 200, 0.12);
+  --accent-border: rgba(75, 70, 200, 0.35);
+  --success: #1a7f42;
+  --danger: #ba1a1a;
+  --danger-soft: rgba(186, 26, 26, 0.1);
+  --shadow: 0 10px 30px rgba(28, 27, 34, 0.1);
+}
+
+body.auth-legacy-page::before {
+  content: '';
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: 320px;
+  background: radial-gradient(ellipse 80% 100% at 50% -35%, rgba(75, 70, 200, 0.18), transparent 72%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+body.auth-legacy-page .btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 12px 22px; border-radius: 999px; border: 1px solid transparent;
+  font-size: 14px; font-weight: 600; font-family: var(--font-display, inherit);
+  cursor: pointer; transition: background 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease;
+  text-decoration: none; white-space: nowrap;
+}
+body.auth-legacy-page .btn:hover { text-decoration: none; }
+body.auth-legacy-page .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+body.auth-legacy-page .btn-primary { background: var(--primary-container, #4B46C8); color: #ffffff; }
+body.auth-legacy-page .btn-primary:hover:not(:disabled) {
+  background: #5853D4; color: #ffffff; transform: translateY(-1px);
+  box-shadow: 0 8px 22px rgba(75, 70, 200, 0.35);
+}
+body.auth-legacy-page .btn-primary:active:not(:disabled) { transform: translateY(0); }
+body.auth-legacy-page .btn-block { width: 100%; }
+body.auth-legacy-page .btn-lg { padding: 13px 24px; font-size: 14.5px; font-weight: 600; border-radius: 999px; height: 48px; }
+body.auth-legacy-page .alert { padding: 13px 16px; border-radius: 16px; font-size: 13.5px; line-height: 1.5; margin-bottom: 16px; border: 1px solid transparent; }
+body.auth-legacy-page .alert-error { background: var(--danger-soft); color: var(--danger); border-color: rgba(255, 180, 171, 0.28); }
+body.auth-legacy-page .alert-success { background: var(--success-soft); color: var(--success); border-color: rgba(114, 219, 147, 0.28); }
+body.auth-legacy-page .spinner {
+  display: inline-block; width: 16px; height: 16px;
+  border: 2px solid rgba(255, 255, 255, 0.3); border-top-color: #fff;
+  border-radius: 50%; animation: auth-legacy-spin 0.6s linear infinite;
+}
+@keyframes auth-legacy-spin { to { transform: rotate(360deg); } }
+body.auth-legacy-page .hint { font-size: 12px; color: var(--text-muted); margin-top: 6px; }
+body.auth-legacy-page .hint.ok { color: var(--success); }
+body.auth-legacy-page .hint.bad { color: var(--danger); }
+body.auth-legacy-page .input.mono { font-family: var(--mono); font-size: 13.5px; }

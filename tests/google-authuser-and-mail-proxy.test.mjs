@@ -23,9 +23,11 @@ import worker from '../cloudflare-worker/src/index.ts';
 import { BrowserJar, makeEnv, seedAccount } from './helpers/multi-account-harness.mjs';
 
 const ROOT_DIR = join(dirname(fileURLToPath(import.meta.url)), '..');
-const WEB_DIR = join(ROOT_DIR, 'web');
+const PUBLIC_DIR = join(ROOT_DIR, 'public');
+const DIST_DIR = join(ROOT_DIR, 'dist');
 
 function walkHtmlFiles(dir, out = []) {
+  if (!existsSync(dir)) return out;
   for (const entry of readdirSync(dir)) {
     const full = join(dir, entry);
     if (statSync(full).isDirectory()) walkHtmlFiles(full, out);
@@ -237,27 +239,31 @@ test('Google `/u/0` & `/u/1` Multi-Tab Isolation + First-Party `GET /api/auth/sw
   assert.equal(crossJump.status, 403);
 });
 
-test('HTML Asset Integrity & `/u/:authuser/me` Rewrite Gate: zero broken `<script src>` / `<link href>` paths across web/', () => {
-  const htmlFiles = walkHtmlFiles(WEB_DIR);
-  assert.ok(htmlFiles.length >= 6);
+test('HTML Asset Integrity & `/u/:authuser/me` Rewrite Gate: zero broken `<script src>` / `<link href>` paths across index.html, public/ & dist/', () => {
+  const htmlFiles = [join(ROOT_DIR, 'index.html'), ...walkHtmlFiles(DIST_DIR)];
+  assert.ok(htmlFiles.length >= 2);
 
   const attrRegex = /<(?:script|link|img)\b[^>]*?\b(?:src|href)=["'](\/[^"'?#]+)["']/gi;
   for (const htmlFile of htmlFiles) {
     const content = readFileSync(htmlFile, 'utf8');
+    const isDist = htmlFile.startsWith(DIST_DIR);
     let match;
     while ((match = attrRegex.exec(content)) !== null) {
       const assetPath = match[1];
-      // Route links like `<a href="/signin">` are `<a>` tags, not `<script|link|img>`
-      const diskPath = join(WEB_DIR, assetPath.slice(1));
+      const rel = assetPath.slice(1);
+      const candidates = isDist
+        ? [join(DIST_DIR, rel)]
+        : [join(ROOT_DIR, rel), join(PUBLIC_DIR, rel)];
+      const found = candidates.some((c) => existsSync(c) && statSync(c).isFile());
       assert.equal(
-        existsSync(diskPath) && statSync(diskPath).isFile(),
+        found,
         true,
-        `Broken asset reference "${assetPath}" in ${htmlFile} (expected file at ${diskPath})`,
+        `Broken asset reference "${assetPath}" in ${htmlFile} (checked ${candidates.join(', ')})`,
       );
     }
   }
 
-  const redirects = readFileSync(join(WEB_DIR, '_redirects'), 'utf8');
-  assert.match(redirects, /\/u\/:authuser\/me\s+\/me\/index\.html\s+200/);
-  assert.match(redirects, /\/u\/:authuser\s+\/me\/index\.html\s+200/);
+  const redirects = readFileSync(join(PUBLIC_DIR, '_redirects'), 'utf8');
+  assert.match(redirects, /\/u\/:authuser\/me\s+\/index\.html\s+200/);
+  assert.match(redirects, /\/u\/:authuser\s+\/index\.html\s+200/);
 });

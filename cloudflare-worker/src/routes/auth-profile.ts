@@ -44,6 +44,7 @@ export async function handleAuthProfileRoute(
   if (route === '/auth/update-profile' && request.method === 'POST') {
     const session = await resolveSession(request, db, env);
     if (!session.ok || !session.authUser) return withCors(apiError('Please sign in first', 401));
+    const rotated = session.newCookies || [];
 
     const body = await readJson(request);
     const sets: string[] = [];
@@ -59,15 +60,15 @@ export async function handleAuthProfileRoute(
       values.push(body.last_name.trim());
     }
     if (typeof body.recovery_email === 'string') {
-      return withCors(json({ error: 'verification_required', message: 'Use the verified recovery-email change flow. Your current recovery email has not changed.' }, 400));
+      return withCors(json({ error: 'verification_required', message: 'Use the verified recovery-email change flow. Your current recovery email has not changed.' }, 400), rotated);
     }
     if (typeof body.phone_number === 'string') {
-      if (!session.authUser.sessionId) return withCors(apiError('Please sign in again', 401));
+      if (!session.authUser.sessionId) return withCors(apiError('Please sign in again', 401), rotated);
       const password = String(body.current_password || '');
       const account = await db.prepare('SELECT password_hash FROM users WHERE id = ?')
         .bind(session.authUser.id).first();
       if (!account || !(await confirmAccountCredential(request, db, env, session.authUser.id, session.authUser.sessionId, password, account.password_hash))) {
-        return withCors(apiError('Verify your identity to change your phone number', 400));
+        return withCors(apiError('Verify your identity to change your phone number', 400), rotated);
       }
       actionGate = { sql: `EXISTS (SELECT 1 FROM users u JOIN user_sessions s ON s.user_id = u.id
         WHERE u.id = ? AND u.password_hash = ? AND s.id = ?)`,
@@ -84,7 +85,7 @@ export async function handleAuthProfileRoute(
       if (dob) {
         const d = new Date(dob);
         const valid = /^\d{4}-\d{2}-\d{2}$/.test(dob) && !isNaN(d.getTime()) && d < new Date();
-        if (!valid) return withCors(apiError('Date of birth must be a valid past date (YYYY-MM-DD)'));
+        if (!valid) return withCors(apiError('Date of birth must be a valid past date (YYYY-MM-DD)'), rotated);
         sets.push('date_of_birth = ?');
         values.push(dob);
       } else {
@@ -95,13 +96,13 @@ export async function handleAuthProfileRoute(
     if (typeof body.gender === 'string') {
       const g = body.gender.trim();
       if (g && !GENDER_VALUES.includes(g)) {
-        return withCors(apiError('Gender must be one of: ' + GENDER_VALUES.join(', ')));
+        return withCors(apiError('Gender must be one of: ' + GENDER_VALUES.join(', ')), rotated);
       }
       sets.push('gender = ?');
       values.push(g || null);
     }
 
-    if (sets.length === 0) return withCors(apiError('Nothing to update'));
+    if (sets.length === 0) return withCors(apiError('Nothing to update'), rotated);
 
     const changedFields = sets.map((s) => s.split(' = ')[0]);
     sets.push('updated_at = ?');
@@ -110,7 +111,7 @@ export async function handleAuthProfileRoute(
 
     const changed = await db.prepare(`UPDATE profiles SET ${sets.join(', ')} WHERE id = ? AND (${actionGate.sql}) RETURNING id`)
       .bind(...values, ...actionGate.bindings).first();
-    if (!changed) return withCors(apiError('Security state changed. Verify again before retrying.', 409));
+    if (!changed) return withCors(apiError('Security state changed. Verify again before retrying.', 409), rotated);
 
     await logActivity(
       db,
@@ -163,16 +164,17 @@ export async function handleAuthProfileRoute(
       remember_me: !!r.remember_me,
       is_current: r.id === currentSid,
     }));
-    return withCors(json({ ok: true, sessions }));
+    return withCors(json({ ok: true, sessions }), session.newCookies || []);
   }
 
   if (route === '/auth/sessions/revoke' && request.method === 'POST') {
     const session = await resolveSession(request, db, env);
     if (!session.ok || !session.authUser) return withCors(apiError('Please sign in first', 401));
+    const rotated = session.newCookies || [];
 
     const body = await readJson(request);
     const sessionId = String(body.session_id || '');
-    if (!sessionId) return withCors(apiError('session_id is required'));
+    if (!sessionId) return withCors(apiError('session_id is required'), rotated);
 
     await db.prepare('DELETE FROM user_sessions WHERE id = ? AND user_id = ?').bind(sessionId, session.authUser.id).run();
 
@@ -184,7 +186,7 @@ export async function handleAuthProfileRoute(
       'A device was signed out from your account',
       request,
     );
-    return withCors(json({ ok: true, message: 'Device signed out' }));
+    return withCors(json({ ok: true, message: 'Device signed out' }), rotated);
   }
 
   if (route === '/auth/sessions/revoke-others' && request.method === 'POST') {
@@ -202,7 +204,7 @@ export async function handleAuthProfileRoute(
       'Every other device was signed out from your account',
       request,
     );
-    return withCors(json({ ok: true, message: 'All other devices signed out' }));
+    return withCors(json({ ok: true, message: 'All other devices signed out' }), session.newCookies || []);
   }
 
   // ----------------------------------------------------------- /auth/activity
@@ -215,17 +217,18 @@ export async function handleAuthProfileRoute(
       .bind(session.authUser.id)
       .all();
 
-    return withCors(json({ ok: true, activity: out.results || [] }));
+    return withCors(json({ ok: true, activity: out.results || [] }), session.newCookies || []);
   }
 
   // ------------------------------------------------------------- /auth/avatar
   if (route === '/auth/avatar' && request.method === 'POST') {
     const session = await resolveSession(request, db, env);
     if (!session.ok || !session.authUser) return withCors(apiError('Please sign in first', 401));
+    const rotated = session.newCookies || [];
 
     const body = await readJson(request);
     const raw = String(body.image_base64 || '');
-    if (!raw) return withCors(apiError('image_base64 is required'));
+    if (!raw) return withCors(apiError('image_base64 is required'), rotated);
 
     let b64 = raw;
     let mime = String(body.mime || 'image/jpeg');
@@ -235,7 +238,7 @@ export async function handleAuthProfileRoute(
       b64 = m[2];
     }
     if (!['image/jpeg', 'image/png', 'image/webp'].includes(mime)) {
-      return withCors(apiError('Only JPEG, PNG or WebP images are allowed'));
+      return withCors(apiError('Only JPEG, PNG or WebP images are allowed'), rotated);
     }
 
     let bytes: Uint8Array;
@@ -244,11 +247,11 @@ export async function handleAuthProfileRoute(
       bytes = new Uint8Array(bin.length);
       for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
     } catch {
-      return withCors(apiError('Invalid base64 image data'));
+      return withCors(apiError('Invalid base64 image data'), rotated);
     }
 
     if (bytes.length > 2 * 1024 * 1024) {
-      return withCors(apiError('Photo is too large (max 2 MB after resize)'));
+      return withCors(apiError('Photo is too large (max 2 MB after resize)'), rotated);
     }
 
     const userId = session.authUser.id;
@@ -289,7 +292,7 @@ export async function handleAuthProfileRoute(
 
     const updatedProfile = await fetchProfile(db, userId);
     const presented = presentUser(updatedProfile, env);
-    return withCors(json({ ok: true, avatar_url: presented?.avatar_url, user: presented }));
+    return withCors(json({ ok: true, avatar_url: presented?.avatar_url, user: presented }), rotated);
   }
 
   // ------------------------------------------------------- /auth/avatar (remove)
@@ -328,7 +331,7 @@ export async function handleAuthProfileRoute(
 
     const clearedProfile = await fetchProfile(db, userId);
     const cleared = presentUser(clearedProfile, env);
-    return withCors(json({ ok: true, avatar_url: null, user: cleared }));
+    return withCors(json({ ok: true, avatar_url: null, user: cleared }), session.newCookies || []);
   }
 
   // ------------------------------------------------------------- /auth/export
@@ -372,6 +375,7 @@ export async function handleAuthProfileRoute(
           'Cache-Control': 'no-store',
         },
       }),
+      session.newCookies || [],
     );
   }
 
@@ -379,6 +383,7 @@ export async function handleAuthProfileRoute(
   if (route === '/auth/delete-account' && request.method === 'POST') {
     const session = await resolveSession(request, db, env);
     if (!session.ok || !session.authUser) return withCors(apiError('Please sign in first', 401));
+    const rotated = session.newCookies || [];
 
     const body = await readJson(request);
     const password = String(body.password || '');
@@ -389,13 +394,13 @@ export async function handleAuthProfileRoute(
       .bind(userId)
       .first();
     if (!userRow || !(await confirmAccountCredential(request, db, env, userId, session.authUser.sessionId || '', password, String(userRow.password_hash)))) {
-      return withCors(apiError('Credential verification failed', 400));
+      return withCors(apiError('Credential verification failed', 400), rotated);
     }
 
     const deleted = await db.prepare(`DELETE FROM users WHERE id = ? AND password_hash = ?
       AND EXISTS (SELECT 1 FROM user_sessions WHERE id = ? AND user_id = ?) RETURNING id`)
       .bind(userId, userRow.password_hash, session.authUser.sessionId, userId).first();
-    if (!deleted) return withCors(apiError('Security state changed. Verify again before retrying.', 409));
+    if (!deleted) return withCors(apiError('Security state changed. Verify again before retrying.', 409), rotated);
     if (b2Configured(env)) {
       await b2DeleteObject(env, `accounts/avatars/${userId}`).catch((error) => {
         console.error('[avatar/delete-account] B2 delete failed', (error as Error).message);

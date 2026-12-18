@@ -41,10 +41,8 @@ fixtures certify real authentication/MFA/provider/revocation or full accessibili
 QA restores fictional profile edits and signs out at the end. Sign-out resets the shared
 sign-in flag; restarting resets all fictional process-memory edits.
 
-`npm run build` also bundles the pinned, MIT-licensed `qrcode-generator` locally into
-`web/vendor/qrcode.js`; attribution is in `web/vendor/QR_LICENSE.txt`. Authenticator
-setup keys never go to a QR service. Decoder/accessibility tools are test-only and do
-not enter the deployed UI or Worker bundle.
+Authenticator setup keys are rendered locally with `qrcode` inside the React dialog
+(`src/components/me/SecurityMfaSection` / `AuthenticatorSetupDialog`) and never sent to an external QR service. Decoder/accessibility tools are test-only and do not enter the deployed UI or Worker bundle.
 
 ## Actual local authentication testing (separate from UI-only review)
 
@@ -145,7 +143,7 @@ Runs the authentication, integration and repository hygiene suites, including:
 - `tests/d1-native-auth.test.mjs` - Full account lifecycle, SQL `01-05` idempotency, pure username DB rule, dynamic domain change, phone/username signin, real-time session revoke, D1 + R2 avatar upload/ETag `304`, forgot/reset password, internal Mail lookup, `session` vs `oauth_access` JWT isolation, export & cascade account delete
 - `tests/bansify-store-migration.test.mjs` - Store migration, grants preservation, cookies & CORS
 - `tests/browser-multi-account-slots.test.mjs` - `a`..`f` `HttpOnly` browser slots, `/u/0..5`, `X-Gothwad-Authuser`, single-slot sign-out
-- `tests/universal-account-widget.test.mjs` - Universal Google-style Shadow-DOM account menu (`web/widget/account-menu.js`), secondary account `avatarUrl` slots, cross-subdomain `X-Gothwad-Authuser` CORS
+- `tests/universal-account-widget.test.mjs` - Universal Google-style Shadow-DOM account menu (`public/widget/account-menu.js`), secondary account `avatarUrl` slots, cross-subdomain `X-Gothwad-Authuser` CORS
 - `tests/frontend-and-filesize.test.mjs` - Frontend integrity, file limits, English-only text and local documentation links
 - `tests/password-policy.test.mjs` - Length-only password acceptance across signup/signin/change/reset; no strength/composition gate
 - `tools/test-oauth-redirects.mjs` - Native & web redirect allowlist exact-match enforcement
@@ -183,8 +181,9 @@ passwordless/native backup linking, removal/final-method protection, account-cha
 response rejection, alert-failure notices and backup Google sign-in. It never uses
 production, real provider tokens or actual email delivery.
 
-## Lightweight entry bundles
+## Vite production build
 
-`npm run build` also runs `tools/bundle-auth.mjs`. Edit modular sources, then rebuild;
-do not hand-edit `web/assets/auth` outputs. See [entry performance](../docs/AUTH_ENTRY_PERFORMANCE.md)
-for hashed assets, shared preloading, local cache policy and measurement limits.
+`npm run build` runs `vite build` to output the production SPA into `dist/` and runs
+`tools/bundle-css.js` to validate all modular stylesheets under `src/styles/`. Do not
+hand-edit generated `dist/assets/` outputs. See [entry performance](../docs/AUTH_ENTRY_PERFORMANCE.md)
+for hashed assets, cache policy, and measurement limits.

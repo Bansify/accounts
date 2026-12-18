@@ -1,0 +1,55 @@
+/* =============================================================================
+   SIGN UP PAGE STYLES (EXPRESSIVE MATERIAL YOU - SCOPED)
+   ============================================================================= */
+
+body.page-signup .auth-container-modern {
+  --font: 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Space Grotesk', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --mono: 'Source Code Pro', ui-monospace, 'SF Mono', Menlo, monospace;
+}
+
+body.page-signup #signup-form .auth-btn-outside { display: flex; margin-top: 0; }
+
+body.page-signup .btn-google {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  width: 100%; height: 48px; border-radius: 999px;
+  background: var(--surface-container-high, var(--bg-elevated)); border: 1px solid var(--border);
+  color: var(--text); font-family: var(--font-display, inherit); font-weight: 600; font-size: 14px;
+  cursor: pointer; transition: background 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease;
+  user-select: none; text-decoration: none; margin-bottom: 0;
+}
+body.page-signup .btn-google:hover:not(:disabled) {
+  background: var(--surface-container-highest, var(--bg-hover)); border-color: var(--border-strong);
+}
+body.page-signup .btn-google:active:not(:disabled) { transform: scale(0.99); }
+body.page-signup .btn-google:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+body.page-signup .auth-separator {
+  display: flex; align-items: center; text-align: center; width: 100%; margin: 18px 0 14px;
+}
+body.page-signup .auth-separator::before,
+body.page-signup .auth-separator::after { content: ''; flex: 1; border-bottom: 1px solid var(--border); }
+body.page-signup .auth-separator span {
+  padding: 0 14px; font-size: 12px; font-weight: 600; color: var(--text-muted); text-transform: lowercase;
+}
+
+body.page-signup .auth-optional-action { margin: 0 0 var(--auth-field-gap, 12px); padding-left: 4px; }
+body.page-signup #signup-optional-toggle {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 24px; padding: 0;
+  border: 0; background: transparent; font: inherit; font-size: 13px; font-weight: 600;
+  line-height: 1.55; letter-spacing: 0.01em; color: var(--accent); cursor: pointer;
+}
+body.page-signup #signup-optional-toggle:hover { color: var(--accent-hover); text-decoration: underline; }
+body.page-signup #signup-optional-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+body.page-signup #signup-optional-toggle[aria-expanded="true"] .optional-chevron { transform: rotate(180deg); }
+
+html.page-signup { scroll-behavior: auto; scrollbar-gutter: stable; }
+body.page-signup .auth-wrap { align-items: flex-start; }
+
+@media (max-width: 600px) {
+  body.page-signup #signup-form .btn-field-box .input { font-size: 16px; }
+}
+
+body.page-signup #signup-form .birthday-box { display: grid; grid-template-columns: 1fr 1fr 1fr; padding: 0; overflow: hidden; }
+body.page-signup #signup-form .birthday-box .input { width: 100%; min-width: 0; height: 100%; padding: 0 8px; border-radius: 0; text-align: center; }
+body.page-signup #signup-form .birthday-box .input + .input { border-left: 1px solid var(--border); }

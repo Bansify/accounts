@@ -1,0 +1,147 @@
+import { useCallback, useRef } from 'react';
+import { addAccountHref, switchToAccount } from '../../lib/accounts.ts';
+import type { AccountSummary, UserProfile } from '../../lib/accounts.ts';
+import { mePathForAuthuser } from '../../lib/authuser.ts';
+import { signOut, toast } from '../../lib/common.ts';
+import { bindViewAccount } from '../../lib/viewContext.ts';
+import type { DialogKind, ParentSectionId, ShellTabId } from './shellConfig.ts';
+
+interface UseAccountSwitchOptions {
+  userRef: React.RefObject<UserProfile | null>;
+  authuserRef: React.RefObject<number>;
+  accountsRef: React.RefObject<AccountSummary[]>;
+  activeSection: ParentSectionId;
+  activeSlot: string | null;
+  setUser: (u: UserProfile) => void;
+  setAuthuser: (idx: number) => void;
+  setActiveSlot: (slot: string | null) => void;
+  setAccounts: (accounts: AccountSummary[]) => void;
+  setDialog: (d: DialogKind | null) => void;
+  resetAllSectionData: () => void;
+  loadSectionData: (section: ParentSectionId, user: UserProfile, force?: boolean) => Promise<void>;
+  syncMeBrowserUrl: (authuser: number, opts?: { push?: boolean }) => void;
+  navigateSection: (
+    section: ParentSectionId,
+    opts?: { shellTab?: ShellTabId; focus?: boolean; target?: string; dialog?: DialogKind },
+  ) => void;
+}
+
+export function useAccountSwitch({
+  userRef,
+  authuserRef,
+  accountsRef,
+  activeSection,
+  activeSlot,
+  setUser,
+  setAuthuser,
+  setActiveSlot,
+  setAccounts,
+  setDialog,
+  resetAllSectionData,
+  loadSectionData,
+  syncMeBrowserUrl,
+  navigateSection,
+}: UseAccountSwitchOptions) {
+  const switchSequenceRef = useRef(0);
+
+  const switchAccountInPlace = useCallback(
+    async (targetAccount: { id?: string; authuser?: number; username?: string }, updateHistory = true) => {
+      const targetIdx = Number.isInteger(targetAccount.authuser) ? Number(targetAccount.authuser) : 0;
+      if (targetAccount.id === activeSlot && targetAccount.username === userRef.current?.username) {
+        syncMeBrowserUrl(targetIdx, { push: false });
+        return;
+      }
+
+      const seq = ++switchSequenceRef.current;
+      const previousIndex = authuserRef.current;
+      resetAllSectionData();
+      setDialog(null);
+      if (updateHistory) syncMeBrowserUrl(targetIdx, { push: true });
+
+      const sw = await switchToAccount({ id: targetAccount.id, authuser: targetIdx });
+      if (seq !== switchSequenceRef.current) return;
+
+      if (!sw.ok || !sw.user) {
+        syncMeBrowserUrl(previousIndex, { push: false });
+        if (userRef.current) {
+          bindViewAccount(userRef.current, String(previousIndex));
+          void loadSectionData(activeSection, userRef.current);
+        }
+        toast(sw.error || 'Could not switch account', 'error');
+        if (sw.status === 409) {
+          window.location.href = addAccountHref(mePathForAuthuser(0));
+        }
+        return;
+      }
+
+      const resolvedIdx = Number.isInteger(sw.authuser) ? Number(sw.authuser) : targetIdx;
+      syncMeBrowserUrl(resolvedIdx, { push: false });
+      setUser(sw.user);
+      setAuthuser(resolvedIdx);
+      setActiveSlot(sw.activeId || targetAccount.id || null);
+      if (Array.isArray(sw.accounts)) setAccounts(sw.accounts);
+      bindViewAccount(sw.user, String(resolvedIdx));
+      void loadSectionData(activeSection, sw.user, true);
+    },
+    [
+      activeSection,
+      activeSlot,
+      authuserRef,
+      loadSectionData,
+      resetAllSectionData,
+      setAccounts,
+      setActiveSlot,
+      setAuthuser,
+      setDialog,
+      setUser,
+      syncMeBrowserUrl,
+      userRef,
+    ],
+  );
+
+  const openAccountSheet = useCallback(
+    async (anchorEl?: HTMLElement | null) => {
+      if (!userRef.current) return;
+      try {
+        const modUrl = '/widget/account-menu.js';
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const mod: any = await import(/* @vite-ignore */ modUrl);
+        const controller = mod?.BansifyAccountMenu || mod?.GothwadAccountMenu;
+        if (!controller || typeof controller.open !== 'function') return;
+        if (controller.isOpen?.()) {
+          controller.close();
+          return;
+        }
+        controller.open(
+          {
+            user: userRef.current,
+            accounts: accountsRef.current,
+            activeId: activeSlot,
+            authuser: authuserRef.current,
+          },
+          {
+            anchorEl: anchorEl || document.querySelector('.bs-dock-avatar'),
+            nextUrl: window.location.href || mePathForAuthuser(authuserRef.current),
+            accountHref: (acct: { authuser?: number }) =>
+              mePathForAuthuser(acct.authuser ?? 0, window.location.hash || ''),
+            onSwitchAccount: (target: { id?: string; authuser?: number; username?: string }) =>
+              switchAccountInPlace(target, true),
+            onSignOutAccount: (slotId?: string) => signOut({ slotId: slotId || activeSlot }),
+            onSignOutAll: () => signOut({ all: true }),
+            onEditAvatar: () => {
+              navigateSection('personal', { shellTab: 'personal' });
+              setDialog({ type: 'photo' });
+            },
+            onManageAccount: () => navigateSection('home', { shellTab: 'home' }),
+            onError: (msg: string) => toast(msg, 'error'),
+          },
+        );
+      } catch {
+        toast('Could not open account switcher.', 'error');
+      }
+    },
+    [accountsRef, activeSlot, authuserRef, navigateSection, setDialog, switchAccountInPlace, userRef],
+  );
+
+  return { switchAccountInPlace, openAccountSheet };
+}

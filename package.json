@@ -4,10 +4,11 @@
   "description": "Bansify Accounts - 100% Cloudflare Native (D1 + Worker Auth + OAuth 2.0) central identity provider",
   "type": "module",
   "scripts": {
-    "dev": "npm run build && node --experimental-strip-types server.js",
-    "build": "node tools/bundle-css.js && node tools/bundle-auth.mjs",
+    "dev": "node --experimental-strip-types server.js",
+    "build": "vite build",
+    "lint": "tsc --noEmit && tsc -p cloudflare-worker/tsconfig.json --noEmit",
     "test": "node --experimental-strip-types --test tests/*.test.mjs tools/test-oauth-*.mjs",
-    "start": "npm run build && node --experimental-strip-types server.js",
+    "start": "NODE_ENV=production node --experimental-strip-types server.js",
     "preview:menu": "node tools/widget-preview/server.mjs",
     "security:check": "node tools/check-security-release.mjs",
     "preview:local": "npm run build && node --experimental-strip-types tools/preview-local.mjs",
@@ -18,5 +19,14 @@
     "axe-core": "4.11.0",
     "esbuild": "0.28.2",
     "typescript": "^7.0.2"
+  },
+  "dependencies": {
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.8",
+    "vite": "^8.4.4"
   }
 }

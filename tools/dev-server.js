@@ -1,20 +1,15 @@
 /**
  * =============================================================================
- * DEV SERVER - Local development proxy server (do not deploy to production)
+ * DEV SERVER - Local Wrangler proxy for built Vite SPA (`dist/`)
  * =============================================================================
  * Responsibilities:
- *   1. Serves static files from `web/` with clean URL resolution
- *      (`/signin` -> `web/signin/index.html`)
- *   2. Proxies `/api/*` and `/oauth/*` requests to the local Cloudflare Worker
- *      (`wrangler dev`) on the same origin without CORS issues.
+ *   1. Serves built static files from `dist/` with SPA fallback (`/index.html`)
+ *   2. Proxies `/api/*` and `/oauth/*` (except `/oauth/callback`) to `wrangler dev`
+ *      on the same origin without CORS issues.
  *
  * Usage:
- *   node tools/dev-server.js
+ *   npm run build && node tools/dev-server.js
  *   -> Website:  http://localhost:3000
- *
- * Optional environment variables:
- *   PORT=3000                       frontend port
- *   WORKER_URL=http://127.0.0.1:8787  local worker URL
  * =============================================================================
  */
 
@@ -24,7 +19,7 @@ import path from 'node:path';
 
 const PORT = Number(process.env.PORT || 3000);
 const WORKER_URL = process.env.WORKER_URL || 'http://127.0.0.1:8787';
-const WEB_ROOT = path.join(import.meta.dirname, '..', 'web');
+const DIST_ROOT = path.join(import.meta.dirname, '..', 'dist');
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -39,15 +34,15 @@ const MIME = {
   '.txt': 'text/plain; charset=utf-8',
 };
 
+const isWorkerOAuthRoute = (pathname) => pathname.startsWith('/oauth/') && !pathname.startsWith('/oauth/callback');
+
 const server = http.createServer((req, res) => {
   const url = new URL(req.url, `http://localhost:${PORT}`);
 
-  // ------------------------------- /api/* + /oauth/* -> Worker proxy
-  // Preserve Host header so the Worker resolves the exact incoming origin
-  if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/oauth/')) {
+  if (url.pathname.startsWith('/api/') || isWorkerOAuthRoute(url.pathname)) {
     const target = new URL(url.pathname + url.search, WORKER_URL);
     const proxyReq = http.request(target, { method: req.method, headers: req.headers }, (proxyRes) => {
-      res.writeHead(proxyRes.statusCode, proxyRes.headers); // pass through Set-Cookie headers
+      res.writeHead(proxyRes.statusCode, proxyRes.headers);
       proxyRes.pipe(res);
     });
     proxyReq.on('error', (err) => {
@@ -58,22 +53,19 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  // --------------------------------------------- static files (web/)
   const rel = url.pathname === '/' ? 'index.html' : url.pathname.slice(1);
-  const base = path.join(WEB_ROOT, rel);
-
-  // Pretty URLs: /signin -> signin/index.html -> signin.html -> exact file
-  const candidates = [base, path.join(base, 'index.html'), `${base}.html`];
+  const candidate = path.resolve(DIST_ROOT, rel);
   let filePath = null;
-  for (const c of candidates) {
-    // Prevent directory traversal outside web/
-    if (!path.resolve(c).startsWith(WEB_ROOT)) continue;
-    if (fs.existsSync(c) && fs.statSync(c).isFile()) { filePath = c; break; }
+  if (candidate.startsWith(DIST_ROOT) && fs.existsSync(candidate) && fs.statSync(candidate).isFile()) {
+    filePath = candidate;
+  } else if (!path.extname(url.pathname)) {
+    const fallback = path.join(DIST_ROOT, 'index.html');
+    if (fs.existsSync(fallback)) filePath = fallback;
   }
 
   if (!filePath) {
     res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' });
-    res.end('<h1 style="font-family:sans-serif">404 - Not found</h1><p><a href="/signin">← Bansify Accounts</a></p>');
+    res.end('<h1 style="font-family:sans-serif">404 - Not found</h1><p><a href="/signin">Bansify Accounts</a></p>');
     return;
   }
 
@@ -84,10 +76,10 @@ const server = http.createServer((req, res) => {
 
 server.listen(PORT, '0.0.0.0', () => {
   console.log('');
-  console.log('  🔥 Gothwad dev server ready!');
-  console.log(`     Website:  http://localhost:3000  (/signin · /signup · /me)`);
+  console.log('  Bansify Accounts dev proxy ready!');
+  console.log(`     Website:  http://localhost:${PORT}  (/signin, /signup, /me)`);
   console.log(`     API:      ${WORKER_URL}  (proxied at /api + /oauth)`);
   console.log('');
-  console.log('  (Make sure the local Worker is running: cd cloudflare-worker && npx wrangler dev)');
+  console.log('  (Ensure local Worker is running: cd cloudflare-worker && npx wrangler dev)');
   console.log('');
 });

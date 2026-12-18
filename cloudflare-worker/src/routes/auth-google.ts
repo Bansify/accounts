@@ -52,21 +52,21 @@ async function handleGoogleRequest(
     if (purpose !== 'auth') {
       const session = await resolveSession(request, db, env);
       if (!session.ok || !session.authUser?.sessionId) return wrap(json({ error: 'unauthorized' }, 401));
+      cookies = session.newCookies || [];
       userId = session.authUser.id;
       sid = session.authUser.sessionId;
-      if (body.expected_user_id && body.expected_user_id !== userId) return wrap(json({ error: 'account_changed' }, 409));
+      if (body.expected_user_id && body.expected_user_id !== userId) return wrap(json({ error: 'account_changed' }, 409), cookies);
       authuser = Math.max(0, (await inspectBrowserAccounts(request, db, env)).validSlots.findIndex((s) => s.userId === userId));
-      cookies = session.newCookies || [];
       const account = await db.prepare('SELECT password_hash, google_sub FROM users WHERE id = ?').bind(userId).first();
-      if (!account) return wrap(json({ error: 'unauthorized' }, 401));
+      if (!account) return wrap(json({ error: 'unauthorized' }, 401), cookies);
       snapshot = String(account.password_hash);
       googleSubSnap = account.google_sub ? String(account.google_sub) : '';
-      if (purpose === 'reauth' && !googleSubSnap) return wrap(json({ error: 'google_not_linked' }, 409));
+      if (purpose === 'reauth' && !googleSubSnap) return wrap(json({ error: 'google_not_linked' }, 409), cookies);
       if (purpose === 'link') {
         const password = String(body.current_password || '');
-        if (googleSubSnap) return wrap(json({ error: 'google_method_limit', message: 'Only one Google account can be connected.' }, 409));
+        if (googleSubSnap) return wrap(json({ error: 'google_method_limit', message: 'Only one Google account can be connected.' }, 409), cookies);
         if (!(await confirmAccountCredential(request, db, env, userId, sid, password, snapshot))) {
-          return wrap(json({ error: 'reauthentication_required', message: 'Confirm your current password before linking Google.' }, 400));
+          return wrap(json({ error: 'reauthentication_required', message: 'Confirm your current password before linking Google.' }, 400), cookies);
         }
       }
     }

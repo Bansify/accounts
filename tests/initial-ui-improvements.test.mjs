@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { makeEnv, seedAccount } from './helpers/multi-account-harness.mjs';
 import { fetchProfile, presentUser } from '../cloudflare-worker/src/users.ts';
-import { ICON_PATHS } from '../web/js/icon-paths.js';
+import { ICON_PATHS } from '../src/lib/iconPaths.ts';
 
 test('security presentation distinguishes unrecorded password dates and unverified/current recovery addresses', async () => {
   const env = makeEnv();

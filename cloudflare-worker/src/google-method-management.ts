@@ -19,19 +19,20 @@ export async function manageGoogleMethods(
   }
   const session = await resolveSession(request, db, env);
   if (!session.ok || !session.authUser?.sessionId) return wrap(json({ error: 'unauthorized' }, 401));
+  const respond = (res: Response) => wrap(res, session.newCookies || []);
   const userId = session.authUser.id;
   const sid = session.authUser.sessionId;
   const account = await db
     .prepare('SELECT u.password_hash, u.google_sub, u.google_email, p.recovery_email FROM users u JOIN profiles p ON p.id = u.id WHERE u.id = ?')
     .bind(userId)
     .first();
-  if (!account) return wrap(json({ error: 'unauthorized' }, 401));
+  if (!account) return respond(json({ error: 'unauthorized' }, 401));
 
   const previous = await googleMethods(db, userId);
   const passwordSet = hasPassword(account.password_hash);
 
   if (request.method === 'GET') {
-    return wrap(
+    return respond(
       json({
         ok: true,
         user_id: userId,
@@ -43,21 +44,20 @@ export async function manageGoogleMethods(
         has_password: passwordSet,
         can_remove_last: passwordSet,
       }),
-      session.newCookies || [],
     );
   }
 
   const body = await readJson(request);
-  if (body.expected_user_id && body.expected_user_id !== userId) return wrap(json({ error: 'account_changed' }, 409));
+  if (body.expected_user_id && body.expected_user_id !== userId) return respond(json({ error: 'account_changed' }, 409));
   const method = previous.find((row) => row.id === body.id);
-  if (!method) return wrap(json({ error: 'method_not_found' }, 404));
+  if (!method) return respond(json({ error: 'method_not_found' }, 404));
   if (!passwordSet) {
-    return wrap(json({ error: 'last_google_method', message: 'Add a password before removing your Google sign-in method.' }, 409));
+    return respond(json({ error: 'last_google_method', message: 'Add a password before removing your Google sign-in method.' }, 409));
   }
 
   const password = String(body.current_password || '');
   if (!(await confirmAccountCredential(request, db, env, userId, sid, password, account.password_hash))) {
-    return wrap(json({ error: 'reauthentication_required', message: 'Verify your current account again.' }, 400));
+    return respond(json({ error: 'reauthentication_required', message: 'Verify your current account again.' }, 400));
   }
 
   // Rotate password salt on unlink so old Google/OAuth credential bindings are invalidated.
@@ -81,11 +81,10 @@ export async function manageGoogleMethods(
   ]);
 
   if (!results[0].results?.length) {
-    return wrap(json({ error: 'security_state_changed', message: 'Security state changed. Verify again before retrying.' }, 409));
+    return respond(json({ error: 'security_state_changed', message: 'Security state changed. Verify again before retrying.' }, 409));
   }
   const sent = await notifyGoogleChange(db, env, userId, 'removed', String(method.email), [String(method.email)], request);
-  return wrap(
+  return respond(
     json({ ok: true, notification_sent: sent, user: presentUser(await fetchProfile(db, userId), env) }),
-    session.newCookies || [],
   );
 }

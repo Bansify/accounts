@@ -5,7 +5,7 @@ import { parseEnv } from 'node:util';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 const directory = path.dirname(fileURLToPath(import.meta.url));
-const root = path.resolve(directory, '../..'), web = path.join(root, 'web');
+const root = path.resolve(directory, '../..'), distDir = path.join(root, 'dist'), publicDir = path.join(root, 'public');
 
 export function createVisualPreview(environment, settings) {
   if (environment.VISUAL_PREVIEW !== 'true' || environment.NODE_ENV === 'production' || environment.CI || environment.CF_PAGES || environment.WORKERS_CI) throw new Error('Visual simulation is local-only and explicitly opt-in.');
@@ -59,13 +59,23 @@ export function createVisualPreview(environment, settings) {
         if (req.method === 'GET' && fixtures[url.pathname]) return json(200, fixtures[url.pathname]);
         return json(409, { error: 'This visual preview does not perform real account or external-service actions.' });
       }
-      const route = /^\/(?:u\/[0-5](?:\/me)?\/?|me\/?)?$/.test(url.pathname) ? '/me/index.html' : url.pathname;
-      let file = path.resolve(web, '.' + decodeURIComponent(route));
-      if (!file.startsWith(web + path.sep)) { res.writeHead(403).end(); return; }
+      const pathname = decodeURIComponent(url.pathname);
+      let file = path.resolve(distDir, '.' + pathname);
+      if (!file.startsWith(distDir + path.sep)) { res.writeHead(403).end(); return; }
       let content;
-      try { content = await readFile(file); } catch { file = path.join(file, 'index.html'); content = await readFile(file); }
+      try { content = await readFile(file); } catch {
+        const pubFile = path.resolve(publicDir, '.' + pathname);
+        if (pubFile.startsWith(publicDir + path.sep)) {
+          try { file = pubFile; content = await readFile(file); } catch { /* fall through to SPA */ }
+        }
+        if (!content && !path.extname(pathname)) {
+          file = path.join(distDir, 'index.html');
+          content = await readFile(file);
+        }
+      }
+      if (!content) { res.writeHead(404).end('Not found'); return; }
       const ext = path.extname(file);
-      const mime = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon' };
+      const mime = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon', '.json': 'application/json' };
       res.writeHead(200, { 'Content-Type': mime[ext] || 'application/octet-stream', 'Cache-Control': 'no-store' }); res.end(content);
     } catch { res.writeHead(404).end('Not found'); }
   });

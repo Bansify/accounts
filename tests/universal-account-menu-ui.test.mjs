@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildAccountSheetHtml } from '../web/widget/account-menu.js';
-import { ACCOUNT_MENU_CSS } from '../web/widget/account-menu-styles.js';
+import { buildAccountSheetHtml } from '../public/widget/account-menu.js';
+import { ACCOUNT_MENU_CSS } from '../public/widget/account-menu-styles.js';
 
 const samples = Array.from({ length: 6 }, (_, index) => ({
   id: String.fromCharCode(97 + index), authuser: index,

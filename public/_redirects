@@ -1,0 +1,25 @@
+# =============================================================================
+# CLOUDFLARE PAGES SPA REWRITES - Google-style Session Index URLs (`/u/0`..`/u/5`)
+# =============================================================================
+# `200` status performs an invisible edge rewrite (zero redirect round-trip),
+# keeping `https://accounts.bansify.com/u/0/me` and all SPA routes in the URL bar.
+
+/u/:authuser/me     /index.html   200
+/u/:authuser/me/    /index.html   200
+/u/:authuser        /index.html   200
+/u/:authuser/       /index.html   200
+/me                 /index.html   200
+/me/*               /index.html   200
+/signin             /index.html   200
+/signin/*           /index.html   200
+/signup             /index.html   200
+/signup/*           /index.html   200
+/privacy            /index.html   200
+/privacy/           /index.html   200
+/terms              /index.html   200
+/terms/             /index.html   200
+/verify-recovery    /index.html   200
+/verify-recovery/   /index.html   200
+/oauth/callback     /index.html   200
+/oauth/callback/    /index.html   200
+/                   /index.html   200

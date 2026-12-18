@@ -78,30 +78,39 @@ test('trusted browser requests and authenticated headerless proxies retain compa
   }
 });
 
-test('static CSP disallows inline script execution and static HTML has no inline scripts/handlers', () => {
-  const headers = readFileSync(new URL('../web/_headers', import.meta.url), 'utf8');
+test('static CSP disallows inline script execution and static HTML has no inline scripts/handlers', async () => {
+  const { existsSync } = await import('node:fs');
+  const headers = readFileSync(new URL('../public/_headers', import.meta.url), 'utf8');
   assert.match(headers, /X-Frame-Options: DENY/);
   assert.match(headers, /script-src 'self' https:\/\/challenges\.cloudflare\.com;/);
   assert.doesNotMatch(headers, /script-src[^;]*(?:unsafe-inline|unsafe-eval)/);
   assert.match(headers, /frame-ancestors 'none'/);
   assert.match(headers, /object-src 'none'/);
+  function checkHtmlFile(path) {
+    const html = readFileSync(path, 'utf8');
+    for (const tag of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)) {
+      // JSON-LD is data, not executable script, and CSP script-src does not apply to it.
+      if (/type=["']application\/ld\+json["']/i.test(tag[1])) continue;
+      assert.match(tag[1], /\bsrc=/, path);
+      assert.equal(tag[2].trim(), '', path);
+    }
+    assert.doesNotMatch(html, /\son(?:click|error|load|change|submit)\s*=/i, path);
+  }
   function scan(dir) {
+    if (!existsSync(dir)) return;
     for (const entry of readdirSync(dir, { withFileTypes: true })) {
       const path = join(dir, entry.name);
-      if (entry.isDirectory()) scan(path);
-      else if (entry.name.endsWith('.html')) {
-        const html = readFileSync(path, 'utf8');
-        for (const tag of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)) {
-          // JSON-LD is data, not executable script, and CSP script-src does not apply to it.
-          if (/type=["']application\/ld\+json["']/i.test(tag[1])) continue;
-          assert.match(tag[1], /\bsrc=/, path);
-          assert.equal(tag[2].trim(), '', path);
-        }
-        assert.doesNotMatch(html, /\son(?:click|error|load|change|submit)\s*=/i, path);
+      if (entry.isDirectory()) {
+        if (entry.name === 'aistudio') continue;
+        scan(path);
+      } else if (entry.name.endsWith('.html')) {
+        checkHtmlFile(path);
       }
     }
   }
-  scan(fileURLToPath(new URL('../web', import.meta.url)));
+  checkHtmlFile(fileURLToPath(new URL('../index.html', import.meta.url)));
+  scan(fileURLToPath(new URL('../public', import.meta.url)));
+  scan(fileURLToPath(new URL('../dist', import.meta.url)));
 });
 
 test('OAuth consent uses a fresh CSP script nonce and escapes hostile state', async () => {

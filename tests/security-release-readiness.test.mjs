@@ -7,7 +7,7 @@ import path from 'node:path';
 import { createLocalD1 } from '../tools/local-d1.mjs';
 import { getDb } from '../cloudflare-worker/src/db.ts';
 import { makeEnv, BrowserJar, seedAccount } from './helpers/multi-account-harness.mjs';
-import { safeNextUrl } from '../web/js/accounts.js';
+import { safeNextUrl } from '../src/lib/accounts.ts';
 import { resolveSafeRedirectTarget } from '../cloudflare-worker/src/cookies.ts';
 import { OAUTH_STATE_SCHEMA } from '../cloudflare-worker/src/oauth-schema.ts';
 

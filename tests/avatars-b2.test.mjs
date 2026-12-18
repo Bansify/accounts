@@ -14,6 +14,7 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { createLocalD1 } from '../tools/local-d1.mjs';
 import worker from '../cloudflare-worker/src/index.ts';
@@ -195,4 +196,12 @@ test('without B2 configuration the D1 fallback still serves avatars', async () =
   assert.equal(served.status, 200);
   const body = Buffer.from(await served.arrayBuffer());
   assert.equal(createHash('sha256').update(body).digest('hex'), createHash('sha256').update(PNG_BYTES).digest('hex'));
+});
+
+test('frontend PhotoEditorDialog uses DELETE /auth/avatar for photo removal and Worker allows CORS DELETE', () => {
+  const editor = readFileSync('src/pages/dashboard/PhotoEditorDialog.tsx', 'utf8');
+  assert.match(editor, /api\.delete<[^>]+>\('\/auth\/avatar'\)/);
+  assert.doesNotMatch(editor, /avatar_url:\s*''/);
+  const httpTs = readFileSync('cloudflare-worker/src/http.ts', 'utf8');
+  assert.match(httpTs, /Access-Control-Allow-Methods',\s*'[^']*DELETE/);
 });

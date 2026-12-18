@@ -2,10 +2,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { fullDate, orderSessions, permissionLabel } from '../web/me/js/display-data.js';
-import { buildAppGroups, safeAppUrl } from '../web/me/js/catalog-view.js';
-import { bindViewAccount, captureView, beginView, invalidateViews } from '../web/me/js/view-context.js';
-import { getActivity, getAuthorizations, resetMeStore } from '../web/me/js/store.js';
+import { fullDate, orderSessions, permissionLabel } from '../src/lib/displayData.ts';
+import { buildAppGroups, safeAppUrl } from '../src/lib/catalogView.ts';
+import { bindViewAccount, captureView, beginView, invalidateViews } from '../src/lib/viewContext.ts';
+import { getActivity, getAuthorizations, resetMeStore } from '../src/lib/store.ts';
 
 test('sessions put the current browser session first without inventing start times', () => {
   const rows = [{ id: 'latest', last_active: '2026-11-06T10:00:00Z' }, { id: 'current', is_current: true }, { id: 'older', last_active: '2026-10-01T10:00:00Z' }];
@@ -66,9 +66,11 @@ test('failed requests are not cached as empty successful histories or grants', a
 });
 
 test('destructive, export and storage copy discloses actual Accounts-only limits', () => {
-  const html = readFileSync('web/me/index.html', 'utf8'), deletion = readFileSync('web/me/js/dialogs-security.js', 'utf8');
-  assert.match(html, /up to 100 recent activity records/); assert.match(html, /Not Mail messages, Drive files/);
-  assert.match(html, /measurement time is not provided/); assert.match(html, /catalog listing is not an availability/);
-  assert.match(deletion, /Other signed-in accounts are not deleted/); assert.match(deletion, /separate databases, backups or legal records/);
+  const dataPrivacy = readFileSync('src/pages/dashboard/DataPrivacyTab.tsx', 'utf8');
+  const apps = readFileSync('src/pages/dashboard/PeopleAppsTabs.tsx', 'utf8');
+  const deletion = readFileSync('src/pages/dashboard/SecurityDialogs.tsx', 'utf8');
+  assert.match(dataPrivacy, /up to 100 recent activity/); assert.match(dataPrivacy, /Not Mail messages, Drive files/);
+  assert.match(dataPrivacy, /measurement time is not provided/); assert.match(apps, /catalog listing is not an availability/);
+  assert.match(deletion, /Other\s+signed-in accounts are not deleted/); assert.match(deletion, /separate databases, backups or legal records/);
   assert.doesNotMatch(deletion, /strong password/); assert.match(deletion, /8-128 characters/);
 });

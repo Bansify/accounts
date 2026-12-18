@@ -153,6 +153,7 @@ export async function handleOAuthRoute(
 
   if (route === '/oauth/authorizations' && request.method === 'GET') {
     const session = await resolveSession(request, db, env);
+    setOAuthCookies(session.newCookies || []);
     if (!session.ok || !session.authUser) return withCors(apiError('Please sign in first', 401));
 
     const uid = session.authUser.id;
@@ -192,6 +193,7 @@ export async function handleOAuthRoute(
   if (route === '/oauth/revoke' && request.method === 'POST') {
     if (request.headers.has('Authorization')) return withCors(await oauthQuery(() => nativeRevoke(request, db, env)));
     const session = await resolveSession(request, db, env);
+    setOAuthCookies(session.newCookies || []);
     if (!session.ok || !session.authUser) return withCors(apiError('Please sign in first', 401));
 
     const body = await readJson(request);

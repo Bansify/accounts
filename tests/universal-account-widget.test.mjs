@@ -12,7 +12,7 @@ import { BrowserJar, makeEnv, seedAccount } from './helpers/multi-account-harnes
 import {
   buildAccountSheetHtml,
   resolveEndpoints,
-} from '../web/widget/account-menu.js';
+} from '../public/widget/account-menu.js';
 
 test('Cross-subdomain CORS preflight allows X-Bansify-Authuser & X-Gothwad-Authuser with credentials for Store, Console, Mail & Notes', async () => {
   const env = makeEnv();
@@ -147,7 +147,7 @@ test('Universal Account Widget supports zero-hardcode rebrand & cross-origin Pag
   assert.match(rebrandHtml, /Manage your Plus Account/);
   assert.match(rebrandHtml, /https:\/\/accounts\.plusworld\.com\/u\/0\/me/);
 
-  const headersFile = readFileSync(resolve('web/_headers'), 'utf8');
+  const headersFile = readFileSync(resolve('public/_headers'), 'utf8');
   assert.match(headersFile, /\/widget\/\*/);
   assert.match(headersFile, /Access-Control-Allow-Origin:\s*\*/);
   assert.match(headersFile, /Cross-Origin-Resource-Policy:\s*cross-origin/);

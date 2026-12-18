@@ -2,10 +2,9 @@
 
 ## UI-only changes - 2026-11-05
 
-The two tabs still use ordinary `/signin` and `/signup` navigation. Authentication,
+The two tabs use instant SPA navigation for `/signin` and `/signup`. Authentication,
 redirect intent, account selection, session checks, cookie contracts and backend
-handlers are unchanged. No client router, session cache or runtime framework was
-introduced to make navigation appear faster.
+handlers are unchanged.
 
 The old entry pages requested an external Google Fonts stylesheet, which could
 block first rendering when that host was slow. Every page visit also replayed a
@@ -14,10 +13,7 @@ block first rendering when that host was slow. Every page visit also replayed a
 Changes:
 - Entry pages now use system fonts with zero external font requests.
 - Removed the form-wide fade/translate animation; normal button feedback remains.
-- `tools/bundle-auth.mjs` bundles the original modular sources at build time using
-  pinned esbuild (development dependency only). Browser code has no new dependency.
-- Each screen loads one content-hashed entry and preloads the same shared module,
-  reducing the observed Create New JavaScript resource count from 13 to 2.
+- Vite (`npm run build`) bundles and code-splits the React + TypeScript modules from `src/` at build time into `dist/assets/` with content-hashed filenames.
 - Both entries plus the common module occupy about 29 KB combined uncompressed;
   each screen's entry plus shared code is capped by tests at 40 KB raw / 15 KB gzip.
 - The local preview may cache only content-hashed static entry bundles immutably.
@@ -40,22 +36,20 @@ release or repair arbitrary cache rules/proxies that ignore origin headers.
 
 ## Editing and deployment
 
-Edit the existing source modules under `web/signin/js`, `web/signup/js` and shared
-`web/js` and `web/signin/google`, not generated files under `web/assets/auth`. Small `entry.js` wrappers
-combine each screen with its existing Google-button initializer. Run:
+Edit the TypeScript/React source modules under `src/pages/auth/`, `src/pages/`,
+and `src/lib/` (never generated files under `dist/assets/`). Run:
 
 ```sh
 npm run build
 ```
 
-The build writes hash-named assets and updates the matching entry/preload references
-in all three entry HTML files. Keep generated assets with the HTML when publishing; they
-are intentionally small and versioned together. Old generated outputs are removed
-from this dedicated directory only. Existing CSS link/cascade order is preserved.
+Vite writes content-hashed code-split assets into `dist/assets/` and updates the
+entry references in `dist/index.html`. Existing CSS cascade order in `src/styles/index.css`
+is preserved and validated by `tools/bundle-css.js`.
 
-`npm run dev` and `npm start` build before serving. A running preview does not watch
-source JavaScript: run the build after later JS edits, then refresh. CSS edits remain
-served directly. No production credentials are needed for these build operations.
+`npm start` serves the Express + Vite middleware dev server with live HMR/transform
+behavior; `npm run build` produces the production bundle in `dist/`. No production
+credentials are needed for build checks.
 
 ## Verification and measurement limits
 
