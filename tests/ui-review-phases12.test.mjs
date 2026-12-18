@@ -87,12 +87,15 @@ test('account URL synchronization retains unrelated query/hash/history state and
 test('dashboard navigation preserves query, hash history, aria-current, and target scrolling', () => {
   const dashboard = readFileSync('src/pages/DashboardPage.tsx', 'utf8');
   const shellPanel = readFileSync('src/pages/dashboard/ShellPanel.tsx', 'utf8');
-  const shell = readFileSync('src/pages/dashboard/ShellTopBar.tsx', 'utf8') + shellPanel;
+  const shellTopBar = readFileSync('src/pages/dashboard/ShellTopBar.tsx', 'utf8');
+  const settingsDialog = readFileSync('src/pages/dashboard/SettingsDialog.tsx', 'utf8');
+  const shellConfig = readFileSync('src/pages/dashboard/shellConfig.ts', 'utf8');
+  const shell = shellTopBar + shellPanel;
   assert.match(dashboard, /history\.pushState\(history\.state, '', url\.pathname \+ url\.search \+ url\.hash\)/);
   assert.match(dashboard, /popstate/);
   assert.match(dashboard, /hashchange/);
   assert.match(dashboard, /scrollIntoView\(\{ behavior: 'smooth', block: 'center' \}\)/);
-  assert.match(dashboard, /parseHashSection/);
+  assert.match(shellConfig, /parseHashSection/);
   assert.match(shell, /aria-current=\{/);
   // Mobile drawer must sit outside #dash-root (z-index: 10) so .bs-panel (z-index: 60) paints above .bs-drawer-backdrop (z-index: 59)
   const navIdx = dashboard.indexOf('<ShellNavPanel');
@@ -100,6 +103,12 @@ test('dashboard navigation preserves query, hash history, aria-current, and targ
   assert.ok(navIdx > 0 && rootIdx > navIdx, 'ShellNavPanel must mount outside #dash-root');
   assert.match(shellPanel, /touchstart/);
   assert.match(shellPanel, /bs-mobile-open/);
+  assert.match(shellTopBar, /bs-mobile-menu/);
+  assert.match(shellTopBar, /bs-search/);
+  assert.match(shellTopBar, /bs-mobile-avatar/);
+  assert.doesNotMatch(shellTopBar, /bs-tabbar|btn-top-settings/);
+  assert.match(settingsDialog, /settings-theme-light/);
+  assert.match(settingsDialog, /settings-theme-dark/);
 });
 
 test('profile copy is accurate about optional data, mailbox uncertainty and unsupported sharing controls', () => {

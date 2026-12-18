@@ -116,6 +116,27 @@ export interface SocialLinkItem {
   renderPath: () => ReactNode;
 }
 
+export const VALID_PARENT_SECTIONS: ParentSectionId[] = [
+  'home',
+  'personal',
+  'security',
+  'data',
+  'people',
+  'apps',
+];
+
+export function parseHashSection(hash: string): ParentSectionId {
+  const raw = hash.replace(/^#/, '') as ParentSectionId;
+  return VALID_PARENT_SECTIONS.includes(raw) ? raw : 'home';
+}
+
+export function defaultShellTabForParent(section: ParentSectionId): ShellTabId {
+  if (section === 'home' || section === 'personal' || section === 'security' || section === 'data') {
+    return section;
+  }
+  return 'removed';
+}
+
 export type DialogKind =
   | { type: 'name' }
   | { type: 'dob' }
@@ -126,6 +147,7 @@ export type DialogKind =
   | { type: 'password' }
   | { type: 'delete' }
   | { type: 'google-settings' }
+  | { type: 'settings' }
   | {
       type: 'session-signout';
       session?: { id?: string; device_name?: string | null; browser?: string | null } | null;

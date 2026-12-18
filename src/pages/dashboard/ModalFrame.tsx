@@ -13,6 +13,7 @@ interface ModalFrameProps {
   error?: string;
   onClose: () => void;
   actions?: ReactNode;
+  cancelLabel?: string | null;
   children: ReactNode;
 }
 
@@ -26,6 +27,7 @@ export function ModalFrame({
   error = '',
   onClose,
   actions,
+  cancelLabel = 'Cancel',
   children,
 }: ModalFrameProps) {
   const [discardVisible, setDiscardVisible] = useState(false);
@@ -195,9 +197,11 @@ export function ModalFrame({
             {combinedError}
           </p>
           <div className="modal-actions">
-            <button type="button" className="btn btn-text" data-close-modal onClick={requestClose}>
-              Cancel
-            </button>
+            {cancelLabel !== null && (
+              <button type="button" className="btn btn-text" data-close-modal onClick={requestClose}>
+                {cancelLabel}
+              </button>
+            )}
             {actions}
           </div>
           <div id="discard-changes" className="discard-changes" hidden={!discardVisible} role="alert">

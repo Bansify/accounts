@@ -28,6 +28,7 @@ export const SETTINGS_INDEX: SettingSearchItem[] = [
   { title: 'Export your data', sub: 'Data & privacy · Account data', keywords: 'download export backup account data', icon: 'download', section: 'data', shellTab: 'data', target: 'btn-export' },
   { title: 'Delete your account', sub: 'Data & privacy · Account data', keywords: 'remove close erase delete account', icon: 'warning', section: 'data', shellTab: 'data', dialog: 'delete' },
   { title: 'Profile visibility', sub: 'Profile & photo · Sharing information', keywords: 'public private privacy sharing visibility', icon: 'person', section: 'personal', shellTab: 'personal', target: 'profile-visibility' },
+  { title: 'Theme & appearance', sub: 'Appearance · Light or dark mode', keywords: 'theme dark light mode appearance settings color', icon: 'palette', section: 'home', shellTab: 'home', dialog: 'settings' },
   { title: 'Home', sub: 'Overview', keywords: 'dashboard overview home', icon: 'home', section: 'home', shellTab: 'home' },
 ];
 

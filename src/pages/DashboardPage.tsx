@@ -14,33 +14,22 @@ import { PhotoEditorDialog } from './dashboard/PhotoEditorDialog.tsx';
 import { ProfileDialogs } from './dashboard/ProfileDialogs.tsx';
 import { SecurityDialogs } from './dashboard/SecurityDialogs.tsx';
 import { SecurityTab } from './dashboard/SecurityTab.tsx';
-import { ShellCardHeader, ShellNavPanel, ShellTopBarAndDock } from './dashboard/ShellChrome.tsx';
+import {
+  SettingsDialog,
+  ShellCardHeader,
+  ShellNavPanel,
+  ShellTopBarAndDock,
+} from './dashboard/ShellChrome.tsx';
 import { DashboardSkeleton } from './dashboard/Skeletons.tsx';
-import { findShellSection } from './dashboard/shellConfig.ts';
+import {
+  VALID_PARENT_SECTIONS,
+  defaultShellTabForParent,
+  findShellSection,
+  parseHashSection,
+} from './dashboard/shellConfig.ts';
 import type { DialogKind, ParentSectionId, ShellTabId } from './dashboard/shellConfig.ts';
 import { useAccountSwitch } from './dashboard/useAccountSwitch.ts';
 import { useDashboardData } from './dashboard/useDashboardData.ts';
-
-const VALID_PARENT_SECTIONS: ParentSectionId[] = [
-  'home',
-  'personal',
-  'security',
-  'data',
-  'people',
-  'apps',
-];
-
-function parseHashSection(hash: string): ParentSectionId {
-  const raw = hash.replace(/^#/, '') as ParentSectionId;
-  return VALID_PARENT_SECTIONS.includes(raw) ? raw : 'home';
-}
-
-function defaultShellTabForParent(section: ParentSectionId): ShellTabId {
-  if (section === 'home' || section === 'personal' || section === 'security' || section === 'data') {
-    return section;
-  }
-  return 'removed';
-}
 
 export function DashboardPage() {
   const location = useLocation();
@@ -468,6 +457,10 @@ export function DashboardPage() {
             onDataChanged={handleDataChanged}
           />
         )}
+
+      {dialog && dialog.type === 'settings' && (
+        <SettingsDialog user={user} onClose={() => setDialog(null)} />
+      )}
     </>
   );
 }
