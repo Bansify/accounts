@@ -10,6 +10,19 @@ export async function sendSecurityEmail(env: Env, to: string, subject: string, t
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${env.RESEND_API_KEY}` },
       body: JSON.stringify({ from: env.RESEND_FROM, to: [to], subject, text }),
     });
-    return response.ok;
-  } catch { return false; }
+    if (!response.ok) {
+      const detail = await response.text().catch(() => '');
+      console.error('security_email_failed', {
+        status: response.status,
+        from: env.RESEND_FROM,
+        subject,
+        detail: detail.slice(0, 400),
+      });
+      return false;
+    }
+    return true;
+  } catch (err) {
+    console.error('security_email_error', { from: env.RESEND_FROM, subject, error: String(err) });
+    return false;
+  }
 }

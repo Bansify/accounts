@@ -230,8 +230,19 @@ export async function sendResetEmail(env: Env, toEmail: string, resetLink: strin
         html,
       }),
     });
-    return res.ok;
-  } catch {
+    if (!res.ok) {
+      const detail = await res.text().catch(() => '');
+      console.error('reset_email_failed', {
+        status: res.status,
+        from,
+        to: toEmail,
+        detail: detail.slice(0, 400),
+      });
+      return false;
+    }
+    return true;
+  } catch (err) {
+    console.error('reset_email_error', { from, to: toEmail, error: String(err) });
     return false;
   }
 }
