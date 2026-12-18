@@ -6,6 +6,8 @@ import { createLocalD1 } from './tools/local-d1.mjs';
 import { arenaPreviewOrigin } from './tools/preview-origin.mjs';
 import { previewSetCookie } from './tools/preview-cookies.mjs';
 import { previewAuthTrace } from './tools/preview-auth-trace.mjs';
+import { getDb } from './cloudflare-worker/src/db.ts';
+import { hashPassword } from './cloudflare-worker/src/crypto.ts';
 import workerModule from './cloudflare-worker/src/index.ts';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -82,7 +84,9 @@ async function handleWorkerRequest(req, res, url) {
     const hostOrigin = `${proto}://${req.headers.host || `localhost:${PORT}`}`;
     const origin =
       PUBLIC_PREVIEW_ORIGIN ||
-      (APP_URL_ORIGIN && req.headers.origin === APP_URL_ORIGIN ? APP_URL_ORIGIN : hostOrigin);
+      (APP_URL_ORIGIN && (!req.headers.origin || req.headers.origin === APP_URL_ORIGIN)
+        ? APP_URL_ORIGIN
+        : hostOrigin);
     const allowedOrigins = process.env.ALLOWED_ORIGINS || [origin, APP_URL_ORIGIN].filter(Boolean).join(',');
 
     const webReq = new Request(`${origin}${url.pathname}${url.search}`, {
@@ -165,7 +169,81 @@ function serveProductionStatic(req, res, url) {
   fs.createReadStream(filePath).pipe(res);
 }
 
+async function ensureDevTestAccount() {
+  const devTestEnabled =
+    !IS_PROD &&
+    !process.env.LOCAL_D1_PATH &&
+    process.env.DEV_MODE !== 'false' &&
+    !process.env.CI &&
+    !process.env.CF_PAGES &&
+    !process.env.WORKERS_CI;
+  if (!devTestEnabled) return;
+
+  await getDb({
+    DB: localDb,
+    APP_DOMAIN: process.env.APP_DOMAIN || 'bansify.com',
+    DEV_MODE: 'true',
+  });
+  const existing = await localDb
+    .prepare('SELECT id FROM users WHERE username = ? LIMIT 1')
+    .bind('test')
+    .first();
+  if (existing) return;
+
+  const userId = 'dev-test-user-0001';
+  const nowIso = new Date().toISOString();
+  const passwordHash = await hashPassword('test');
+  await localDb.batch([
+    localDb
+      .prepare(
+        `INSERT OR IGNORE INTO users (id, username, password_hash, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?)`,
+      )
+      .bind(userId, 'test', passwordHash, nowIso, nowIso),
+    localDb
+      .prepare(
+        `INSERT OR IGNORE INTO profiles (
+           id, username, first_name, last_name, recovery_email, recovery_email_verified,
+           date_of_birth, gender, storage_used_bytes, storage_limit_bytes, created_at, updated_at
+         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      )
+      .bind(
+        userId,
+        'test',
+        'Test',
+        'User',
+        'test@example.com',
+        1,
+        '2000-01-15',
+        'Other',
+        268435456,
+        5368709120,
+        nowIso,
+        nowIso,
+      ),
+    localDb
+      .prepare(
+        `INSERT OR IGNORE INTO account_activity (id, user_id, type, title, detail, created_at)
+         VALUES (?, ?, ?, ?, ?, ?)`,
+      )
+      .bind('dev-act-1', userId, 'signin', 'Signed in', 'Development preview session', nowIso),
+    localDb
+      .prepare(
+        `INSERT OR IGNORE INTO account_activity (id, user_id, type, title, detail, created_at)
+         VALUES (?, ?, ?, ?, ?, ?)`,
+      )
+      .bind('dev-act-2', userId, 'profile_update', 'Profile updated', 'Initial development profile', nowIso),
+    localDb
+      .prepare(
+        `INSERT OR IGNORE INTO app_authorizations (id, user_id, app_id, scopes, granted_at, last_used_at)
+         VALUES (?, ?, ?, ?, ?, ?)`,
+      )
+      .bind('dev-auth-1', userId, 'gothwad-tube', '["profile","email"]', nowIso, nowIso),
+  ]);
+}
+
 async function startServer() {
+  await ensureDevTestAccount();
   let vite = null;
   if (!IS_PROD) {
     const { createServer: createViteServer } = await import('vite');

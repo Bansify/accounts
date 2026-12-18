@@ -239,3 +239,42 @@ a.acct-menu-item { text-decoration: none; }
 .footer-links { display: flex; gap: 18px; flex-wrap: wrap; }
 .footer-links a { color: var(--text-muted); }
 .footer-links a:hover { color: var(--accent); }
+
+/* ----------------------------------------------------- bot check modal */
+dialog.bot-check-dialog {
+  margin: auto;
+  padding: 26px 24px;
+  width: min(400px, calc(100vw - 32px));
+  max-width: calc(100vw - 32px);
+  border: 1px solid var(--border);
+  border-radius: 28px;
+  background: var(--surface-container, var(--surface));
+  color: var(--text);
+  box-shadow: var(--shadow);
+  text-align: center;
+  animation: modal-in 0.2s cubic-bezier(0.2, 0, 0, 1);
+}
+dialog.bot-check-dialog::backdrop {
+  background: rgba(10, 9, 15, 0.72);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+.bot-check-title {
+  font-family: var(--font-display, var(--font));
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  margin-bottom: 18px;
+}
+.bot-check-widget {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 68px;
+  margin-bottom: 18px;
+}
+.bot-check-actions {
+  display: flex;
+  justify-content: flex-end;
+}

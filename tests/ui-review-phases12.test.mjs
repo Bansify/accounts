@@ -86,14 +86,20 @@ test('account URL synchronization retains unrelated query/hash/history state and
 
 test('dashboard navigation preserves query, hash history, aria-current, and target scrolling', () => {
   const dashboard = readFileSync('src/pages/DashboardPage.tsx', 'utf8');
-  const shell = readFileSync('src/pages/dashboard/ShellTopBar.tsx', 'utf8') +
-    readFileSync('src/pages/dashboard/ShellPanel.tsx', 'utf8');
+  const shellPanel = readFileSync('src/pages/dashboard/ShellPanel.tsx', 'utf8');
+  const shell = readFileSync('src/pages/dashboard/ShellTopBar.tsx', 'utf8') + shellPanel;
   assert.match(dashboard, /history\.pushState\(history\.state, '', url\.pathname \+ url\.search \+ url\.hash\)/);
   assert.match(dashboard, /popstate/);
   assert.match(dashboard, /hashchange/);
   assert.match(dashboard, /scrollIntoView\(\{ behavior: 'smooth', block: 'center' \}\)/);
   assert.match(dashboard, /parseHashSection/);
   assert.match(shell, /aria-current=\{/);
+  // Mobile drawer must sit outside #dash-root (z-index: 10) so .bs-panel (z-index: 60) paints above .bs-drawer-backdrop (z-index: 59)
+  const navIdx = dashboard.indexOf('<ShellNavPanel');
+  const rootIdx = dashboard.indexOf('<div id="dash-root">');
+  assert.ok(navIdx > 0 && rootIdx > navIdx, 'ShellNavPanel must mount outside #dash-root');
+  assert.match(shellPanel, /touchstart/);
+  assert.match(shellPanel, /bs-mobile-open/);
 });
 
 test('profile copy is accurate about optional data, mailbox uncertainty and unsupported sharing controls', () => {

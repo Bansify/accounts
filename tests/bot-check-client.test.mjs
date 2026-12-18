@@ -49,13 +49,30 @@ test('interactive bot proof covers signin/signup Add-account query paths, stays 
 
 test('unconfigured required bot checks fail visibly before credentials are submitted', async t => {
   let calls = 0;
-  t.mock.method(globalThis, 'fetch', async url => {
+  let configCredentials = null;
+  t.mock.method(globalThis, 'fetch', async (url, opts) => {
     calls++;
     assert.equal(url, '/api/auth/bot-config');
+    configCredentials = opts?.credentials;
     return Response.json({ required: true, site_key: '' });
   });
   const response = await apiCall('/auth/signin?add=1', { method: 'POST', body: { username: 'synthetic' } });
   assert.equal(response.ok, false);
+  assert.equal(configCredentials, 'same-origin');
   assert.match(response.error, /not configured/);
   assert.equal(calls, 1);
+});
+
+test('non-JSON or HTML proxy responses on bot-config produce a clean error without exposing raw JSON syntax errors', async t => {
+  t.mock.method(globalThis, 'fetch', async url => {
+    assert.equal(url, '/api/auth/bot-config');
+    return new Response('<!doctype html><html><body>Auth</body></html>', {
+      status: 200,
+      headers: { 'Content-Type': 'text/html' },
+    });
+  });
+  const response = await apiCall('/auth/signin', { method: 'POST', body: { username: 'test' } });
+  assert.equal(response.ok, false);
+  assert.equal(response.error, 'Bot verification configuration is unavailable.');
+  assert.doesNotMatch(response.error, /Unexpected token|doctype/i);
 });

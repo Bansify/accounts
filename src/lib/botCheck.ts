@@ -42,23 +42,38 @@ function loadTurnstile(): Promise<void> {
 
 export async function botToken(path: string): Promise<string | null> {
   if (!['/auth/signin', '/auth/signup'].includes(path)) return null;
-  const response = await fetch(apiUrl('/auth/bot-config'), { credentials: 'omit', cache: 'no-store' });
+  const response = await fetch(apiUrl('/auth/bot-config'), { credentials: 'same-origin', cache: 'no-store' });
   if (!response.ok) throw new Error('Bot verification configuration is unavailable.');
-  const config = (await response.json()) as { required?: boolean; site_key?: string };
+  let config: { required?: boolean; site_key?: string } | null = null;
+  try {
+    config = (await response.json()) as { required?: boolean; site_key?: string } | null;
+  } catch {
+    throw new Error('Bot verification configuration is unavailable.');
+  }
+  if (!config || typeof config !== 'object') {
+    throw new Error('Bot verification configuration is unavailable.');
+  }
   if (!config.required) return null;
   if (!config.site_key) throw new Error('Bot verification is not configured. Please try again later.');
   await loadTurnstile();
   return new Promise<string | null>((resolve, reject) => {
     const dialog = document.createElement('dialog');
+    dialog.className = 'bot-check-dialog';
     const title = document.createElement('p');
     title.id = 'bot-check-title';
+    title.className = 'bot-check-title';
     dialog.setAttribute('aria-labelledby', title.id);
     title.textContent = 'Verify that you are human to continue';
     const widget = document.createElement('div');
+    widget.className = 'bot-check-widget';
+    const actions = document.createElement('div');
+    actions.className = 'bot-check-actions';
     const cancel = document.createElement('button');
     cancel.type = 'button';
+    cancel.className = 'btn btn-ghost';
     cancel.textContent = 'Cancel';
-    dialog.append(title, widget, cancel);
+    actions.append(cancel);
+    dialog.append(title, widget, actions);
     document.body.append(dialog);
     let widgetId: string | number | undefined;
     let timer: ReturnType<typeof setTimeout> | undefined;

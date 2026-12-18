@@ -14,7 +14,7 @@ import { PhotoEditorDialog } from './dashboard/PhotoEditorDialog.tsx';
 import { ProfileDialogs } from './dashboard/ProfileDialogs.tsx';
 import { SecurityDialogs } from './dashboard/SecurityDialogs.tsx';
 import { SecurityTab } from './dashboard/SecurityTab.tsx';
-import { ShellPanelAndHeader, ShellTopBarAndDock } from './dashboard/ShellChrome.tsx';
+import { ShellCardHeader, ShellNavPanel, ShellTopBarAndDock } from './dashboard/ShellChrome.tsx';
 import { DashboardSkeleton } from './dashboard/Skeletons.tsx';
 import { findShellSection } from './dashboard/shellConfig.ts';
 import type { DialogKind, ParentSectionId, ShellTabId } from './dashboard/shellConfig.ts';
@@ -320,12 +320,18 @@ export function DashboardPage() {
         onOpenAccountSheet={openAccountSheet}
       />
 
+      <ShellNavPanel
+        user={user}
+        activeShellTab={shellTab}
+        onSelectShellTab={selectShellTab}
+        onOpenAccountSheet={openAccountSheet}
+      />
+
       <div id="dash-root">
-        <ShellPanelAndHeader
+        <ShellCardHeader
           user={user}
           activeSection={activeSection}
           activeShellTab={shellTab}
-          onSelectShellTab={selectShellTab}
           onOpenAccountSheet={openAccountSheet}
         />
 

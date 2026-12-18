@@ -1,3 +1,3 @@
 export { ShellTopBarAndDock } from './ShellTopBar.tsx';
-export { ShellPanelAndHeader } from './ShellPanel.tsx';
+export { ShellNavPanel, ShellCardHeader } from './ShellPanel.tsx';
 
