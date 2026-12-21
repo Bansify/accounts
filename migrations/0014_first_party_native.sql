@@ -67,7 +67,16 @@ ON CONFLICT(id) DO UPDATE SET first_party = 1, client_id = excluded.client_id, s
 
 INSERT INTO ecosystem_apps
   (id, client_id, name, first_party, android_package, redirect_uris, allowed_scopes, is_verified)
-VALUES ('gothwad-drive', 'gothwad-drive', 'Bansify Drive', 1, 'com.gothwad.drive', '["https://drive.bansify.com/oauth/callback","com.gothwad.drive:/oauth/callback"]', '["profile","email","offline_access","drive","drive.read"]', 1)
+VALUES ('gothwad-drive', 'gothwad-drive', 'Bansify Drive', 1, 'com.gothwad.drive', '["https://drive.bansify.com/oauth/callback","com.gothwad.drive:/oauth/callback","com.bansify.drive:/oauth/callback"]', '["profile","email","offline_access","drive","drive.read"]', 1)
+ON CONFLICT(id) DO UPDATE SET first_party = 1, client_id = excluded.client_id, secret_hash = NULL, android_package = excluded.android_package,
+  allowed_scopes = excluded.allowed_scopes,
+  redirect_uris = (SELECT json_group_array(value) FROM (
+    SELECT value FROM json_each(ecosystem_apps.redirect_uris)
+    UNION SELECT value FROM json_each(excluded.redirect_uris)));
+
+INSERT INTO ecosystem_apps
+  (id, client_id, name, first_party, android_package, redirect_uris, allowed_scopes, is_verified)
+VALUES ('gothwad-notes', 'gothwad-notes', 'Bansify Notes', 1, 'com.bansify.notes', '["https://notes.bansify.com/oauth/callback","https://notes.bansify.com/auth/callback","com.bansify.notes:/oauth/callback"]', '["profile","email","offline_access","notes"]', 1)
 ON CONFLICT(id) DO UPDATE SET first_party = 1, client_id = excluded.client_id, secret_hash = NULL, android_package = excluded.android_package,
   allowed_scopes = excluded.allowed_scopes,
   redirect_uris = (SELECT json_group_array(value) FROM (
