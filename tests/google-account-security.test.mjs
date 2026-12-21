@@ -128,6 +128,7 @@ test('Google-only recovery replacement requires Google proof and email confirmat
 test('explicit linking preserves an existing native account’s password-recovery contract', async t => {
   mockGoogle(t); const env = googleEnv({ DEV_MODE: 'true' });
   const native = await seedAccount(env, { username: 'nativerecovery', firstName: 'Native', lastName: 'Recovery' });
+  await env.DB.prepare('UPDATE profiles SET recovery_email_verified = 1 WHERE id = ?').bind(native.data.user.id).run();
   const jar = new GoogleJar(native.jar);
   await verifyGoogle(env, jar, { purpose: 'link', current_password: native.password });
   assert.equal((await googlePost(env, new GoogleJar(), 'forgot-password', { username: 'nativerecovery' })).status, 200);

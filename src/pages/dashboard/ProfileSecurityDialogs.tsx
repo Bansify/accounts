@@ -103,7 +103,9 @@ export function PhoneDialog({ user, onClose, onUserUpdated, onDataChanged }: Pro
 }
 
 export function RecoveryDialog({ user, onClose, onUserUpdated, onDataChanged }: ProfileSubDialogProps) {
-  const [recoveryEmail, setRecoveryEmail] = useState('');
+  const existingEmail = (user.recovery_email || '').trim();
+  const verifyExisting = user.recovery_email_verified !== true && Boolean(existingEmail);
+  const [recoveryEmail, setRecoveryEmail] = useState(verifyExisting ? existingEmail : '');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -143,11 +145,13 @@ export function RecoveryDialog({ user, onClose, onUserUpdated, onDataChanged }: 
 
   return (
     <ModalFrame
-      title="Recovery email"
-      sub="Verify your identity and the replacement address. Your current recovery email stays active until verification."
+      title={verifyExisting && recoveryEmail.trim().toLowerCase() === existingEmail.toLowerCase() ? 'Verify recovery email' : 'Change recovery email'}
+      sub={verifyExisting
+        ? 'We will send a one-time verification link to this address. It cannot be used for recovery until you confirm it.'
+        : 'Verify your identity and the replacement address. Your current recovery email stays active until confirmation.'}
       user={user}
       busy={busy}
-      isDirty={recoveryEmail.length > 0 || password.length > 0}
+      isDirty={recoveryEmail.trim().toLowerCase() !== (verifyExisting ? existingEmail.toLowerCase() : '') || password.length > 0}
       error={error}
       onClose={onClose}
       actions={
@@ -158,13 +162,15 @@ export function RecoveryDialog({ user, onClose, onUserUpdated, onDataChanged }: 
           disabled={busy}
           onClick={save}
         >
-          {busy ? 'Saving...' : 'Send verification'}
+          {busy ? 'Sending...' : verifyExisting && recoveryEmail.trim().toLowerCase() === existingEmail.toLowerCase()
+            ? 'Send verification link'
+            : 'Send change verification'}
         </button>
       }
     >
       <DialogField
         id="dlg-recovery"
-        label="Replacement recovery email"
+        label={verifyExisting ? 'Recovery email to verify or replace' : 'Replacement recovery email'}
         type="email"
         placeholder="yourname@example.com"
         value={recoveryEmail}

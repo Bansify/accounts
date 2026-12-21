@@ -41,7 +41,7 @@ export function VerifyRecoveryPage() {
       setVerified(true);
       setStatus('Recovery email updated and verified. Returning to your account settings.');
       setTimeout(() => {
-        window.location.href = '/me#personal';
+        window.location.href = '/me#security';
       }, 1000);
     } finally {
       setBusy(false);

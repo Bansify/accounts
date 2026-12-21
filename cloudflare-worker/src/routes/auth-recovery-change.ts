@@ -22,12 +22,17 @@ export async function handleRecoveryChangeRoute(
     const password = String(body.current_password || '');
     if (!isValidEmail(newEmail) || newEmail.length > 254) return respond(apiError('Enter a valid recovery email'));
     const account = await db.prepare(
-      `SELECT u.password_hash, p.recovery_email FROM users u JOIN profiles p ON p.id = u.id WHERE u.id = ?`,
+      `SELECT u.password_hash, p.recovery_email, p.recovery_email_verified FROM users u JOIN profiles p ON p.id = u.id WHERE u.id = ?`,
     ).bind(session.authUser.id).first();
     if (!account || !(await confirmAccountCredential(request, db, env, session.authUser.id, session.authUser.sessionId, password, account.password_hash))) {
       return respond(apiError('Credential verification failed', 400));
     }
-    if (newEmail === account.recovery_email) return respond(apiError('This recovery email is already set', 400));
+    // New password accounts start with an unverified recovery address. Let them verify
+    // that existing address in place; only reject it when it is already verified.
+    const verifyingExistingAddress = newEmail === account.recovery_email && Number(account.recovery_email_verified) !== 1;
+    if (newEmail === account.recovery_email && !verifyingExistingAddress) {
+      return respond(apiError('This recovery email is already verified', 400));
+    }
     if (!env.RESEND_API_KEY || !env.RESEND_FROM) {
       return respond(json({ error: 'email_unavailable', message: 'Recovery verification email is not configured. Your current recovery email has not changed.' }, 503));
     }
@@ -108,14 +113,19 @@ export async function handleRecoveryChangeRoute(
     const changed = results[0].results?.[0];
     if (!changed) return withCors(apiError('Verification link is invalid or expired', 400));
 
-    const notified = prevEmail
+    const addressChanged = prevEmail !== newEmail;
+    const notified = prevEmail && addressChanged
       ? await sendSecurityEmail(env, prevEmail, 'Your Bansify recovery email changed',
         'Your Bansify Account recovery email was replaced after password and destination verification. If you did not authorize this, open Bansify Accounts directly and review your password and signed-in devices.')
       : true;
-    await logActivity(db, uid, 'recovery_email_verified', 'Recovery email changed',
-      notified ? 'Replacement address verified; previous address notified when present' : 'Replacement verified; previous-address notification could not be delivered', request);
+    await logActivity(db, uid, 'recovery_email_verified', addressChanged ? 'Recovery email changed' : 'Recovery email verified',
+      addressChanged
+        ? (notified ? 'Replacement address verified; previous address notified when present' : 'Replacement verified; previous-address notification could not be delivered')
+        : 'Existing recovery address verified', request);
     return withCors(json({ ok: true, verified: true, notification_sent: notified,
-      message: 'Recovery email verified and updated. Existing password-reset links were invalidated.' }));
+      message: addressChanged
+        ? 'Recovery email verified and updated. Existing password-reset links were invalidated.'
+        : 'Recovery email verified. Existing password-reset links were invalidated.' }));
   }
 
   return null;
