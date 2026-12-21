@@ -21,7 +21,7 @@
 
 ## Target Ecosystem Boundaries (Strictly Preserved)
 
-- **Cookie SSO (`.bansify.com`):** `/api/auth/me`, `/api/auth/accounts`, `/api/auth/switch`, `/api/auth/signout`, `/api/auth/accounts/:id/signout`, `/u/0..5`, `X-Gothwad-Authuser` / `X-Bansify-Authuser`.
+- **Cookie SSO (`.bansify.com`):** `/api/auth/me`, `/api/auth/accounts`, `/api/auth/switch`, `/api/auth/signout`, `/api/auth/accounts/:id/signout`, `/u/0..4`, `X-Gothwad-Authuser` / `X-Bansify-Authuser`.
 - **Standard OAuth 2.0 + PKCE:** `/oauth/authorize`, `/oauth/decision`, `/oauth/token`, `/oauth/userinfo`, `/oauth/revoke` (used by `Bansify/notes` and native apps such as Drive/Browser).
 - **Widget & Internal Lookup:** `/widget/account-menu.js`, `/api/internal/usernames/:username`, `/avatars/:id`, `/api/health`, static `/.well-known/assetlinks.json` for `bansifywrap` TWA apps.
 

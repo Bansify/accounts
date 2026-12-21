@@ -7,7 +7,7 @@
 >
 > Engineering guide: [`AGENTS.md`](AGENTS.md) · Architecture: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) · Simplification Plan: [`docs/SIMPLIFICATION_PLAN.md`](docs/SIMPLIFICATION_PLAN.md)
 
-**Last updated:** 2026-12-18 - Unified single floating pill top header (menu, inline search, profile avatar) and scrollable section title inside `.me-content`
+**Last updated:** 2026-12-07 - Began whole-repository contract audit; corrected account-slot documentation drift
 
 ---
 
@@ -24,6 +24,11 @@
 ---
 
 ## ✅ DONE (Newest First)
+
+### Whole-repository contract audit: account slot count (2026-12-07)
+- Compared the implemented slot constants and account chooser limit against the current README, architecture, simplification, security, and owner-checklist documents.
+- Confirmed the implementation supports five active browser accounts (`a`..`e`, `/u/0..4`), not six; corrected the authoritative documents and added a regression test to prevent the mismatch returning.
+- Verified targeted regression tests, then rerun the full release gate before reporting results. This is one discovered contract/documentation defect, not a completed audit of every feature or a production verification.
 
 ### Vite + React + TypeScript Frontend Migration & Audit (2026-12-17)
 - **Full React + TypeScript SPA (`src/`):** Migrated all routes (`/`, `/signin`, `/signup`, `/signin/google`, `/me`, `/u/0..5/*`, `/privacy`, `/terms`, `/verify-recovery`, `/oauth/callback`, and `/authorize` fallback) to modular Vite + React 19 + React Router 7 + TypeScript components preserving 100% identical DOM IDs, ARIA/keyboard semantics, inert step handling, multi-account tab isolation, OAuth PKCE/consent UX, and Google onboarding.

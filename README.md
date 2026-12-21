@@ -10,7 +10,7 @@ required by the core stack. Provider quotas still apply.
 - Native password authentication and passwordless Google onboarding with explicit
   identity linking (max **1 connected Google account** per Bansify account,
   backed directly on `users` with stateless signed PKCE/ticket cookies).
-- Six HttpOnly parent-domain account slots, `/u/0..5` per-tab routing and the
+- Five HttpOnly parent-domain account slots (`a`..`e`), `/u/0..4` per-tab routing and the
   shared Universal Account Menu in `public/widget/`.
 - Username-only primary identities, profile/avatars (`user_avatars` D1 + edge cache,
   with optional R2 migration documented in [Avatars R2 plan](docs/AVATARS_R2.md)),

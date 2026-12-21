@@ -1,4 +1,4 @@
-# 🏗️ ARCHITECTURE.md - Technical Deep Dive (v2.3 - Google-Grade `u/0..5` Multi-Account Cloudflare Native)
+# 🏗️ ARCHITECTURE.md - Technical Deep Dive (v2.3 - Google-Grade `u/0..4` Multi-Account Cloudflare Native)
 
 > **Updated: 2026-11-05 - module map and documentation consolidation**
 > Bansify Accounts runs **100% on Cloudflare (`Pages` + `Workers` + `D1 SQLite` + `Global Edge Cache` + optional `R2`)**.
