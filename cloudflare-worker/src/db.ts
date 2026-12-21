@@ -183,6 +183,7 @@ function buildDefaultCallbackSeedStatements(db: D1Database, rawDomain?: string):
       ],
     ],
     ['gothwad-drive', [`https://drive.${domain}/auth/callback`, `https://drive.${domain}/oauth/callback`]],
+    ['gothwad-notes', [`https://notes.${domain}/oauth/callback`, `https://notes.${domain}/auth/callback`]],
     ['gothwad-ai', [`https://ai.${domain}/oauth/callback`, `https://ai.${domain}/auth/callback`, 'com.bansify.ai:/oauth/callback']],
     ['gothwad-tube', [`https://plustube.${domain}/auth/callback`, `https://tube.${domain}/auth/callback`]],
     ['gothwad-chat', [`https://grixchat.${domain}/auth/callback`, `https://chat.${domain}/auth/callback`]],
