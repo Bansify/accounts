@@ -421,7 +421,7 @@ export const ACCOUNT_MENU_CSS = `
   border-radius: 20px;
 }
 .gw-manage-pill:hover { background: var(--gw-card-hover); }
-.gw-manage-pill.is-disabled { opacity: 0.62; }
+.gw-manage-pill[aria-disabled="true"] { opacity: 0.62; }
 .gw-inline-error {
   margin-top: 10px;
   padding: 10px 14px;

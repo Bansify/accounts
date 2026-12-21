@@ -203,7 +203,7 @@ export function buildAccountSheetHtml(state, opts = {}) {
         </span>
         <span class="gw-action-arrow" aria-hidden="true">${SVG.arrow}</span>
       </a>
-      <a href="${esc(addHref)}" class="gw-manage-pill${atLimit ? ' is-disabled' : ''}" data-gw-action="add-account"${atLimit ? ' aria-disabled="true"' : ''}>
+      <a href="${esc(addHref)}" class="gw-manage-pill" data-gw-action="add-account"${atLimit ? ' aria-disabled="true"' : ''}>
         <span class="gw-action-icon">${SVG.plus}</span>
         <span class="gw-action-copy">
           <span class="gw-action-title">Add another account</span>
