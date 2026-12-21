@@ -9,10 +9,10 @@
 
 import type { D1Database, Env, ResponseWrapper } from '../types.ts';
 import { authQuery } from '../db.ts';
-import { apiError, isValidUsername, json, readJson } from '../http.ts';
+import { apiError, json, readJson } from '../http.ts';
 import { hashPassword, randomToken, RESET_TOKEN_TTL_MS, sha256Hex } from '../crypto.ts';
 import { clearAllAuthCookies } from '../cookies.ts';
-import { fetchProfile, logActivity, presentUser, sendResetEmail } from '../users.ts';
+import { fetchProfile, logActivity, lookupAccount, presentUser, sendResetEmail } from '../users.ts';
 import { resolveSession } from '../sessions.ts';
 import { inspectBrowserAccounts, toPublicAccountSummary } from '../browser-slots.ts';
 import { readEdgeMeCache, writeEdgeMeCache } from '../edge-cache.ts';
@@ -91,7 +91,7 @@ export async function handleAuthAccountsRoute(
       return withCors(json({ error: 'email_unavailable', message: 'Password recovery email is not configured. Please contact support.' }, 503));
     }
     const body = await readJson(request);
-    const username = String(body.username || '').toLowerCase().trim();
+    const identifier = String(body.identifier || body.username || '').trim();
     const genericOk = () =>
       withCors(
         json({
@@ -100,11 +100,16 @@ export async function handleAuthAccountsRoute(
         }),
       );
 
-    if (!isValidUsername(username)) return genericOk();
-
+    if (!identifier) return genericOk();
+    if (identifier.includes('@')) {
+      const domain = identifier.slice(identifier.lastIndexOf('@') + 1).toLowerCase();
+      if (domain !== (env.APP_DOMAIN || 'bansify.com').toLowerCase()) return genericOk();
+    }
+    const account = await lookupAccount(db, identifier);
+    if (!account.exists) return genericOk();
     const profile = await db
-      .prepare('SELECT id, username, first_name, recovery_email FROM profiles WHERE username = ? LIMIT 1')
-      .bind(username)
+      .prepare('SELECT id, username, first_name, recovery_email FROM profiles WHERE id = ? LIMIT 1')
+      .bind(account.userId)
       .first();
     if (!profile?.recovery_email) return genericOk();
     const eligible = await db.prepare(`SELECT u.id FROM users u JOIN profiles p ON p.id = u.id

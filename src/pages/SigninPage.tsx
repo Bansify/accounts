@@ -75,15 +75,13 @@ export function SigninPage() {
   const [resetToken, setResetToken] = useState<string | null>(() =>
     extractResetToken(routerLocation.search, routerLocation.hash),
   );
-  const [mode, setMode] = useState<SigninMode>(() =>
-    extractResetToken(routerLocation.search, routerLocation.hash) ? 'reset' : 'signin',
-  );
+  const [mode, setMode] = useState<SigninMode>(() => {
+    if (extractResetToken(routerLocation.search, routerLocation.hash)) return 'reset';
+    return new URLSearchParams(routerLocation.search).get('forgot') === '1' ? 'forgot' : 'signin';
+  });
   const [chooserState, setChooserState] = useState<AccountsState | null>(null);
 
-  const [step, setStep] = useState<'identifier' | 'password'>('identifier');
   const [identifier, setIdentifier] = useState('');
-  const [verifiedIdentifier, setVerifiedIdentifier] = useState('');
-  const [chipDisplay, setChipDisplay] = useState('user');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
 
@@ -92,9 +90,6 @@ export function SigninPage() {
   const [busyLabel, setBusyLabel] = useState<string | null>(null);
 
   const identifierRef = useRef<HTMLInputElement>(null);
-  const passwordRef = useRef<HTMLInputElement>(null);
-  const latestIdentifierRef = useRef(identifier);
-  latestIdentifierRef.current = identifier;
   const inFlightRef = useRef(false);
   const generationRef = useRef(0);
 
@@ -106,6 +101,8 @@ export function SigninPage() {
       history.replaceState(null, '', routerLocation.pathname);
       return;
     }
+
+    if (new URLSearchParams(routerLocation.search).get('forgot') === '1') return;
 
     let cancelled = false;
     redirectIfAuthed().then((state) => {
@@ -123,10 +120,10 @@ export function SigninPage() {
   const subtitle = (() => {
     if (mode === 'forgot') return 'Reset your password to regain access to your account.';
     if (mode === 'reset') return 'Your reset link is verified. Choose a new password below.';
+    if (mode === 'signin') return addMode ? 'Add another Bansify Account on this device.' : "India's Account - one identity for all Bansify apps.";
     if (mode === 'chooser') {
       return nextParam ? 'Choose a Bansify Account to continue' : 'Choose an account';
     }
-    if (addMode) return 'Add another Bansify Account on this device.';
     return "India's Account - one identity for all Bansify apps.";
   })();
 
@@ -149,76 +146,17 @@ export function SigninPage() {
     setAlertError('');
   }
 
-  function goToIdentifierStep() {
-    generationRef.current += 1;
-    setStep('identifier');
-    setPassword('');
-    setAlertError('');
-    setFieldError('');
-    setTimeout(() => identifierRef.current?.focus(), 0);
-  }
-
   async function handleFormSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (inFlightRef.current) return;
     setAlertError('');
+    setFieldError('');
 
-    if (step === 'identifier') {
-      const val = validateIdentifier(identifier);
-      if (!val.ok || !val.identifier) {
-        if (val.isThirdParty) {
-          setFieldError(val.error || '');
-          setAlertError('');
-        } else {
-          setFieldError('');
-          setAlertError(val.error || 'Please enter your username, email or phone number.');
-        }
-        identifierRef.current?.focus();
-        return;
-      }
-
-      const gen = ++generationRef.current;
-      inFlightRef.current = true;
-      setBusyLabel('Checking...');
-      try {
-        const lookup = await api.post<{ exists?: boolean; error?: string }>(
-          '/auth/check-identifier',
-          { identifier: val.identifier },
-        );
-        if (
-          gen !== generationRef.current ||
-          validateIdentifier(latestIdentifierRef.current).identifier !== val.identifier
-        ) {
-          return;
-        }
-        if (!lookup.ok || (lookup.data && lookup.data.exists === false)) {
-          const msg =
-            lookup.data?.error ||
-            lookup.error ||
-            "This username doesn't exist. Check the spelling, or create a new account.";
-          setFieldError(msg);
-          setAlertError('');
-          identifierRef.current?.focus();
-          return;
-        }
-
-        setFieldError('');
-        setAlertError('');
-        setStep('password');
-        setVerifiedIdentifier(val.identifier);
-        setChipDisplay(val.display || val.identifier);
-        setTimeout(() => passwordRef.current?.focus(), 0);
-      } finally {
-        inFlightRef.current = false;
-        setBusyLabel(null);
-      }
-      return;
-    }
-
-    const activeIdentifier = verifiedIdentifier || identifier.trim();
-    if (!activeIdentifier) {
-      goToIdentifierStep();
-      setAlertError('Please enter your username or email.');
+    const parsed = validateIdentifier(identifier);
+    if (!parsed.ok || !parsed.identifier) {
+      setFieldError(parsed.isThirdParty ? parsed.error || '' : '');
+      setAlertError(parsed.isThirdParty ? '' : parsed.error || 'Enter your email, phone or username.');
+      identifierRef.current?.focus();
       return;
     }
     if (!password) {
@@ -236,7 +174,7 @@ export function SigninPage() {
         authuser?: number;
         user: { first_name?: string; username: string };
       }>(path, {
-        identifier: activeIdentifier,
+        identifier: parsed.identifier,
         password,
         remember: true,
         add: addMode,
@@ -244,13 +182,7 @@ export function SigninPage() {
 
       if (gen !== generationRef.current) return;
       if (!res.ok || !res.data) {
-        const msg = res.error || 'Incorrect password. Try again or use Forgot password.';
-        if (/username doesn't exist|isn't registered|doesn't exist/i.test(msg)) {
-          goToIdentifierStep();
-          setFieldError(msg);
-          return;
-        }
-        setAlertError(msg);
+        setAlertError(res.error || 'Could not sign in. Check your details and try again.');
         return;
       }
 
@@ -301,104 +233,51 @@ export function SigninPage() {
               </div>
             )}
 
-            <div id="step-identifier" className={step === 'identifier' ? undefined : 'hidden'}>
-              <div className="auth-field-group">
-                <label className="auth-field-label" htmlFor="identifier">
-                  Email, Phone or Username
-                </label>
-                <div
-                  className={`btn-field-box${fieldError ? ' box-error' : ''}`}
-                  id="identifier-box"
-                >
-                  <input
-                    ref={identifierRef}
-                    className="input mono"
-                    id="identifier"
-                    type="text"
-                    placeholder={`username@${BANSIFY_CONFIG.APP_DOMAIN}`}
-                    autoComplete="username"
-                    required
-                    autoFocus
-                    value={identifier}
-                    onChange={(e) => handleIdentifierChange(e.target.value)}
-                  />
-                </div>
-                {fieldError && (
-                  <div id="identifier-error-note" className="auth-field-error-note">
-                    {fieldError}
-                  </div>
-                )}
+            <div className="auth-field-group">
+              <label className="auth-field-label" htmlFor="identifier">
+                Email, Phone or Username
+              </label>
+              <div className={`btn-field-box${fieldError ? ' box-error' : ''}`} id="identifier-box">
+                <input
+                  ref={identifierRef}
+                  className="input mono"
+                  id="identifier"
+                  type="text"
+                  placeholder={`username@${BANSIFY_CONFIG.APP_DOMAIN}`}
+                  autoComplete="username"
+                  required
+                  autoFocus
+                  value={identifier}
+                  onChange={(e) => handleIdentifierChange(e.target.value)}
+                />
               </div>
-              <div className="auth-recovery-action">
-                <button
-                  type="button"
-                  className="auth-inline-text-btn btn-forgot-action"
-                  data-goto="forgot"
-                  onClick={() => setMode('forgot')}
-                >
-                  <span>Forgot password?</span>
-                </button>
-              </div>
+              {fieldError && <div id="identifier-error-note" className="auth-field-error-note">{fieldError}</div>}
             </div>
 
-            <div id="step-password" className={step === 'password' ? undefined : 'hidden'}>
-              <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 14 }}>
+            <div className="auth-field-group">
+              <label className="auth-field-label" htmlFor="password">Password</label>
+              <div className="btn-field-box">
+                <input
+                  className="input"
+                  id="password"
+                  type={showPassword ? 'text' : 'password'}
+                  placeholder="Enter your password"
+                  autoComplete="current-password"
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                />
                 <button
                   type="button"
-                  id="btn-back-to-identifier"
-                  className="auth-user-chip"
-                  title="Change identifier"
-                  onClick={goToIdentifierStep}
+                  className="input-eye"
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  onClick={() => setShowPassword((v) => !v)}
                 >
-                  <span className="auth-user-chip-text" id="chip-user-text">
-                    {chipDisplay}
-                  </span>
-                  <span
-                    style={{
-                      fontSize: 11,
-                      color: 'var(--accent)',
-                      marginLeft: 6,
-                      fontWeight: 700,
-                    }}
-                  >
-                    Edit
-                  </span>
+                  {showPassword ? '🙈' : '👁️'}
                 </button>
               </div>
-              <div className="auth-field-group">
-                <label className="auth-field-label" htmlFor="password">
-                  Password
-                </label>
-                <div className="btn-field-box">
-                  <input
-                    ref={passwordRef}
-                    className="input"
-                    id="password"
-                    type={showPassword ? 'text' : 'password'}
-                    placeholder="Enter your password"
-                    autoComplete="current-password"
-                    required
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                  />
-                  <button
-                    type="button"
-                    className="input-eye"
-                    data-eye="password"
-                    aria-label="Show password"
-                    onClick={() => setShowPassword((v) => !v)}
-                  >
-                    {showPassword ? '🙈' : '👁️'}
-                  </button>
-                </div>
-              </div>
               <div className="auth-recovery-action">
-                <button
-                  type="button"
-                  className="auth-inline-text-btn btn-forgot-action"
-                  data-goto="forgot"
-                  onClick={() => setMode('forgot')}
-                >
+                <button type="button" className="auth-inline-text-btn btn-forgot-action" data-goto="forgot" onClick={() => setMode('forgot')}>
                   <span>Forgot password?</span>
                 </button>
               </div>
@@ -411,17 +290,10 @@ export function SigninPage() {
               disabled={Boolean(busyLabel)}
               aria-busy={busyLabel ? 'true' : undefined}
             >
-              {busyLabel ? (
-                <>
-                  <span className="spinner" /> {busyLabel}
-                </>
-              ) : (
-                <span>{step === 'identifier' ? 'Next' : 'Sign In'}</span>
-              )}
+              {busyLabel ? <><span className="spinner" /> {busyLabel}</> : <span>{addMode ? 'Add account' : 'Sign In'}</span>}
             </button>
 
             <GoogleButton
-              visible={step === 'identifier'}
               buttonStyle={{ marginTop: 0 }}
               errorStyle={{ margin: '4px 0 0', textAlign: 'left' }}
             />
@@ -430,7 +302,7 @@ export function SigninPage() {
       )}
 
       {mode === 'forgot' && (
-        <ForgotPasswordView onBackToSignin={() => setMode('signin')} />
+        <ForgotPasswordView onBackToSignin={() => setMode('signin')} initialIdentifier={identifier} />
       )}
 
       {mode === 'reset' && resetToken && <ResetPasswordView resetToken={resetToken} />}

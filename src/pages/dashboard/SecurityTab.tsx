@@ -1,4 +1,6 @@
+import { useState } from 'react';
 import { Icon } from '../../components/Icon.tsx';
+import { api } from '../../lib/api.ts';
 import type { UserProfile } from '../../lib/accounts.ts';
 import { bansifyEmail } from '../../lib/config.ts';
 import { fullDate, orderSessions } from '../../lib/displayData.ts';
@@ -41,6 +43,43 @@ interface SecurityTabProps {
     section: ParentSectionId,
     opts?: { shellTab?: ShellTabId; target?: string },
   ) => void;
+}
+
+function PasswordResetAction({ user }: { user: UserProfile }) {
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState('');
+  const [error, setError] = useState('');
+  const eligible = user.has_password !== false && user.recovery_email_verified === true;
+
+  async function sendResetLink() {
+    if (!eligible || busy) return;
+    setBusy(true);
+    setMessage('');
+    setError('');
+    try {
+      const result = await api.post('/auth/forgot-password', { username: user.username });
+      if (!result.ok) {
+        setError(result.error || 'Could not request a reset link. Please try again.');
+        return;
+      }
+      setMessage('If this account is eligible, a reset link was sent to its verified recovery email.');
+    } catch {
+      setError('Could not reach Accounts. Please try again.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="security-reset-action">
+      <button type="button" className="btn-secondary-auth" disabled={!eligible || busy} onClick={sendResetLink}>
+        {busy ? 'Sending reset link…' : 'Forgot password? Send reset link'}
+      </button>
+      {!eligible && <p className="hint">Password reset requires a password and a verified recovery email.</p>}
+      {message && <p role="status" className="hint">{message}</p>}
+      {error && <p role="alert" className="auth-field-error-note">{error}</p>}
+    </div>
+  );
 }
 
 export function SecurityTab({
@@ -147,6 +186,7 @@ export function SecurityTab({
           </span>
           <Icon name="chevron_right" className="msym setting-chevron" />
         </button>
+        <PasswordResetAction user={user} />
 
         <button
           type="button"
