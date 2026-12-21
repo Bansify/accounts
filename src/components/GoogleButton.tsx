@@ -25,8 +25,10 @@ export function GoogleButton({
     setBusy(true);
     try {
       const params = new URLSearchParams(location.search);
+      const isAdd = params.get('add') === '1';
       const result = await startGoogle({
-        add_mode: params.get('add') === '1',
+        add: isAdd,
+        add_mode: isAdd,
         next: params.get('next') || '',
       });
       if (!result.ok) {

@@ -88,7 +88,7 @@ async function handleGoogleRequest(
       pw: snapshot,
       gs: googleSubSnap,
       authuser,
-      add_mode: body.add === true,
+      add_mode: body.add === true || body.add_mode === true || url.searchParams.get('add') === '1',
       remember_me: body.remember !== false,
       next_url: next,
     }, 300);

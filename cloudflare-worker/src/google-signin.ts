@@ -160,7 +160,10 @@ export async function handleGoogleFinish(
   }
 
   const credentials = { userId: String(account.id), username: String(account.username), passwordHash: String(account.password_hash) };
-  const options = { remember: !!ticket.remember_me, addMode: !!ticket.add_mode };
+  const options = {
+    remember: !!ticket.remember_me,
+    addMode: !!ticket.add_mode || slots.validSlots.length > 0,
+  };
   return completeSignIn(request, db, env, credentials, options, wrap, {
     statements: [],
     method: 'google',
