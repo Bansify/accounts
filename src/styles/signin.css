@@ -15,6 +15,15 @@ body.page-signin .auth-recovery-action {
 
 body.page-signin #signin-btn { display: flex; margin-top: 0; }
 
+body.page-signin .add-account-context {
+  display: grid; gap: 4px; margin: 0 0 18px; padding: 14px 16px;
+  border: 1px solid var(--accent-border, var(--border)); border-radius: 14px;
+  background: var(--accent-soft, var(--surface-container)); color: var(--text);
+  font-size: 13px; line-height: 1.5;
+}
+body.page-signin .add-account-context strong { color: var(--accent); font-size: 14px; }
+body.page-signin .add-account-context span { color: var(--text-muted); }
+
 body.page-signin .auth-inline-text-btn {
   display: inline-flex; align-items: center; min-height: 24px; line-height: 1.55;
   background: transparent; border: none; font-family: inherit; font-size: 13px;

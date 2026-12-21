@@ -59,6 +59,8 @@ test('sign-in shows identifier and password together with recovery and Google op
   assert.match(form, /Forgot password\?/);
   assert.match(form, /<GoogleButton/);
   assert.match(form, /addMode \? 'Add account' : 'Sign In'/);
+  assert.match(form, /Your current account stays signed in/);
+  assert.match(signin, /title=\{addMode && mode === 'signin' \? 'Add another account'/);
   assert.match(signin, /const path = addMode \? '\/auth\/signin\?add=1' : '\/auth\/signin'/);
   assert.match(read('src/lib/common.ts'), /if \(add \|\| form\) \{\s*return \{ authenticated: false, user: null, showChooser: false \};/);
   assert.doesNotMatch(form, /step-identifier|step-password|Checking\.\.\.|setStep/);
@@ -69,6 +71,10 @@ test('Security offers password reset only when a password and verified recovery 
   assert.match(security, /user\.has_password !== false && user\.recovery_email_verified === true/);
   assert.match(security, /api\.post\('\/auth\/forgot-password', \{ username: user\.username \}\)/);
   assert.match(security, /Forgot password\? Send reset link/);
+  assert.match(security, /onOpenDialog\(\{ type: 'password' \}\)/);
+  assert.match(security, /onOpenDialog\(\{ type: 'recovery' \}\)/);
+  assert.match(security, /className="btn btn-tonal security-reset-button" disabled=\{busy\}/);
+  assert.match(read('src/styles/dashboard.css'), /\.security-reset-button \{[^}]*padding: 11px 18px/);
   assert.match(read('src/pages/auth/ForgotPasswordView.tsx'), /identifier: clean/);
 });
 

@@ -201,6 +201,11 @@
   margin-bottom: 8px; font-size: 20px;
 }
 
+.security-reset-action { display: grid; justify-items: start; gap: 8px; margin: 12px 0 8px; }
+.security-reset-button { min-height: 44px; padding: 11px 18px; white-space: normal; text-align: center; }
+.security-reset-action .hint { margin: 0; line-height: 1.5; }
+.security-reset-action [role="status"], .security-reset-action [role="alert"] { margin: 0; line-height: 1.5; }
+
 .card-danger { border-color: var(--danger); }
 .card-danger .card-title { color: var(--danger); }
 .card-danger .setting-icon { background: var(--danger-soft); color: var(--danger); }
