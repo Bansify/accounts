@@ -201,6 +201,7 @@ export function SigninPage() {
 
   return (
     <AuthLayout
+      title={addMode && mode === 'signin' ? 'Add another account' : mode === 'forgot' || mode === 'reset' ? 'Password recovery' : 'Bansify Accounts'}
       activeTab="signin"
       hideTabs={mode !== 'signin'}
       subtitle={subtitle}
@@ -230,6 +231,13 @@ export function SigninPage() {
                 style={{ marginBottom: 14 }}
               >
                 {alertError}
+              </div>
+            )}
+
+            {addMode && (
+              <div className="add-account-context" role="status">
+                <strong>Your current account stays signed in</strong>
+                <span>Enter another account below. You can switch accounts from the account menu after adding it.</span>
               </div>
             )}
 

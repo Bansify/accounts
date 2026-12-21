@@ -45,14 +45,27 @@ interface SecurityTabProps {
   ) => void;
 }
 
-function PasswordResetAction({ user }: { user: UserProfile }) {
+function PasswordResetAction({ user, onOpenDialog }: { user: UserProfile; onOpenDialog: (dialog: DialogKind) => void }) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const eligible = user.has_password !== false && user.recovery_email_verified === true;
 
+  async function handleClick() {
+    if (busy) return;
+    if (user.has_password === false) {
+      onOpenDialog({ type: 'password' });
+      return;
+    }
+    if (user.recovery_email_verified !== true) {
+      onOpenDialog({ type: 'recovery' });
+      return;
+    }
+    await sendResetLink();
+  }
+
   async function sendResetLink() {
-    if (!eligible || busy) return;
+    if (busy) return;
     setBusy(true);
     setMessage('');
     setError('');
@@ -72,10 +85,16 @@ function PasswordResetAction({ user }: { user: UserProfile }) {
 
   return (
     <div className="security-reset-action">
-      <button type="button" className="btn-secondary-auth" disabled={!eligible || busy} onClick={sendResetLink}>
-        {busy ? 'Sending reset link…' : 'Forgot password? Send reset link'}
+      <button type="button" className="btn btn-tonal security-reset-button" disabled={busy} onClick={handleClick}>
+        {busy ? 'Sending reset link…' : user.has_password === false
+          ? 'Add a password to enable recovery'
+          : user.recovery_email_verified !== true
+            ? 'Set up recovery email to reset password'
+            : 'Forgot password? Send reset link'}
       </button>
-      {!eligible && <p className="hint">Password reset requires a password and a verified recovery email.</p>}
+      {!eligible && <p className="hint">{user.has_password === false
+        ? 'Add a password first. Google-only accounts do not use password reset.'
+        : 'Add and verify a recovery email before requesting a reset link.'}</p>}
       {message && <p role="status" className="hint">{message}</p>}
       {error && <p role="alert" className="auth-field-error-note">{error}</p>}
     </div>
@@ -186,7 +205,7 @@ export function SecurityTab({
           </span>
           <Icon name="chevron_right" className="msym setting-chevron" />
         </button>
-        <PasswordResetAction user={user} />
+        <PasswordResetAction user={user} onOpenDialog={onOpenDialog} />
 
         <button
           type="button"
