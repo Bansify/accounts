@@ -50,14 +50,26 @@ test('Create New places Google below Next and inside first-step actions only', (
   assert.match(googleBtn, /auth-separator/);
 });
 
-test('sign-in shows Google only on identifier step and restores on Back', () => {
+test('sign-in shows identifier and password together with recovery and Google options', () => {
   const signin = read('src/pages/SigninPage.tsx');
-  assert.match(signin, /id="step-identifier" className=\{step === 'identifier' \? undefined : 'hidden'\}/);
-  assert.match(signin, /id="step-password" className=\{step === 'password' \? undefined : 'hidden'\}/);
-  assert.match(signin, /id="btn-back-to-identifier"[\s\S]*?onClick=\{goToIdentifierStep\}/);
-  assert.match(signin, /<GoogleButton\s+visible=\{step === 'identifier'\}/);
-  assert.match(signin, /setStep\('password'\)/);
-  assert.match(signin, /setStep\('identifier'\)/);
+  const form = signin.slice(signin.indexOf('id="signin-form"'), signin.indexOf('</form>', signin.indexOf('id="signin-form"')));
+  assert.match(form, /htmlFor="identifier"/);
+  assert.match(form, /htmlFor="password"/);
+  assert.ok(form.indexOf('htmlFor="identifier"') < form.indexOf('htmlFor="password"'));
+  assert.match(form, /Forgot password\?/);
+  assert.match(form, /<GoogleButton/);
+  assert.match(form, /addMode \? 'Add account' : 'Sign In'/);
+  assert.match(signin, /const path = addMode \? '\/auth\/signin\?add=1' : '\/auth\/signin'/);
+  assert.match(read('src/lib/common.ts'), /if \(add \|\| form\) \{\s*return \{ authenticated: false, user: null, showChooser: false \};/);
+  assert.doesNotMatch(form, /step-identifier|step-password|Checking\.\.\.|setStep/);
+});
+
+test('Security offers password reset only when a password and verified recovery address exist', () => {
+  const security = read('src/pages/dashboard/SecurityTab.tsx');
+  assert.match(security, /user\.has_password !== false && user\.recovery_email_verified === true/);
+  assert.match(security, /api\.post\('\/auth\/forgot-password', \{ username: user\.username \}\)/);
+  assert.match(security, /Forgot password\? Send reset link/);
+  assert.match(read('src/pages/auth/ForgotPasswordView.tsx'), /identifier: clean/);
 });
 
 test('Sign In and Create New share a field rhythm without stacked recovery/action margins', () => {
@@ -65,7 +77,7 @@ test('Sign In and Create New share a field rhythm without stacked recovery/actio
   assert.match(shared, /--auth-field-gap: 12px/);
   assert.match(shared, /--auth-label-gap: 6px/);
   const signin = read('src/pages/SigninPage.tsx');
-  assert.equal((signin.match(/className="auth-recovery-action"/g) || []).length, 2);
+  assert.equal((signin.match(/className="auth-recovery-action"/g) || []).length, 1);
   assert.doesNotMatch(signin, /marginTop:\s*4,\s*marginBottom:\s*14/);
   const signinCss = read('src/styles/signin.css');
   assert.match(signinCss, /\.auth-recovery-action\s*\{[^}]*margin: 0 0 var\(--auth-field-gap, 12px\)/);

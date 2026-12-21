@@ -316,10 +316,11 @@ test('full account lifecycle: signup, pure username DB, domain switch, signin vi
   });
   assert.deepEqual(await internalMiss.json(), { exists: false });
 
-  // 9. Forgot Password -> Single-Use Recovery Token -> New Login
+  // 9. Forgot Password accepts the same Bansify email shown on the sign-in screen.
+  await env.DB.prepare('UPDATE profiles SET recovery_email_verified = 1 WHERE username = ?').bind('pawan').run();
   const forgotRes = await apiCall(env, '/api/auth/forgot-password', {
     method: 'POST',
-    body: { username: 'pawan' },
+    body: { identifier: 'pawan@bansify.com' },
   });
   const forgotData = await forgotRes.json();
   assert.ok(forgotData.dev_reset_link);

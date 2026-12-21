@@ -4,10 +4,11 @@ import { BANSIFY_CONFIG } from '../../lib/config.ts';
 
 interface ForgotPasswordViewProps {
   onBackToSignin: () => void;
+  initialIdentifier?: string;
 }
 
-export function ForgotPasswordView({ onBackToSignin }: ForgotPasswordViewProps) {
-  const [username, setUsername] = useState('');
+export function ForgotPasswordView({ onBackToSignin, initialIdentifier = '' }: ForgotPasswordViewProps) {
+  const [username, setUsername] = useState(initialIdentifier);
   const [error, setError] = useState('');
   const [doneUser, setDoneUser] = useState('');
   const [devResetLink, setDevResetLink] = useState('');
@@ -31,7 +32,7 @@ export function ForgotPasswordView({ onBackToSignin }: ForgotPasswordViewProps) 
     setBusy(true);
     try {
       const res = await api.post<{ dev_reset_link?: string }>('/auth/forgot-password', {
-        username: clean,
+        identifier: clean,
       });
       if (!res.ok) {
         setError(res.error || 'Something went wrong. Please try again.');
