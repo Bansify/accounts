@@ -66,6 +66,14 @@ test('sign-in shows identifier and password together with recovery and Google op
   assert.doesNotMatch(form, /step-identifier|step-password|Checking\.\.\.|setStep/);
 });
 
+test('unverified signup recovery emails can be sent for in-place verification from Security settings', () => {
+  const dialogs = read('src/pages/dashboard/ProfileSecurityDialogs.tsx');
+  assert.match(dialogs, /const verifyExisting = user\.recovery_email_verified !== true && Boolean\(existingEmail\)/);
+  assert.match(dialogs, /useState\(verifyExisting \? existingEmail : ''\)/);
+  assert.match(dialogs, /Recovery email to verify or replace/);
+  assert.match(read('src/pages/VerifyRecoveryPage.tsx'), /window\.location\.href = '\/me#security'/);
+});
+
 test('Security offers password reset only when a password and verified recovery address exist', () => {
   const security = read('src/pages/dashboard/SecurityTab.tsx');
   assert.match(security, /user\.has_password !== false && user\.recovery_email_verified === true/);

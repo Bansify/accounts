@@ -71,6 +71,43 @@ test('missing or failing email delivery leaves actual recovery unchanged and nev
   assert.equal((await env.DB.prepare('SELECT recovery_token_jti FROM profiles WHERE id = ?').bind(owner.data.user.id).first()).recovery_token_jti, null);
 });
 
+test('an unverified signup recovery address can be verified in place without sending a replacement notification', async (t) => {
+  const { env, owner, sent } = await fixture(t);
+  const currentAddress = 'recoveryowner@personal.example';
+  const requested = await requestChange(env, owner, currentAddress);
+  assert.equal(requested.status, 200);
+  assert.equal((await requested.json()).pending, true);
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0].to[0], currentAddress);
+  assert.equal(await address(env), currentAddress, 'address stays present but unverified until link confirmation');
+  assert.equal((await env.DB.prepare('SELECT recovery_email_verified FROM profiles WHERE id = ?').bind(owner.data.user.id).first()).recovery_email_verified, 0);
+
+  const resetBeforeVerification = await owner.jar.fetch(env, '/api/auth/forgot-password', {
+    method: 'POST', body: { username: owner.data.user.username },
+  });
+  assert.equal(resetBeforeVerification.status, 200);
+  assert.equal(sent.length, 1, 'password reset must not be sent to the unverified address');
+
+  const verified = await verify(env, tokenFrom(sent[0]));
+  assert.equal(verified.status, 200);
+  const result = await verified.json();
+  assert.equal(result.verified, true);
+  assert.match(result.message, /Recovery email verified\./);
+  assert.equal(await address(env), currentAddress);
+  assert.equal((await env.DB.prepare('SELECT recovery_email_verified FROM profiles WHERE id = ?').bind(owner.data.user.id).first()).recovery_email_verified, 1);
+  assert.equal(sent.length, 1, 'verification of the same address must not send a misleading change alert');
+
+  const resetAfterVerification = await owner.jar.fetch(env, '/api/auth/forgot-password', {
+    method: 'POST', body: { username: owner.data.user.username },
+  });
+  assert.equal(resetAfterVerification.status, 200);
+  assert.equal(sent.length, 2, 'verified recovery address can now receive password resets');
+  assert.equal(sent[1].to[0], currentAddress);
+
+  const duplicate = await requestChange(env, owner, currentAddress);
+  assert.equal(duplicate.status, 400, 'already verified address is not re-requested as a change');
+});
+
 test('replacement stays pending until verification, then notifies previous address and invalidates old reset links', async (t) => {
   const { env, owner, sent } = await fixture(t);
   const requested = await requestChange(env, owner, ' Replacement@Example.Test ');

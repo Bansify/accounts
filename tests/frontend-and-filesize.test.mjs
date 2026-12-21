@@ -181,7 +181,8 @@ test('CSS & Cloudflare Pages _headers Gate: balanced braces, valid @imports, and
 
 test('Dashboard Reload, Cookie Export & Password-Reset Token Regression: zero-storage cookies work end-to-end', async () => {
   const env = makeEnv({ DEV_MODE: 'true' });
-  await seedAccount(env, { username: 'reloadcheck', firstName: 'Reload', lastName: 'Verified' });
+  const seeded = await seedAccount(env, { username: 'reloadcheck', firstName: 'Reload', lastName: 'Verified' });
+  await env.DB.prepare('UPDATE profiles SET recovery_email_verified = 1 WHERE id = ?').bind(seeded.data.user.id).run();
 
   const browser = new BrowserJar();
   const signin = await browser.fetch(env, '/api/auth/signin', {

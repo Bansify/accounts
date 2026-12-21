@@ -114,7 +114,7 @@ export async function handleAuthAccountsRoute(
     if (!profile?.recovery_email) return genericOk();
     const eligible = await db.prepare(`SELECT u.id FROM users u JOIN profiles p ON p.id = u.id
       WHERE u.id = ? AND u.password_hash NOT LIKE '!no-password:%'
-        AND (u.created_passwordless = 0 OR p.recovery_email_verified = 1)`).bind(profile.id).first();
+        AND p.recovery_email_verified = 1 AND p.recovery_email IS NOT NULL`).bind(profile.id).first();
     if (!eligible) return genericOk();
 
     const rawReset = randomToken();
