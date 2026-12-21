@@ -43,8 +43,13 @@ test('officialClients registers Notes with the notes scope and both Drive scheme
 test('migration 0019 approves Notes and keeps every existing callback', async () => {
   const db = await seededDb();
   try {
+    // 0014 now seeds Notes as first-party, so rewind the row to the state an
+    // already-migrated database is in before 0019 runs.
+    await db.prepare(
+      "UPDATE ecosystem_apps SET first_party = 0, active = 0, is_verified = 0, allowed_scopes = '[]', redirect_uris = '[\"https://notes.bansify.com/oauth/callback\"]' WHERE id = 'gothwad-notes'",
+    ).run();
     const before = await db.prepare("SELECT * FROM ecosystem_apps WHERE id = 'gothwad-notes'").first();
-    assert.equal(before.first_party, 0, 'the core seed leaves Notes unapproved');
+    assert.equal(before.first_party, 0, 'the pre-0019 row is unapproved');
 
     await db.exec(readFileSync(MIGRATION, 'utf8'));
 
