@@ -36,7 +36,14 @@ export function officialClients(domain: string) {
       redirects: [`https://ai.${domain}/oauth/callback`, 'com.bansify.ai:/oauth/callback', 'com.gothwad.ai:/oauth/callback'],
       scopes: profile },
     { id: 'gothwad-drive', name: 'Bansify Drive', package: 'com.gothwad.drive',
-      redirects: [`https://drive.${domain}/oauth/callback`, 'com.gothwad.drive:/oauth/callback'], scopes: [...profile, 'drive', 'drive.read'] },
+      // The Android app ships as com.bansify.drive, so both custom schemes must be accepted.
+      redirects: [`https://drive.${domain}/oauth/callback`, 'com.gothwad.drive:/oauth/callback', 'com.bansify.drive:/oauth/callback'],
+      scopes: [...profile, 'drive', 'drive.read'] },
+    // Notes asks for the `notes` scope from notes.<domain>. Without this entry the client stays
+    // first_party = 0 with empty scopes and /oauth/authorize answers 400 unauthorized_client.
+    { id: 'gothwad-notes', name: 'Bansify Notes', package: 'com.bansify.notes',
+      redirects: [`https://notes.${domain}/oauth/callback`, `https://notes.${domain}/auth/callback`, 'com.bansify.notes:/oauth/callback'],
+      scopes: [...profile, 'notes'] },
     // Bansify Store - the renamed Android client (com.bansify.store) and the
     // store.bansify.com web storefront. Custom scheme plus the package scheme
     // and the https fallback, matching the other first-party apps.
