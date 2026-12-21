@@ -99,7 +99,7 @@ and reassess transport rather than enabling billing or weakening verification.
   provider/key presence, and absence of credentials from public Pages variables/logs.
 - Authorize a coordinated Worker/Pages release separately. Record deployed revision,
   successful build/runtime health, actual CSP/framing/CORS/cache headers, and rollback.
-- Pilot all six slots/parallel tabs, cross-app switching and rotated cookies, password
+- Pilot all five slots (`a`..`e`, `/u/0..4`) in parallel tabs, cross-app switching and rotated cookies, password
   changes/resets, session revocation, real email, TOTP/recovery, passkeys, OAuth
   exchange/refresh/disconnect/re-consent, and denied untrusted-origin requests.
 - Pilot many-to-many Google linking/removal: three-method cap, fresh verification,

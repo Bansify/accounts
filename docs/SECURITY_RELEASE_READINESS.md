@@ -67,7 +67,7 @@ It uses Chromium virtual keys, not a physical biometric device.
    Accounts database binding. Do not delete, rename, or overwrite existing tables.
 6. Configure approved secrets/domains, deploy coordinated Worker and Pages changes,
    and record the successful deployed revision and health/binding evidence.
-7. Controlled pilot: sign-up/password sign-in, six accounts/parallel tabs, refresh,
+7. Controlled pilot: sign-up/password sign-in, five accounts (`a`..`e`, `/u/0..4`) in parallel tabs, refresh,
    logout/device revoke, password change/reset, recovery verification, TOTP/recovery
    codes, passkeys, OAuth PKCE/refresh/disconnect, and Mail/Store proxy cookies.
 8. Verify actual HTTP/CSP/framing/cache/CORS headers and blocked hostile origins.

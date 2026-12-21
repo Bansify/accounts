@@ -41,6 +41,17 @@ test('synthetic SQLite backup restores user data, sessions, and revoked OAuth st
     assert.equal((await new BrowserJar().fetch(env, '/api/auth/me')).status, 401);
   } finally { restored?.close(); env0.DB.close(); rmSync(directory, { recursive: true, force: true }); }
 });
+test('authoritative documentation matches the five-slot cookie and authuser contract', () => {
+  const types = readFileSync(new URL('../cloudflare-worker/src/types.ts', import.meta.url), 'utf8');
+  assert.match(types, /ACCOUNT_SLOTS = \['a', 'b', 'c', 'd', 'e'\]/);
+  const docs = ['../README.md', '../docs/ARCHITECTURE.md', '../docs/SECURITY_OWNER_CHECKLIST.md',
+    '../docs/SECURITY_RELEASE_READINESS.md', '../docs/SSO_TRUST_AND_OAUTH.md'];
+  for (const doc of docs) {
+    const text = readFileSync(new URL(doc, import.meta.url), 'utf8');
+    assert.doesNotMatch(text, /six slots|six accounts|six account slots|u\/0\.\.5/i, doc);
+  }
+});
+
 test('browser and server redirects reject untrusted siblings, credentials, HTTP and backslash confusion', () => {
   const previous = globalThis.location;
   globalThis.location = new URL('https://accounts.bansify.com/signin');

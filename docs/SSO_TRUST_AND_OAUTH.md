@@ -101,8 +101,8 @@ substitute for per-app revocation and must not be used as an automatic migration
 
 ## Shared-cookie residual risk and future design
 
-Parent-domain HttpOnly cookie names, domain, six slots, separate Set-Cookie headers,
-and `/u/0..5` / `authuser` contracts are intentionally preserved. Exact CORS does not
+Parent-domain HttpOnly cookie names, domain, five slots (`a`..`e`), separate Set-Cookie headers,
+and `/u/0..4` / `authuser` contracts are intentionally preserved. Exact CORS does not
 prevent a compromised sibling backend receiving a parent-domain cookie or injecting
 conflicting cookies. This residual trust is not fixed by claiming cookies are host-only.
 
