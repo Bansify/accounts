@@ -169,6 +169,7 @@ export function buildAccountSheetHtml(state, opts = {}) {
     </div>`;
   }).join('');
 
+  const atLimit = accounts.length >= MAX_BROWSER_ACCOUNTS;
   const extraHtml = extraActions.length > 0
     ? `<div class="gw-extra-group">
         ${extraActions.map((act, idx) => (act.href
@@ -202,15 +203,16 @@ export function buildAccountSheetHtml(state, opts = {}) {
         </span>
         <span class="gw-action-arrow" aria-hidden="true">${SVG.arrow}</span>
       </a>
-      <a href="${esc(addHref)}" class="gw-manage-pill" data-gw-action="add-account">
+      <a href="${esc(addHref)}" class="gw-manage-pill${atLimit ? ' is-disabled' : ''}" data-gw-action="add-account"${atLimit ? ' aria-disabled="true"' : ''}>
         <span class="gw-action-icon">${SVG.plus}</span>
         <span class="gw-action-copy">
           <span class="gw-action-title">Add another account</span>
-          <span class="gw-action-sub">Sign in with another @${esc(appDomain)} ID</span>
+          <span class="gw-action-sub">${atLimit ? `Maximum ${MAX_BROWSER_ACCOUNTS} accounts signed in - sign out of one first` : `Sign in with another @${esc(appDomain)} ID`}</span>
         </span>
         <span class="gw-action-arrow" aria-hidden="true">${SVG.arrow}</span>
       </a>
     </div>
+    <div class="gw-inline-error" data-gw-error hidden role="alert"></div>
     ${extraHtml}
     ${accounts.length > 1 ? `<button type="button" class="gw-signout-all" data-gw-action="signout-all">Sign out of all accounts</button>` : ''}
     <footer class="gw-footer">

@@ -421,6 +421,17 @@ export const ACCOUNT_MENU_CSS = `
   border-radius: 20px;
 }
 .gw-manage-pill:hover { background: var(--gw-card-hover); }
+.gw-manage-pill.is-disabled { opacity: 0.62; }
+.gw-inline-error {
+  margin-top: 10px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--gw-danger-bg);
+  color: var(--gw-danger);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+}
 .gw-signout-all {
   align-self: stretch;
   display: flex;

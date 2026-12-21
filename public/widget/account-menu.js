@@ -176,11 +176,26 @@ class SheetOverlayController {
       }
     });
 
-    this.layerEl.querySelector('[data-gw-action="add-account"]')?.addEventListener('click', (e) => {
+    const addBtn = this.layerEl.querySelector('[data-gw-action="add-account"]');
+    addBtn?.addEventListener('click', (e) => {
       const count = Array.isArray(this.state.accounts) ? this.state.accounts.length : 0;
       if (count >= MAX_BROWSER_ACCOUNTS) {
         e.preventDefault();
-        this.opts.onError?.(`Maximum ${MAX_BROWSER_ACCOUNTS} accounts can stay signed in on one browser.`);
+        const msg = `Maximum ${MAX_BROWSER_ACCOUNTS} accounts can stay signed in on one browser. Sign out of one first.`;
+        const errEl = this.layerEl?.querySelector('[data-gw-error]');
+        if (errEl) {
+          errEl.textContent = msg;
+          errEl.hidden = false;
+        }
+        this.opts.onError?.(msg);
+        return;
+      }
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) return;
+      const href = addBtn.getAttribute('href');
+      if (href) {
+        e.preventDefault();
+        this.close();
+        globalThis.location?.assign?.(href);
       }
     });
 
