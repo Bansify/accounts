@@ -33,6 +33,7 @@ export function ShellTopBarAndDock({
   onOpenAccountSheet,
 }: ShellTopBarProps) {
   const [searchQuery, setSearchQuery] = useState('');
+  const [searchMode, setSearchMode] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [activeResult, setActiveResult] = useState(-1);
   const [openPaneApp, setOpenPaneApp] = useState<DockAppItem | null>(null);
@@ -42,11 +43,31 @@ export function ShellTopBarAndDock({
   const topSearchInputRef = useRef<HTMLInputElement>(null);
   const matches = searchQuery.trim() ? findSettings(searchQuery) : [];
 
+  const openSearchMode = () => {
+    setSearchMode(true);
+    if (searchQuery.trim()) setSearchOpen(true);
+    window.setTimeout(() => {
+      topSearchInputRef.current?.focus();
+      topSearchInputRef.current?.select();
+    }, 0);
+  };
+
+  const closeSearchMode = (clear = true) => {
+    setSearchMode(false);
+    setSearchOpen(false);
+    setActiveResult(-1);
+    if (clear) setSearchQuery('');
+    topSearchInputRef.current?.blur();
+  };
+
   const clearSearch = (blur = false) => {
     setSearchOpen(false);
     setSearchQuery('');
     setActiveResult(-1);
-    if (blur) topSearchInputRef.current?.blur();
+    if (blur) {
+      setSearchMode(false);
+      topSearchInputRef.current?.blur();
+    }
   };
 
   useEffect(() => {
@@ -68,6 +89,9 @@ export function ShellTopBarAndDock({
     function onDocClick(e: MouseEvent) {
       if (searchWrapRef.current && !searchWrapRef.current.contains(e.target as Node)) {
         setSearchOpen(false);
+        if (!topSearchInputRef.current?.value.trim()) {
+          setSearchMode(false);
+        }
       }
     }
     function onKeyDown(e: KeyboardEvent) {
@@ -77,8 +101,11 @@ export function ShellTopBarAndDock({
         !document.querySelector('[role="dialog"]:not(.hidden)')
       ) {
         e.preventDefault();
-        topSearchInputRef.current?.focus();
-        topSearchInputRef.current?.select();
+        setSearchMode(true);
+        window.setTimeout(() => {
+          topSearchInputRef.current?.focus();
+          topSearchInputRef.current?.select();
+        }, 0);
       }
     }
     document.addEventListener('click', onDocClick);
@@ -120,112 +147,161 @@ export function ShellTopBarAndDock({
       />
 
       <header className="bs-top">
-        <div className="bs-top-inner" ref={searchWrapRef}>
-          <button
-            type="button"
-            className="bs-mobile-menu"
-            aria-label="Open navigation"
-            onClick={() => {
-              if (window.innerWidth <= 767) {
-                document.body.classList.toggle('bs-mobile-open');
-              } else {
-                toggleShellCollapsed();
-              }
-            }}
-          >
-            <Icon name="menu" />
-          </button>
-
-          <div
-            className={`bs-search${searchOpen ? ' is-open' : ''}`}
-            onClick={() => topSearchInputRef.current?.focus()}
-          >
-            <Icon name="search" className="bs-search-lead-icon" />
-            <input
-              ref={topSearchInputRef}
-              type="search"
-              placeholder="Search Bansify Account"
-              aria-label="Search account settings"
-              value={searchQuery}
-              onChange={(e) => {
-                setSearchQuery(e.target.value);
-                setSearchOpen(Boolean(e.target.value.trim()));
-                setActiveResult(-1);
-              }}
-              onFocus={() => {
-                if (searchQuery.trim()) setSearchOpen(true);
-              }}
-              onKeyDown={(e) => {
-                if (e.key === 'Escape') {
-                  clearSearch(true);
-                } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-                  e.preventDefault();
-                  if (!searchOpen && searchQuery.trim()) setSearchOpen(true);
-                  if (matches.length > 0) {
-                    setActiveResult((prev) =>
-                      prev < 0
-                        ? e.key === 'ArrowDown'
-                          ? 0
-                          : matches.length - 1
-                        : (prev + (e.key === 'ArrowDown' ? 1 : -1) + matches.length) %
-                          matches.length,
-                    );
-                  }
-                } else if (e.key === 'Enter' && matches.length > 0) {
-                  e.preventDefault();
-                  activateSearchMatch(matches[activeResult < 0 ? 0 : activeResult]);
-                }
-              }}
-            />
-            {searchQuery.length > 0 && (
+        <div
+          className={`bs-top-inner${searchMode ? ' is-searching' : ''}`}
+          ref={searchWrapRef}
+        >
+          {searchMode ? (
+            <>
               <button
                 type="button"
-                className="bs-search-close"
-                aria-label="Clear search"
-                title="Clear search"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  clearSearch(false);
-                  topSearchInputRef.current?.focus();
-                }}
+                className="bs-top-icon-btn"
+                aria-label="Close search"
+                title="Back"
+                onClick={() => closeSearchMode(true)}
               >
-                <Icon name="close" />
+                <Icon name="arrow_back" />
               </button>
-            )}
 
-            <div className={`bs-search-results${searchOpen && searchQuery.trim() ? '' : ' hidden'}`}>
-              {searchOpen && searchQuery.trim() && matches.length === 0 ? (
-                <div style={{ padding: '10px 12px', fontSize: 12, color: 'var(--bs-muted)' }}>
-                  No matching settings found.
-                </div>
-              ) : (
-                matches.map((item, idx) => (
+              <div
+                className={`bs-search${searchOpen ? ' is-open' : ''}`}
+                onClick={() => topSearchInputRef.current?.focus()}
+              >
+                <Icon name="search" className="bs-search-lead-icon" />
+                <input
+                  ref={topSearchInputRef}
+                  type="search"
+                  placeholder="Search Bansify Account"
+                  aria-label="Search account settings"
+                  autoFocus
+                  value={searchQuery}
+                  onChange={(e) => {
+                    setSearchQuery(e.target.value);
+                    setSearchOpen(Boolean(e.target.value.trim()));
+                    setActiveResult(-1);
+                  }}
+                  onFocus={() => {
+                    if (searchQuery.trim()) setSearchOpen(true);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Escape') {
+                      closeSearchMode(true);
+                    } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                      e.preventDefault();
+                      if (!searchOpen && searchQuery.trim()) setSearchOpen(true);
+                      if (matches.length > 0) {
+                        setActiveResult((prev) =>
+                          prev < 0
+                            ? e.key === 'ArrowDown'
+                              ? 0
+                              : matches.length - 1
+                            : (prev + (e.key === 'ArrowDown' ? 1 : -1) + matches.length) %
+                              matches.length,
+                        );
+                      }
+                    } else if (e.key === 'Enter' && matches.length > 0) {
+                      e.preventDefault();
+                      activateSearchMatch(matches[activeResult < 0 ? 0 : activeResult]);
+                    }
+                  }}
+                />
+                {searchQuery.length > 0 && (
                   <button
-                    key={`${item.title}-${idx}`}
                     type="button"
-                    className={`bs-search-option${idx === activeResult ? ' is-selected search-active' : ''}`}
-                    onClick={() => activateSearchMatch(item)}
+                    className="bs-search-close"
+                    aria-label="Clear search"
+                    title="Clear search"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      clearSearch(false);
+                      topSearchInputRef.current?.focus();
+                    }}
                   >
-                    <Icon name={item.icon} />
-                    <span>
-                      <span className="bs-search-option-title">{item.title}</span>
-                      <span className="bs-search-option-sub">{item.sub}</span>
-                    </span>
+                    <Icon name="close" />
                   </button>
-                ))
-              )}
-            </div>
-          </div>
+                )}
+              </div>
 
-          <button
-            type="button"
-            className="bs-mobile-avatar"
-            title="Switch or manage Bansify Account"
-            aria-label="Account"
-            onClick={(e) => onOpenAccountSheet(e.currentTarget)}
-          >
-            <AvatarView user={user} className="avatar" />
-          </button>
+              <div className={`bs-search-results${searchOpen && searchQuery.trim() ? '' : ' hidden'}`}>
+                {searchOpen && searchQuery.trim() && matches.length === 0 ? (
+                  <div style={{ padding: '10px 12px', fontSize: 12, color: 'var(--bs-muted)' }}>
+                    No matching settings found.
+                  </div>
+                ) : (
+                  matches.map((item, idx) => (
+                    <button
+                      key={`${item.title}-${idx}`}
+                      type="button"
+                      className={`bs-search-option${idx === activeResult ? ' is-selected search-active' : ''}`}
+                      onClick={() => activateSearchMatch(item)}
+                    >
+                      <Icon name={item.icon} />
+                      <span>
+                        <span className="bs-search-option-title">{item.title}</span>
+                        <span className="bs-search-option-sub">{item.sub}</span>
+                      </span>
+                    </button>
+                  ))
+                )}
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="bs-top-left">
+                <button
+                  type="button"
+                  className="bs-mobile-menu"
+                  aria-label="Open navigation"
+                  onClick={() => {
+                    if (window.innerWidth <= 767) {
+                      document.body.classList.toggle('bs-mobile-open');
+                    } else {
+                      toggleShellCollapsed();
+                    }
+                  }}
+                >
+                  <Icon name="menu" />
+                </button>
+                <span className="bs-top-title">
+                  Bansify <span>Account</span>
+                </span>
+              </div>
+
+              <div className="bs-top-actions">
+                <button
+                  type="button"
+                  className="bs-top-icon-btn"
+                  id="bs-top-search-btn"
+                  aria-label="Search account settings"
+                  title="Search"
+                  onClick={openSearchMode}
+                >
+                  <Icon name="search" />
+                </button>
+
+                <button
+                  type="button"
+                  className="bs-top-icon-btn"
+                  id="bs-top-settings-btn"
+                  aria-label="Settings"
+                  title="Settings"
+                  onClick={() => onOpenDialog({ type: 'settings' })}
+                >
+                  <Icon name="settings" />
+                </button>
+
+                <button
+                  type="button"
+                  className="bs-mobile-avatar"
+                  title="Switch or manage Bansify Account"
+                  aria-label="Account"
+                  onClick={(e) => onOpenAccountSheet(e.currentTarget)}
+                >
+                  <AvatarView user={user} className="avatar" />
+                </button>
+              </div>
+            </>
+          )}
         </div>
       </header>
 
