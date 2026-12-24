@@ -17,7 +17,6 @@ export const SETTINGS_INDEX: SettingSearchItem[] = [
   { title: 'Change your photo', sub: 'Profile & photo · Profile', keywords: 'avatar picture image crop profile', icon: 'photo_camera', section: 'personal', shellTab: 'personal', dialog: 'photo' },
   { title: 'Date of birth', sub: 'Profile & photo · Optional details', keywords: 'birthday dob age birth date', icon: 'cake', section: 'personal', shellTab: 'personal', dialog: 'dob' },
   { title: 'Gender', sub: 'Profile & photo · Optional details', keywords: 'optional male female', icon: 'diversity_3', section: 'personal', shellTab: 'personal', dialog: 'gender' },
-  { title: 'Phone number', sub: 'Contact info · Sign-in identifier', keywords: 'mobile telephone number sms', icon: 'call', section: 'personal', shellTab: 'contact', dialog: 'phone' },
   { title: 'Recovery email', sub: 'Contact info · Account recovery', keywords: 'backup email address verify recovery', icon: 'mark_email_read', section: 'personal', shellTab: 'contact', dialog: 'recovery' },
   { title: 'Account email address', sub: 'Contact info · Fixed identifier', keywords: 'bansify gothwad email username mailbox address', icon: 'alternate_email', section: 'personal', shellTab: 'contact', target: 'pi-email' },
   { title: 'Add or change password', sub: 'Security · Sign-in methods', keywords: 'password reset update login', icon: 'password', section: 'security', shellTab: 'security', dialog: 'password' },

@@ -3,9 +3,9 @@
    ============================================================================= */
 
 body.page-signin .auth-container-modern {
-  --font: 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-display: 'Space Grotesk', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --mono: 'Source Code Pro', ui-monospace, 'SF Mono', Menlo, monospace;
+  --font: 'Space Grotesk', sans-serif;
+  --font-display: 'Space Grotesk', sans-serif;
+  --mono: 'Space Grotesk', sans-serif;
 }
 
 body.page-signin .auth-recovery-action {
@@ -13,13 +13,17 @@ body.page-signin .auth-recovery-action {
   text-align: left; padding-left: 4px;
 }
 
+body.page-signin .btn-forgot-action { gap: 6px; }
+body.page-signin .btn-forgot-action .forgot-chevron { transition: transform 0.16s ease; }
+body.page-signin .btn-forgot-action[aria-expanded="true"] .forgot-chevron { transform: rotate(180deg); }
+
 body.page-signin #signin-btn { display: flex; margin-top: 0; }
 
 body.page-signin .add-account-context {
   display: grid; gap: 4px; margin: 0 0 18px; padding: 14px 16px;
   border: 1px solid var(--accent-border, var(--border)); border-radius: 14px;
   background: var(--accent-soft, var(--surface-container)); color: var(--text);
-  font-size: 13px; line-height: 1.5;
+  font-family: var(--font); font-size: 13px; line-height: 1.5; text-align: left;
 }
 body.page-signin .add-account-context strong { color: var(--accent); font-size: 14px; }
 body.page-signin .add-account-context span { color: var(--text-muted); }

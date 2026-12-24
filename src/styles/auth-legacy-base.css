@@ -41,9 +41,9 @@ body.auth-legacy-page {
   --radius-lg: 24px;
   --shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
 
-  --font: 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-display: 'Space Grotesk', system-ui, -apple-system, sans-serif;
-  --mono: 'Source Code Pro', ui-monospace, 'SF Mono', Menlo, monospace;
+  --font: 'Space Grotesk', sans-serif;
+  --font-display: 'Space Grotesk', sans-serif;
+  --mono: 'Space Grotesk', sans-serif;
 
   font-family: var(--font);
   background: var(--bg);

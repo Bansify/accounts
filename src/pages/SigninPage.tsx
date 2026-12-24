@@ -12,13 +12,13 @@ import { AccountChooser } from './auth/AccountChooser.tsx';
 import { ForgotPasswordView } from './auth/ForgotPasswordView.tsx';
 import { ResetPasswordView } from './auth/ResetPasswordView.tsx';
 
-export type SigninMode = 'signin' | 'forgot' | 'reset' | 'chooser';
+export type SigninMode = 'signin' | 'reset' | 'chooser';
 
 export function validateIdentifier(raw: string): {
   ok: boolean;
   error?: string;
   isThirdParty?: boolean;
-  type?: 'phone' | 'email' | 'username';
+  type?: 'email' | 'username';
   identifier?: string;
   display?: string;
 } {
@@ -26,16 +26,12 @@ export function validateIdentifier(raw: string): {
   if (!trimmed) {
     return {
       ok: false,
-      error: 'Please enter your username, email or phone number.',
+      error: 'Please enter your email or username.',
       isThirdParty: false,
     };
   }
 
   const appDomain = (BANSIFY_CONFIG.APP_DOMAIN || 'bansify.com').toLowerCase();
-  const digitsOnly = trimmed.replace(/[\s\-()]/g, '');
-  if (/^(\+)?[0-9]{7,15}$/.test(digitsOnly)) {
-    return { ok: true, type: 'phone', identifier: trimmed, display: trimmed };
-  }
 
   if (trimmed.includes('@')) {
     const lower = trimmed.toLowerCase();
@@ -75,10 +71,12 @@ export function SigninPage() {
   const [resetToken, setResetToken] = useState<string | null>(() =>
     extractResetToken(routerLocation.search, routerLocation.hash),
   );
-  const [mode, setMode] = useState<SigninMode>(() => {
-    if (extractResetToken(routerLocation.search, routerLocation.hash)) return 'reset';
-    return new URLSearchParams(routerLocation.search).get('forgot') === '1' ? 'forgot' : 'signin';
-  });
+  const [mode, setMode] = useState<SigninMode>(() =>
+    extractResetToken(routerLocation.search, routerLocation.hash) ? 'reset' : 'signin',
+  );
+  const [forgotOpen, setForgotOpen] = useState(
+    () => new URLSearchParams(routerLocation.search).get('forgot') === '1',
+  );
   const [chooserState, setChooserState] = useState<AccountsState | null>(null);
 
   const [identifier, setIdentifier] = useState('');
@@ -88,8 +86,10 @@ export function SigninPage() {
   const [fieldError, setFieldError] = useState('');
   const [alertError, setAlertError] = useState('');
   const [busyLabel, setBusyLabel] = useState<string | null>(null);
+  const [forgotBusy, setForgotBusy] = useState(false);
 
   const identifierRef = useRef<HTMLInputElement>(null);
+  const forgotSubmitRef = useRef<(() => Promise<void>) | null>(null);
   const inFlightRef = useRef(false);
   const generationRef = useRef(0);
 
@@ -118,7 +118,6 @@ export function SigninPage() {
   }, [routerLocation.pathname, routerLocation.search, routerLocation.hash]);
 
   const subtitle = (() => {
-    if (mode === 'forgot') return 'Reset your password to regain access to your account.';
     if (mode === 'reset') return 'Your reset link is verified. Choose a new password below.';
     if (mode === 'signin') return addMode ? 'Add another Bansify Account on this device.' : "India's Account - one identity for all Bansify apps.";
     if (mode === 'chooser') {
@@ -148,6 +147,10 @@ export function SigninPage() {
 
   async function handleFormSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (forgotOpen) {
+      await forgotSubmitRef.current?.();
+      return;
+    }
     if (inFlightRef.current) return;
     setAlertError('');
     setFieldError('');
@@ -155,7 +158,7 @@ export function SigninPage() {
     const parsed = validateIdentifier(identifier);
     if (!parsed.ok || !parsed.identifier) {
       setFieldError(parsed.isThirdParty ? parsed.error || '' : '');
-      setAlertError(parsed.isThirdParty ? '' : parsed.error || 'Enter your email, phone or username.');
+      setAlertError(parsed.isThirdParty ? '' : parsed.error || 'Enter your email or username.');
       identifierRef.current?.focus();
       return;
     }
@@ -201,12 +204,27 @@ export function SigninPage() {
 
   return (
     <AuthLayout
-      title={addMode && mode === 'signin' ? 'Add another account' : mode === 'forgot' || mode === 'reset' ? 'Password recovery' : 'Bansify Accounts'}
+      title={addMode && mode === 'signin' ? 'Add another account' : mode === 'reset' ? 'Password recovery' : 'Bansify Accounts'}
       activeTab="signin"
       hideTabs={mode !== 'signin'}
       subtitle={subtitle}
       bodyClasses={['page-signin']}
       pageTitle="Bansify Account"
+      headerBack={
+        addMode && mode === 'signin'
+          ? {
+              label: 'Back to account',
+              onClick: () => {
+                const ref = document.referrer;
+                if (ref && ref.startsWith(window.location.origin) && window.history.length > 1) {
+                  window.history.back();
+                } else {
+                  window.location.href = '/me';
+                }
+              },
+            }
+          : undefined
+      }
     >
       {mode === 'chooser' && chooserState && (
         <AccountChooser
@@ -243,7 +261,7 @@ export function SigninPage() {
 
             <div className="auth-field-group">
               <label className="auth-field-label" htmlFor="identifier">
-                Email, Phone or Username
+                Email or Username
               </label>
               <div className={`btn-field-box${fieldError ? ' box-error' : ''}`} id="identifier-box">
                 <input
@@ -256,6 +274,8 @@ export function SigninPage() {
                   required
                   autoFocus
                   value={identifier}
+                  onFocus={() => { if (forgotOpen) setForgotOpen(false); }}
+                  onClick={() => { if (forgotOpen) setForgotOpen(false); }}
                   onChange={(e) => handleIdentifierChange(e.target.value)}
                 />
               </div>
@@ -273,6 +293,8 @@ export function SigninPage() {
                   autoComplete="current-password"
                   required
                   value={password}
+                  onFocus={() => { if (forgotOpen) setForgotOpen(false); }}
+                  onClick={() => { if (forgotOpen) setForgotOpen(false); }}
                   onChange={(e) => setPassword(e.target.value)}
                 />
                 <button
@@ -284,21 +306,62 @@ export function SigninPage() {
                   {showPassword ? '🙈' : '👁️'}
                 </button>
               </div>
-              <div className="auth-recovery-action">
-                <button type="button" className="auth-inline-text-btn btn-forgot-action" data-goto="forgot" onClick={() => setMode('forgot')}>
-                  <span>Forgot password?</span>
-                </button>
-              </div>
             </div>
+
+            <div className="auth-recovery-action">
+              <button
+                type="button"
+                className="auth-inline-text-btn btn-forgot-action"
+                id="signin-forgot-toggle"
+                aria-expanded={forgotOpen ? 'true' : 'false'}
+                aria-controls="signin-forgot-details"
+                onClick={() => setForgotOpen((prev) => !prev)}
+              >
+                <span>Forgot password?</span>
+                <svg
+                  className="forgot-chevron"
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  aria-hidden="true"
+                >
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
+              </button>
+            </div>
+
+            <ForgotPasswordView
+              open={forgotOpen}
+              initialIdentifier={identifier}
+              submitRef={forgotSubmitRef}
+              onBusyChange={setForgotBusy}
+            />
 
             <button
               type="submit"
               className="btn btn-primary btn-block btn-lg auth-btn-outside"
               id="signin-btn"
-              disabled={Boolean(busyLabel)}
-              aria-busy={busyLabel ? 'true' : undefined}
+              disabled={Boolean(busyLabel) || forgotBusy}
+              aria-busy={busyLabel || forgotBusy ? 'true' : undefined}
             >
-              {busyLabel ? <><span className="spinner" /> {busyLabel}</> : <span>{addMode ? 'Add account' : 'Sign In'}</span>}
+              {forgotOpen ? (
+                forgotBusy ? (
+                  <>
+                    <span className="spinner" /> Sending...
+                  </>
+                ) : (
+                  <span>Send reset link</span>
+                )
+              ) : busyLabel ? (
+                <>
+                  <span className="spinner" /> {busyLabel}
+                </>
+              ) : (
+                <span>{addMode ? 'Add account' : 'Sign In'}</span>
+              )}
             </button>
 
             <GoogleButton
@@ -307,10 +370,6 @@ export function SigninPage() {
             />
           </form>
         </section>
-      )}
-
-      {mode === 'forgot' && (
-        <ForgotPasswordView onBackToSignin={() => setMode('signin')} initialIdentifier={identifier} />
       )}
 
       {mode === 'reset' && resetToken && <ResetPasswordView resetToken={resetToken} />}

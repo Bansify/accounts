@@ -9,7 +9,6 @@ import { ACCOUNT_SLOTS, type D1Database, type Env, type ResponseWrapper } from '
 import {
   apiError,
   GENDER_VALUES,
-  identifierLooksLikePhone,
   isValidEmail,
   isValidNewUsername,
   json,
@@ -68,15 +67,11 @@ export async function handleAuthEntryRoute(
       raw = String(body.identifier || raw || '').trim();
     }
     if (!raw) {
-      return withCors(apiError('Please enter your username, email or phone number.', 400));
+      return withCors(apiError('Please enter your email or username.', 400));
     }
 
     const appDomain = (env.APP_DOMAIN || 'bansify.com').toLowerCase();
-    if (
-      !identifierLooksLikePhone(raw) &&
-      raw.includes('@') &&
-      !raw.toLowerCase().endsWith(`@${appDomain}`)
-    ) {
+    if (raw.includes('@') && !raw.toLowerCase().endsWith(`@${appDomain}`)) {
       return withCors(
         json(
           { exists: false, error: `Only @${appDomain} suffix is allowed.`, isThirdParty: true },
@@ -87,11 +82,12 @@ export async function handleAuthEntryRoute(
 
     const found = await lookupAccount(db, raw);
     if (!found.exists) {
-      const msg =
-        found.kind === 'phone'
-          ? "This phone number isn't registered with Bansify Accounts."
-          : "This username doesn't exist. Check the spelling, or create a new account.";
-      return withCors(json({ exists: false, error: msg }));
+      return withCors(
+        json({
+          exists: false,
+          error: "This username doesn't exist. Check the spelling, or create a new account.",
+        }),
+      );
     }
     return withCors(json({ exists: true, kind: found.kind }));
   }
@@ -104,7 +100,6 @@ export async function handleAuthEntryRoute(
     const username = String(body.username || '').toLowerCase().trim();
     const password = String(body.password || '');
     const recoveryEmail = String(body.recovery_email || '').toLowerCase().trim();
-    const phoneNumber = String(body.phone_number || '').trim();
     const dobRaw = String(body.date_of_birth || '').trim();
     const gender = String(body.gender || '').trim();
     const remember = body.remember !== false;
@@ -174,9 +169,9 @@ export async function handleAuthEntryRoute(
         db
           .prepare(
             `INSERT INTO profiles (
-               id, username, first_name, last_name, recovery_email, phone_number,
+               id, username, first_name, last_name, recovery_email,
                date_of_birth, gender, created_at, updated_at
-             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
           )
           .bind(
             userId,
@@ -184,7 +179,6 @@ export async function handleAuthEntryRoute(
             firstName,
             lastName,
             recoveryEmail,
-            phoneNumber || null,
             dobRaw || null,
             gender || null,
             nowIso,

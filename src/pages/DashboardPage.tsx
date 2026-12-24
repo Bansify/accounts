@@ -438,7 +438,7 @@ export function DashboardPage() {
       )}
 
       {dialog &&
-        ['name', 'dob', 'gender', 'phone', 'recovery', 'disconnect-app'].includes(dialog.type) && (
+        ['name', 'dob', 'gender', 'recovery', 'disconnect-app'].includes(dialog.type) && (
           <ProfileDialogs
             dialog={dialog}
             user={user}

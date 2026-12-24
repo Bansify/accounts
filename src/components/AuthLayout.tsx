@@ -17,6 +17,7 @@ interface AuthLayoutProps {
   bodyClasses?: string[];
   htmlClasses?: string[];
   pageTitle?: string;
+  headerBack?: { label?: string; onClick: () => void };
   children: ReactNode;
 }
 
@@ -33,6 +34,7 @@ export function AuthLayout({
   bodyClasses = [],
   htmlClasses = [],
   pageTitle = 'Bansify Account',
+  headerBack,
   children,
 }: AuthLayoutProps) {
   const location = useLocation();
@@ -63,6 +65,29 @@ export function AuthLayout({
         <div className="auth-wrap">
           <div className="auth-container-modern" style={containerStyle}>
             <div className="auth-header-card">
+              {headerBack && (
+                <button
+                  type="button"
+                  className="auth-header-back"
+                  aria-label={headerBack.label || 'Go back'}
+                  onClick={headerBack.onClick}
+                >
+                  <svg
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M19 12H5" />
+                    <path d="m12 19-7-7 7-7" />
+                  </svg>
+                </button>
+              )}
               <div className="auth-logo-box">
                 <img
                   src="/icon-192-maskable.png"

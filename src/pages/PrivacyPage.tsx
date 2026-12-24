@@ -91,7 +91,7 @@ export function PrivacyPage() {
             <h3 className="legal-card-title">Account Security Data</h3>
             <p className="legal-card-desc">
               Salted cryptographic password hashes when a password is added (we never store
-              plain-text passwords), optional recovery email, and phone number. Google-only signup
+              plain-text passwords) and optional recovery email. Google-only signup
               does not create a password.
             </p>
           </div>
@@ -160,7 +160,7 @@ export function PrivacyPage() {
           </li>
           <li>
             <strong>Account recovery:</strong> Helping you securely reset your password via your
-            verified recovery email or phone number if you forget it.
+            verified recovery email if you forget it.
           </li>
           <li>
             <strong>OAuth 2.0 Identity Provider:</strong> Providing trusted consent flows so

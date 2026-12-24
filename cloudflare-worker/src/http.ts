@@ -89,11 +89,6 @@ export function isValidEmail(email: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
 
-export function identifierLooksLikePhone(raw: string): boolean {
-  const digitsOnly = raw.replace(/[\s\-()]/g, '');
-  return /^(\+)?[0-9]{7,15}$/.test(digitsOnly);
-}
-
 export function usernameFromIdentifier(raw: string): string {
   const lower = raw.toLowerCase().trim();
   return lower.includes('@') ? (lower.split('@')[0] || '') : lower;

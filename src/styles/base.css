@@ -18,6 +18,8 @@ body {
   transition: background 0.2s ease, color 0.2s ease;
 }
 
+button, input, select, textarea { font-family: inherit; }
+
 a { color: var(--accent); text-decoration: none; }
 a:hover { color: var(--accent-hover); text-decoration: underline; }
 

@@ -7,7 +7,7 @@ import { toast } from '../../lib/common.ts';
 import { captureView } from '../../lib/viewContext.ts';
 import { DialogField } from './DialogField.tsx';
 import { ModalFrame } from './ModalFrame.tsx';
-import { DisconnectAppDialog, PhoneDialog, RecoveryDialog } from './ProfileSecurityDialogs.tsx';
+import { DisconnectAppDialog, RecoveryDialog } from './ProfileSecurityDialogs.tsx';
 import type { DialogKind } from './shellConfig.ts';
 
 interface ProfileDialogsProps {
@@ -32,8 +32,6 @@ export function ProfileDialogs({
       return <DobDialog user={user} onClose={onClose} onUserUpdated={onUserUpdated} onDataChanged={onDataChanged} />;
     case 'gender':
       return <GenderDialog user={user} onClose={onClose} onUserUpdated={onUserUpdated} onDataChanged={onDataChanged} />;
-    case 'phone':
-      return <PhoneDialog user={user} onClose={onClose} onUserUpdated={onUserUpdated} onDataChanged={onDataChanged} />;
     case 'recovery':
       return <RecoveryDialog user={user} onClose={onClose} onUserUpdated={onUserUpdated} onDataChanged={onDataChanged} />;
     case 'disconnect-app':

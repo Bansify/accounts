@@ -84,7 +84,7 @@ export function TermsPage() {
           </li>
           <li>
             <strong>Accurate Information:</strong> You agree to provide accurate information and
-            maintain an up-to-date recovery email or phone number to ensure you do not lose account
+            maintain an up-to-date recovery email to ensure you do not lose account
             access.
           </li>
           <li>

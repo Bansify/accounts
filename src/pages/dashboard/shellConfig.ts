@@ -52,7 +52,7 @@ export const SHELL_SECTIONS: ShellSectionDef[] = [
     parent: 'personal',
     label: 'Contact info',
     icon: 'alternate_email',
-    sub: 'Account email address, phone number and recovery email',
+    sub: 'Account email address and recovery email',
   },
   {
     id: 'security',
@@ -141,7 +141,6 @@ export type DialogKind =
   | { type: 'name' }
   | { type: 'dob' }
   | { type: 'gender' }
-  | { type: 'phone' }
   | { type: 'recovery' }
   | { type: 'photo' }
   | { type: 'password' }

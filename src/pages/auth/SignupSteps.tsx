@@ -27,8 +27,6 @@ interface SignupStepsProps {
   onToggleShowPassword: () => void;
   recoveryEmail: string;
   onRecoveryEmailChange: (v: string) => void;
-  phoneNumber: string;
-  onPhoneNumberChange: (v: string) => void;
   onRequestNext: () => void;
   onGoToStep: (next: 0 | 1 | 2) => void;
   refs: {
@@ -67,8 +65,6 @@ export function SignupSteps({
   onToggleShowPassword,
   recoveryEmail,
   onRecoveryEmailChange,
-  phoneNumber,
-  onPhoneNumberChange,
   onRequestNext,
   onGoToStep,
   refs,
@@ -280,22 +276,6 @@ export function SignupSteps({
           </div>
           <div className="hint" style={{ marginTop: 6 }}>
             Password reset link will be sent to this email.
-          </div>
-        </div>
-
-        <div className="auth-field-group">
-          <label className="auth-field-label" htmlFor="phone_number">
-            Phone number (optional)
-          </label>
-          <div className="btn-field-box">
-            <input
-              className="input"
-              id="phone_number"
-              type="tel"
-              placeholder="+91 9876543210"
-              value={phoneNumber}
-              onChange={(e) => onPhoneNumberChange(e.target.value)}
-            />
           </div>
         </div>
       </div>

@@ -38,7 +38,6 @@ export function SignupPage() {
   const [showPassword, setShowPassword] = useState(false);
 
   const [recoveryEmail, setRecoveryEmail] = useState('');
-  const [phoneNumber, setPhoneNumber] = useState('');
 
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -187,7 +186,6 @@ export function SignupPage() {
     if (uName.includes('@')) uName = uName.split('@')[0];
     const bday = readBirthDateParts(birthDay, birthMonth, birthYear);
     const recEmail = recoveryEmail.trim();
-    const phone = phoneNumber.trim();
 
     if (!fName || !lName) {
       showFormError('First and last name are required.', 0, !fName ? 'first_name' : 'last_name');
@@ -225,7 +223,6 @@ export function SignupPage() {
         password,
         ...(bday.value ? { date_of_birth: bday.value } : {}),
         recovery_email: recEmail,
-        phone_number: phone || null,
         remember: true,
         add: addMode,
       });
@@ -304,8 +301,6 @@ export function SignupPage() {
           onToggleShowPassword={() => setShowPassword((v) => !v)}
           recoveryEmail={recoveryEmail}
           onRecoveryEmailChange={setRecoveryEmail}
-          phoneNumber={phoneNumber}
-          onPhoneNumberChange={setPhoneNumber}
           onRequestNext={() => formRef.current?.requestSubmit()}
           onGoToStep={(next) => goToStep(next)}
           refs={{

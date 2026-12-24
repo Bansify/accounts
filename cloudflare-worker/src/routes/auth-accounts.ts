@@ -91,6 +91,7 @@ export async function handleAuthAccountsRoute(
       return withCors(json({ error: 'email_unavailable', message: 'Password recovery email is not configured. Please contact support.' }, 503));
     }
     const body = await readJson(request);
+    const rawRecoveryEmail = String(body.recovery_email || '').trim().toLowerCase();
     const identifier = String(body.identifier || body.username || '').trim();
     const genericOk = () =>
       withCors(
@@ -100,47 +101,96 @@ export async function handleAuthAccountsRoute(
         }),
       );
 
-    if (!identifier) return genericOk();
-    if (identifier.includes('@')) {
-      const domain = identifier.slice(identifier.lastIndexOf('@') + 1).toLowerCase();
-      if (domain !== (env.APP_DOMAIN || 'bansify.com').toLowerCase()) return genericOk();
+    const appDomain = (env.APP_DOMAIN || 'bansify.com').toLowerCase();
+    const lookupRecoveryEmail =
+      rawRecoveryEmail ||
+      (identifier.includes('@') && identifier.slice(identifier.lastIndexOf('@') + 1).toLowerCase() !== appDomain
+        ? identifier.toLowerCase()
+        : '');
+
+    let eligibleProfiles: Array<{ id: string; username: string; recovery_email: string }> = [];
+
+    if (lookupRecoveryEmail) {
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(lookupRecoveryEmail)) return genericOk();
+      const rows = await db
+        .prepare(
+          `SELECT p.id, p.username, p.recovery_email
+             FROM users u
+             JOIN profiles p ON p.id = u.id
+            WHERE LOWER(p.recovery_email) = ?
+              AND p.recovery_email_verified = 1
+              AND p.recovery_email IS NOT NULL
+              AND u.password_hash NOT LIKE '!no-password:%'`,
+        )
+        .bind(lookupRecoveryEmail)
+        .all();
+      eligibleProfiles = (rows.results || []).map((row) => ({
+        id: String(row.id),
+        username: String(row.username),
+        recovery_email: String(row.recovery_email),
+      }));
+    } else {
+      if (!identifier) return genericOk();
+      const account = await lookupAccount(db, identifier);
+      if (!account.exists) return genericOk();
+      const eligible = await db
+        .prepare(
+          `SELECT p.id, p.username, p.recovery_email
+             FROM users u
+             JOIN profiles p ON p.id = u.id
+            WHERE u.id = ?
+              AND u.password_hash NOT LIKE '!no-password:%'
+              AND p.recovery_email_verified = 1
+              AND p.recovery_email IS NOT NULL
+            LIMIT 1`,
+        )
+        .bind(account.userId)
+        .first();
+      if (eligible?.recovery_email) {
+        eligibleProfiles = [
+          {
+            id: String(eligible.id),
+            username: String(eligible.username),
+            recovery_email: String(eligible.recovery_email),
+          },
+        ];
+      }
     }
-    const account = await lookupAccount(db, identifier);
-    if (!account.exists) return genericOk();
-    const profile = await db
-      .prepare('SELECT id, username, first_name, recovery_email FROM profiles WHERE id = ? LIMIT 1')
-      .bind(account.userId)
-      .first();
-    if (!profile?.recovery_email) return genericOk();
-    const eligible = await db.prepare(`SELECT u.id FROM users u JOIN profiles p ON p.id = u.id
-      WHERE u.id = ? AND u.password_hash NOT LIKE '!no-password:%'
-        AND p.recovery_email_verified = 1 AND p.recovery_email IS NOT NULL`).bind(profile.id).first();
-    if (!eligible) return genericOk();
 
-    const rawReset = randomToken();
-    const tokenHash = await sha256Hex(rawReset);
-    const nowIso = new Date().toISOString();
-    const expiresAt = new Date(Date.now() + RESET_TOKEN_TTL_MS).toISOString();
-
-    await db
-      .prepare(
-        `INSERT INTO password_reset_tokens (token_hash, user_id, expires_at, used, created_at)
-         VALUES (?, ?, ?, 0, ?)`,
-      )
-      .bind(tokenHash, profile.id, expiresAt, nowIso)
-      .run();
+    if (eligibleProfiles.length === 0) return genericOk();
 
     const hubBase = (env.AUTH_HUB_URL || `https://accounts.${env.APP_DOMAIN}`).replace(/\/+$/, '');
-    const resetLink = `${hubBase}/signin/#type=recovery&access_token=${encodeURIComponent(rawReset)}`;
-    const sent = await sendResetEmail(env, String(profile.recovery_email), resetLink);
+    const nowIso = new Date().toISOString();
+    const expiresAt = new Date(Date.now() + RESET_TOKEN_TTL_MS).toISOString();
+    let devResetLink: string | undefined;
+    let devResetToken: string | undefined;
+
+    for (const profile of eligibleProfiles) {
+      const rawReset = randomToken();
+      const tokenHash = await sha256Hex(rawReset);
+      await db
+        .prepare(
+          `INSERT INTO password_reset_tokens (token_hash, user_id, expires_at, used, created_at)
+           VALUES (?, ?, ?, 0, ?)`,
+        )
+        .bind(tokenHash, profile.id, expiresAt, nowIso)
+        .run();
+
+      const resetLink = `${hubBase}/signin/#type=recovery&access_token=${encodeURIComponent(rawReset)}`;
+      const sent = await sendResetEmail(env, profile.recovery_email, resetLink);
+      if (env.DEV_MODE === 'true' && !sent && !devResetLink) {
+        devResetLink = resetLink;
+        devResetToken = rawReset;
+      }
+    }
 
     const responsePayload: Record<string, any> = {
       ok: true,
       message: 'If that account exists and email delivery is available, you will receive a reset link.',
     };
-    if (env.DEV_MODE === 'true' && !sent) {
-      responsePayload.dev_reset_link = resetLink;
-      responsePayload.dev_reset_token = rawReset;
+    if (devResetLink && devResetToken) {
+      responsePayload.dev_reset_link = devResetLink;
+      responsePayload.dev_reset_token = devResetToken;
     }
     return withCors(json(responsePayload));
   }

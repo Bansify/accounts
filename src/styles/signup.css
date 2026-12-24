@@ -3,9 +3,9 @@
    ============================================================================= */
 
 body.page-signup .auth-container-modern {
-  --font: 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-display: 'Space Grotesk', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --mono: 'Source Code Pro', ui-monospace, 'SF Mono', Menlo, monospace;
+  --font: 'Space Grotesk', sans-serif;
+  --font-display: 'Space Grotesk', sans-serif;
+  --mono: 'Space Grotesk', sans-serif;
 }
 
 body.page-signup #signup-form .auth-btn-outside { display: flex; margin-top: 0; }

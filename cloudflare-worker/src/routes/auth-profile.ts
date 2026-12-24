@@ -62,20 +62,6 @@ export async function handleAuthProfileRoute(
     if (typeof body.recovery_email === 'string') {
       return withCors(json({ error: 'verification_required', message: 'Use the verified recovery-email change flow. Your current recovery email has not changed.' }, 400), rotated);
     }
-    if (typeof body.phone_number === 'string') {
-      if (!session.authUser.sessionId) return withCors(apiError('Please sign in again', 401), rotated);
-      const password = String(body.current_password || '');
-      const account = await db.prepare('SELECT password_hash FROM users WHERE id = ?')
-        .bind(session.authUser.id).first();
-      if (!account || !(await confirmAccountCredential(request, db, env, session.authUser.id, session.authUser.sessionId, password, account.password_hash))) {
-        return withCors(apiError('Verify your identity to change your phone number', 400), rotated);
-      }
-      actionGate = { sql: `EXISTS (SELECT 1 FROM users u JOIN user_sessions s ON s.user_id = u.id
-        WHERE u.id = ? AND u.password_hash = ? AND s.id = ?)`,
-        bindings: [session.authUser.id, account.password_hash, session.authUser.sessionId] };
-      sets.push('phone_number = ?');
-      values.push(body.phone_number.trim() || null);
-    }
     if (typeof body.avatar_url === 'string') {
       sets.push('avatar_url = ?');
       values.push(body.avatar_url.trim() || null);

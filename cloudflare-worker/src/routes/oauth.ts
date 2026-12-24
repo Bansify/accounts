@@ -134,9 +134,6 @@ export async function handleOAuthRoute(
       };
     }
     if (firstPartyAllowed(ctx.client) && scopes.includes('account.read')) {
-      info.phone_number = profile.phone_number || null;
-      // No verified-phone ledger exists; presence is never reported as verification.
-      info.phone_number_verified = false;
       info.recovery_email = profile.recovery_email || null;
       info.recovery_email_verified = !!profile.recovery_email_verified;
       info.date_of_birth = profile.date_of_birth || null;

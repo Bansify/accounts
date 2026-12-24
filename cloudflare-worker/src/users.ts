@@ -5,7 +5,7 @@
  */
 
 import type { D1Database, Env } from './types.ts';
-import { identifierLooksLikePhone, usernameFromIdentifier } from './http.ts';
+import { usernameFromIdentifier } from './http.ts';
 
 export function resolveAvatarUrl(rawUrl: string | null | undefined, env: Env): string | null {
   if (!rawUrl) return null;
@@ -26,7 +26,6 @@ export function presentUser(profile: Record<string, any> | null | undefined, env
     first_name: profile.first_name || '',
     last_name: profile.last_name || '',
     recovery_email: profile.recovery_email || '',
-    phone_number: profile.phone_number || '',
     password_changed_at: profile.password_changed_at || null,
     recovery_email_verified: profile.recovery_email_verified == null
       ? null : profile.recovery_email_verified === 1 || profile.recovery_email_verified === true,
@@ -58,48 +57,10 @@ export async function lookupAccount(
   userId: string;
   username: string;
   passwordHash: string;
-  kind: 'phone' | 'username';
+  kind: 'username';
 }> {
   const trimmed = String(rawIdentifier || '').trim();
   if (!trimmed) return { exists: false, userId: '', username: '', passwordHash: '', kind: 'username' };
-
-  if (identifierLooksLikePhone(trimmed)) {
-    const cleanDigits = trimmed.replace(/[\s\-()]/g, '').replace(/^\+/, '');
-    let row = await db
-      .prepare(
-        `SELECT u.id, u.username, u.password_hash
-           FROM profiles p
-           JOIN users u ON u.id = p.id
-          WHERE p.phone_number = ?
-          LIMIT 1`,
-      )
-      .bind(trimmed)
-      .first();
-
-    if (!row && cleanDigits) {
-      row = await db
-        .prepare(
-          `SELECT u.id, u.username, u.password_hash
-             FROM profiles p
-             JOIN users u ON u.id = p.id
-            WHERE REPLACE(REPLACE(REPLACE(REPLACE(p.phone_number, ' ', ''), '-', ''), '(', ''), ')', '') LIKE ?
-            LIMIT 1`,
-        )
-        .bind(`%${cleanDigits}`)
-        .first();
-    }
-
-    if (row?.username) {
-      return {
-        exists: true,
-        userId: String(row.id),
-        username: String(row.username),
-        passwordHash: String(row.password_hash),
-        kind: 'phone',
-      };
-    }
-    return { exists: false, userId: '', username: '', passwordHash: '', kind: 'phone' };
-  }
 
   const username = usernameFromIdentifier(trimmed);
   if (!username) return { exists: false, userId: '', username: '', passwordHash: '', kind: 'username' };

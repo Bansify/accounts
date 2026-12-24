@@ -55,10 +55,10 @@ body.dark {
 html[data-theme='dark'] body.bs-shell-on,
 html[data-theme='light'] body.bs-shell-on,
 body.bs-shell-on {
-  --font: 'Instrument Sans', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-  --font-sans: 'Instrument Sans', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-  --font-display: 'Space Grotesk', 'Plus Jakarta Sans', system-ui, sans-serif;
-  --mono: 'Source Code Pro', 'Roboto Mono', ui-monospace, monospace;
+  --font: 'Space Grotesk', sans-serif;
+  --font-sans: 'Space Grotesk', sans-serif;
+  --font-display: 'Space Grotesk', sans-serif;
+  --mono: 'Space Grotesk', sans-serif;
   --bg: var(--bs-canvas);
   --surface: var(--bs-card);
   --bg-panel: var(--bs-pill);

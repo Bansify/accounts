@@ -231,9 +231,7 @@ body.bs-shell-on .device-icon::before {
   -webkit-mask: var(--scallop-svg) no-repeat center / contain;
   mask: var(--scallop-svg) no-repeat center / contain; z-index: -1;
 }
-body.bs-shell-on .setting-row[data-dialog='phone'] .setting-icon,
 body.bs-shell-on .setting-row[data-dialog='name'] .setting-icon { color: var(--on-card-blue) !important; }
-body.bs-shell-on .setting-row[data-dialog='phone'] .setting-icon::before,
 body.bs-shell-on .setting-row[data-dialog='name'] .setting-icon::before { background-color: var(--card-blue); }
 body.bs-shell-on .setting-row[data-dialog='recovery'] .setting-icon,
 body.bs-shell-on .device-icon { color: var(--on-card-peach) !important; }
@@ -263,7 +261,6 @@ body.bs-shell-on .setting-value,
 body.bs-shell-on .activity-detail,
 body.bs-shell-on .device-meta { font-size: 13px !important; color: var(--bs-muted) !important; line-height: 18px !important; margin-top: 3px !important; }
 body.bs-shell-on #pi-email,
-body.bs-shell-on #pi-phone,
 body.bs-shell-on #pi-recovery {
   font-family: var(--mono) !important; font-size: 12.5px !important; font-weight: 500 !important;
   color: var(--bs-ink) !important; font-variant-numeric: tabular-nums;

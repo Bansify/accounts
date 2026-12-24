@@ -11,7 +11,7 @@ import {
   type Env,
   type ResponseWrapper,
 } from '../types.ts';
-import { apiError, identifierLooksLikePhone, json, readJson } from '../http.ts';
+import { apiError, json, readJson } from '../http.ts';
 import {
   sha256Hex,
   verifyPassword,
@@ -52,25 +52,19 @@ export async function handleAuthSessionRoute(
 
     if (password.length > 128 || rawIdentifier.length > 254) return withCors(apiError('Sign-in input is too long', 400));
     if (!rawIdentifier || !password) {
-      return withCors(apiError('Username, email or phone and password are required'));
+      return withCors(apiError('Email or username and password are required'));
     }
 
     const appDomain = (env.APP_DOMAIN || 'bansify.com').toLowerCase();
-    if (
-      !identifierLooksLikePhone(rawIdentifier) &&
-      rawIdentifier.includes('@') &&
-      !rawIdentifier.toLowerCase().endsWith(`@${appDomain}`)
-    ) {
+    if (rawIdentifier.includes('@') && !rawIdentifier.toLowerCase().endsWith(`@${appDomain}`)) {
       return withCors(apiError(`Only @${appDomain} suffix is allowed.`, 400));
     }
 
     const found = await lookupAccount(db, rawIdentifier);
     if (!found.exists) {
-      const msg =
-        found.kind === 'phone'
-          ? "This phone number isn't registered with Bansify Accounts."
-          : "This username doesn't exist. Check the spelling, or create a new account.";
-      return withCors(apiError(msg, 404));
+      return withCors(
+        apiError("This username doesn't exist. Check the spelling, or create a new account.", 404),
+      );
     }
 
     const validPassword = await verifyPassword(password, found.passwordHash);

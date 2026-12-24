@@ -32,8 +32,6 @@ export interface UserProfile {
   last_name: string;
   email?: string;
   avatar_url?: string | null;
-  phone?: string | null;
-  phone_number?: string | null;
   recovery_email?: string | null;
   recovery_email_verified?: boolean | null;
   pending_recovery_email?: string | null;

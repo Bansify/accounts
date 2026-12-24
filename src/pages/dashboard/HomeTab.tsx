@@ -161,7 +161,7 @@ export function HomeTab({
             </span>
             <span>
               Contact info
-              <span className="quick-item-sub">Account email, phone and recovery</span>
+              <span className="quick-item-sub">Account email and recovery email</span>
             </span>
           </button>
 

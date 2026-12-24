@@ -93,7 +93,7 @@ export function ShellTopBarAndDock({
     clearSearch(true);
     const section = item.section as ParentSectionId;
     onSelectParentSection(section, { focus: true, target: item.target });
-    if (section === 'personal' && (item.target === 'pi-email' || item.dialog === 'phone' || item.dialog === 'recovery')) {
+    if (section === 'personal' && (item.target === 'pi-email' || item.dialog === 'recovery')) {
       onSelectShellTab('contact');
     } else if (section === 'security' && (item.target === 'device-list' || item.target === 'btn-revoke-others')) {
       onSelectShellTab('devices');

@@ -10,11 +10,12 @@ export const ACCOUNT_MENU_CSS = `
   display: inline-flex;
   align-items: center;
   vertical-align: middle;
-  font-family: 'Instrument Sans', 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-family: 'Space Grotesk', sans-serif;
   line-height: 1.4;
   box-sizing: border-box;
 }
 
+button, input, select, textarea { font-family: inherit; }
 *, *::before, *::after { box-sizing: border-box; }
 
 .gw-trigger {
@@ -96,7 +97,7 @@ export const ACCOUNT_MENU_CSS = `
   position: fixed;
   inset: 0;
   z-index: 2147483000;
-  font-family: 'Instrument Sans', 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-family: 'Space Grotesk', sans-serif;
   color: var(--gw-text);
 }
 
@@ -314,7 +315,7 @@ export const ACCOUNT_MENU_CSS = `
 }
 .gw-acct-email {
   display: block;
-  font-family: 'Source Code Pro', 'Roboto Mono', ui-monospace, monospace;
+  font-family: 'Space Grotesk', sans-serif;
   font-size: 12px;
   font-weight: 500;
   color: var(--gw-subtext);

@@ -14,7 +14,6 @@ interface PersonalTabProps {
 export function PersonalTab({ visible, user, onOpenDialog }: PersonalTabProps) {
   const fullName = `${user.first_name || ''} ${user.last_name || ''}`.trim() || user.username;
   const email = bansifyEmail(user.username);
-  const phone = user.phone_number || user.phone || 'Not set';
 
   return (
     <section className={`me-section${visible ? '' : ' hidden'}`} id="section-personal">
@@ -129,28 +128,6 @@ export function PersonalTab({ visible, user, onOpenDialog }: PersonalTabProps) {
           </span>
           <span className="tag">Fixed</span>
         </div>
-
-        <button
-          type="button"
-          className="setting-row"
-          data-dialog="phone"
-          onClick={() => onOpenDialog({ type: 'phone' })}
-        >
-          <span className="setting-icon">
-            <Icon name="call" />
-          </span>
-          <span className="setting-main">
-            <span className="setting-label">Phone number</span>
-            <span className="setting-value" id="pi-phone">
-              {phone}
-            </span>
-            <span className="setting-hint">
-              Optional sign-in identifier. Phone ownership is not verified; SMS recovery is not
-              available.
-            </span>
-          </span>
-          <Icon name="chevron_right" className="msym setting-chevron" />
-        </button>
 
         <button
           type="button"
