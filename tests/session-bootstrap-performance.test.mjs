@@ -106,8 +106,7 @@ test('bootstrap DB outage is a retryable 503 and does not clear session cookies'
 
 test('root opens the dashboard shell without an auth timeout or Sign in detour', () => {
   const redirects = readFileSync(new URL('../public/_redirects', import.meta.url), 'utf8');
-  assert.match(redirects, /^\/\s+\/index\.html\s+200$/m);
-  assert.match(redirects, /^\/u\/:authuser\/me\s+\/index\.html\s+200$/m);
+  assert.doesNotMatch(redirects, /^\/[^\s]*\s+\/index\.html\s+200$/m);
   const rootPage = readFileSync(new URL('../src/pages/RootSplashPage.tsx', import.meta.url), 'utf8');
   assert.doesNotMatch(rootPage, /getSession|Promise\.race|1200/);
   assert.match(rootPage, /navigate\(`\/me/);

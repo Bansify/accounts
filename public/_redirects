@@ -1,25 +1,13 @@
 # =============================================================================
-# CLOUDFLARE PAGES SPA REWRITES - Google-style Session Index URLs (`/u/0`..`/u/5`)
+# CLOUDFLARE PAGES SPA ROUTING
 # =============================================================================
-# `200` status performs an invisible edge rewrite (zero redirect round-trip),
-# keeping `https://accounts.bansify.com/u/0/me` and all SPA routes in the URL bar.
-
-/u/:authuser/me     /index.html   200
-/u/:authuser/me/    /index.html   200
-/u/:authuser        /index.html   200
-/u/:authuser/       /index.html   200
-/me                 /index.html   200
-/me/*               /index.html   200
-/signin             /index.html   200
-/signin/*           /index.html   200
-/signup             /index.html   200
-/signup/*           /index.html   200
-/privacy            /index.html   200
-/privacy/           /index.html   200
-/terms              /index.html   200
-/terms/             /index.html   200
-/verify-recovery    /index.html   200
-/verify-recovery/   /index.html   200
-/oauth/callback     /index.html   200
-/oauth/callback/    /index.html   200
-/                   /index.html   200
+# Do NOT add explicit `/path /index.html 200` rules here.
+# On Cloudflare Pages, rewriting routes directly to `/index.html 200` triggers
+# pretty-URL canonicalization (`HTTP 308 Location: /`), breaking `/signin`,
+# `/signup`, `/me`, `/u/:authuser/me`, `/privacy`, `/terms`, `/verify-recovery`,
+# and `/oauth/callback`.
+#
+# Because there is no `404.html` in `public/`, Cloudflare Pages automatically
+# serves `index.html` with `HTTP 200` for every non-asset path while keeping the
+# original URL and query string intact (and still serves static files like
+# `/robots.txt`, `/manifest.json`, `/widget/*`, `/assets/*`, and `.well-known/*`).

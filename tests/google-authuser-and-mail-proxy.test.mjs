@@ -264,6 +264,5 @@ test('HTML Asset Integrity & `/u/:authuser/me` Rewrite Gate: zero broken `<scrip
   }
 
   const redirects = readFileSync(join(PUBLIC_DIR, '_redirects'), 'utf8');
-  assert.match(redirects, /\/u\/:authuser\/me\s+\/index\.html\s+200/);
-  assert.match(redirects, /\/u\/:authuser\s+\/index\.html\s+200/);
+  assert.doesNotMatch(redirects, /^\/[^\s]*\s+\/index\.html\s+200$/m);
 });

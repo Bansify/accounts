@@ -13,6 +13,16 @@ export function RootSplashPage() {
   useEffect(() => {
     document.title = 'Bansify Account';
     if (!isCrawler) {
+      const params = new URLSearchParams(location.search);
+      const isAuthIntent =
+        params.get('add') === '1' ||
+        params.get('choose') === '1' ||
+        params.get('form') === '1' ||
+        params.get('forgot') === '1';
+      if (isAuthIntent) {
+        navigate(`/signin${location.search}${location.hash}`, { replace: true });
+        return undefined;
+      }
       navigate(`/me${location.search}${location.hash}`, { replace: true });
       return undefined;
     }
