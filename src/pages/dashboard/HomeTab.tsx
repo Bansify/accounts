@@ -144,24 +144,8 @@ export function HomeTab({
               <Icon name="person" />
             </span>
             <span>
-              Profile &amp; photo
-              <span className="quick-item-sub">Photo, name, birthday and gender</span>
-            </span>
-          </button>
-
-          <button
-            type="button"
-            className="quick-item"
-            data-goto-section="personal"
-            data-goto-shell="contact"
-            onClick={() => onNavigate('personal', { shellTab: 'contact' })}
-          >
-            <span className="setting-icon">
-              <Icon name="alternate_email" />
-            </span>
-            <span>
-              Contact info
-              <span className="quick-item-sub">Account email and recovery email</span>
+              Profile
+              <span className="quick-item-sub">Photo, name, email and recovery contact</span>
             </span>
           </button>
 
@@ -176,42 +160,8 @@ export function HomeTab({
               <Icon name="shield_lock" />
             </span>
             <span>
-              Sign-in &amp; 2FA
-              <span className="quick-item-sub">Password, 2-Step Verification and passkeys</span>
-            </span>
-          </button>
-
-          <button
-            type="button"
-            className="quick-item"
-            data-goto-section="security"
-            data-goto-shell="devices"
-            onClick={() => onNavigate('security', { shellTab: 'devices' })}
-          >
-            <span className="setting-icon">
-              <Icon name="devices" />
-            </span>
-            <span>
-              Your devices
-              <span className="quick-item-sub">Active browsers and signed-in sessions</span>
-            </span>
-          </button>
-
-          <button
-            type="button"
-            className="quick-item"
-            data-goto-section="data"
-            data-goto-shell="storage"
-            onClick={() =>
-              onNavigate('data', { shellTab: 'storage', target: 'dp-storage-card' })
-            }
-          >
-            <span className="setting-icon">
-              <Icon name="cloud" />
-            </span>
-            <span>
-              Storage
-              <span className="quick-item-sub">Drive &amp; Mail quota</span>
+              Security
+              <span className="quick-item-sub">Password, Google sign-in and devices</span>
             </span>
           </button>
 
@@ -226,8 +176,26 @@ export function HomeTab({
               <Icon name="history" />
             </span>
             <span>
-              Activity log
-              <span className="quick-item-sub">Recent sign-ins and security events</span>
+              Activity
+              <span className="quick-item-sub">Recent sign-ins and account events</span>
+            </span>
+          </button>
+
+          <button
+            type="button"
+            className="quick-item"
+            data-goto-section="data"
+            data-goto-shell="data"
+            onClick={() =>
+              onNavigate('data', { shellTab: 'data', target: 'dp-storage-card' })
+            }
+          >
+            <span className="setting-icon">
+              <Icon name="cloud" />
+            </span>
+            <span>
+              Storage &amp; Data
+              <span className="quick-item-sub">Quota, data export and account deletion</span>
             </span>
           </button>
         </div>
@@ -242,9 +210,9 @@ export function HomeTab({
             type="button"
             className="btn btn-text"
             data-goto-section="data"
-            data-goto-shell="storage"
+            data-goto-shell="data"
             onClick={() =>
-              onNavigate('data', { shellTab: 'storage', target: 'dp-storage-card' })
+              onNavigate('data', { shellTab: 'data', target: 'dp-storage-card' })
             }
           >
             Details

@@ -317,15 +317,14 @@ body.bs-collapsed .bs-sk-top {
   max-width: none;
   height: 100%;
   margin: 0;
-  padding: 0 14px 0 10px;
+  padding: 0 16px 0 12px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 10px;
   border-radius: 0 0 24px 24px;
-  background: var(--bs-subcard, #eceaf3);
-  border: 1px solid var(--bs-border, rgba(122, 119, 135, 0.16));
-  border-top: 0;
+  background: var(--bs-subcard-low, #f1eff7);
+  border: 0;
 }
 
 .bs-sk-top-group {
@@ -419,11 +418,9 @@ body.bs-collapsed .bs-sk-main {
   }
   .bs-sk-top-inner {
     height: 100%;
-    padding: 0 10px 0 8px;
+    padding: 0 12px 0 8px;
     gap: 6px;
     border-radius: 0 0 20px 20px;
-    border-left: 0;
-    border-right: 0;
   }
   .bs-sk-main,
   body.bs-collapsed .bs-sk-main {

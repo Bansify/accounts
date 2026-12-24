@@ -109,7 +109,7 @@ export function DashboardSkeleton() {
             </span>
           </div>
           <nav className="bs-sk-nav">
-            {[112, 134, 118, 96, 124, 108, 126].map((w, idx) => (
+            {[104, 92, 98, 96, 128].map((w, idx) => (
               <div className="bs-sk-nav-row" key={idx}>
                 <ShimmerCircle size={22} />
                 <span className="bs-sk-nav-label sk-flex-grow">
@@ -135,7 +135,6 @@ export function DashboardSkeleton() {
             <ShimmerLine width={140} height={18} />
           </div>
           <div className="bs-sk-top-group">
-            <ShimmerCircle size={34} />
             <ShimmerCircle size={34} />
             <ShimmerCircle size={36} />
           </div>

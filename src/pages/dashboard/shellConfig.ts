@@ -7,11 +7,8 @@ export type ParentSectionId = 'home' | 'personal' | 'security' | 'data' | 'peopl
 export type ShellTabId =
   | 'home'
   | 'personal'
-  | 'contact'
   | 'security'
-  | 'devices'
   | 'activity'
-  | 'storage'
   | 'data'
   | 'removed';
 
@@ -24,10 +21,10 @@ export interface ShellSectionDef {
 }
 
 export const PARENT_SECTION_LABELS: Record<ParentSectionId, string> = {
-  home: 'Home',
-  personal: 'Personal info',
+  home: 'Overview',
+  personal: 'Profile',
   security: 'Security',
-  data: 'Data & privacy',
+  data: 'Storage & Data',
   people: 'People & sharing',
   apps: 'Connected apps',
 };
@@ -36,58 +33,37 @@ export const SHELL_SECTIONS: ShellSectionDef[] = [
   {
     id: 'home',
     parent: 'home',
-    label: 'Home',
+    label: 'Overview',
     icon: 'home',
-    sub: 'Account overview, security checkup and quick shortcuts',
+    sub: 'Account snapshot, quick actions and security checkup',
   },
   {
     id: 'personal',
     parent: 'personal',
-    label: 'Profile & photo',
+    label: 'Profile',
     icon: 'person',
-    sub: 'Your profile photo, display name, birthday and gender',
-  },
-  {
-    id: 'contact',
-    parent: 'personal',
-    label: 'Contact info',
-    icon: 'alternate_email',
-    sub: 'Account email address and recovery email',
+    sub: 'Photo, name, optional details, email and recovery contact',
   },
   {
     id: 'security',
     parent: 'security',
-    label: 'Sign-in & security',
+    label: 'Security',
     icon: 'shield_lock',
-    sub: 'Password, Google sign-in and recovery',
-  },
-  {
-    id: 'devices',
-    parent: 'security',
-    label: 'Your devices',
-    icon: 'devices',
-    sub: 'Active browser and device sessions signed in to this account',
+    sub: 'Password, Google sign-in, recovery and active devices',
   },
   {
     id: 'activity',
     parent: 'data',
-    label: 'Activity log',
+    label: 'Activity',
     icon: 'history',
     sub: 'Recent sign-ins, security updates and account events',
   },
   {
-    id: 'storage',
-    parent: 'data',
-    label: 'Storage',
-    icon: 'cloud',
-    sub: 'Shared storage usage across Bansify Drive and Mail',
-  },
-  {
     id: 'data',
     parent: 'data',
-    label: 'Data & privacy',
-    icon: 'database',
-    sub: 'Export your account data or permanently delete your account',
+    label: 'Storage & Data',
+    icon: 'cloud',
+    sub: 'Shared storage quota, data export and account deletion',
   },
 ];
 

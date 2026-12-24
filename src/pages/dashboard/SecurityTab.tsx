@@ -247,7 +247,7 @@ export function SecurityTab({
         </button>
       </div>
 
-      <div className="card" data-shell-tab="devices">
+      <div className="card" data-shell-tab="security">
         <div className="card-header-row">
           <div>
             <div className="card-title">

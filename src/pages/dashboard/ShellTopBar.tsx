@@ -1,11 +1,22 @@
 import { useEffect, useRef, useState } from 'react';
 import { Icon } from '../../components/Icon.tsx';
 import type { UserProfile } from '../../lib/accounts.ts';
-import { findSettings } from '../../lib/searchIndex.ts';
+import { SETTINGS_INDEX, findSettings } from '../../lib/searchIndex.ts';
 import type { SettingSearchItem } from '../../lib/searchIndex.ts';
 import { AvatarView } from './AvatarView.tsx';
 import { DOCK_APPS } from './shellConfig.ts';
 import type { DialogKind, DockAppItem, ParentSectionId, ShellTabId } from './shellConfig.ts';
+
+const QUICK_SEARCH_ITEMS: SettingSearchItem[] = SETTINGS_INDEX.filter((item) =>
+  [
+    'Add or change password',
+    'Recovery email',
+    'Your devices',
+    'Storage',
+    'Change your photo',
+    'Theme & appearance',
+  ].includes(item.title),
+);
 
 interface ShellTopBarProps {
   user: UserProfile;
@@ -34,18 +45,19 @@ export function ShellTopBarAndDock({
 }: ShellTopBarProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const [searchMode, setSearchMode] = useState(false);
-  const [searchOpen, setSearchOpen] = useState(false);
   const [activeResult, setActiveResult] = useState(-1);
   const [openPaneApp, setOpenPaneApp] = useState<DockAppItem | null>(null);
   const [failedLogos, setFailedLogos] = useState<Record<string, boolean>>({});
 
   const searchWrapRef = useRef<HTMLDivElement>(null);
   const topSearchInputRef = useRef<HTMLInputElement>(null);
-  const matches = searchQuery.trim() ? findSettings(searchQuery) : [];
+  const trimmedQuery = searchQuery.trim();
+  const matches = trimmedQuery ? findSettings(searchQuery) : [];
+  const visibleItems = trimmedQuery ? matches : QUICK_SEARCH_ITEMS;
 
   const openSearchMode = () => {
     setSearchMode(true);
-    if (searchQuery.trim()) setSearchOpen(true);
+    setActiveResult(-1);
     window.setTimeout(() => {
       topSearchInputRef.current?.focus();
       topSearchInputRef.current?.select();
@@ -54,14 +66,12 @@ export function ShellTopBarAndDock({
 
   const closeSearchMode = (clear = true) => {
     setSearchMode(false);
-    setSearchOpen(false);
     setActiveResult(-1);
     if (clear) setSearchQuery('');
     topSearchInputRef.current?.blur();
   };
 
   const clearSearch = (blur = false) => {
-    setSearchOpen(false);
     setSearchQuery('');
     setActiveResult(-1);
     if (blur) {
@@ -88,10 +98,8 @@ export function ShellTopBarAndDock({
   useEffect(() => {
     function onDocClick(e: MouseEvent) {
       if (searchWrapRef.current && !searchWrapRef.current.contains(e.target as Node)) {
-        setSearchOpen(false);
-        if (!topSearchInputRef.current?.value.trim()) {
-          setSearchMode(false);
-        }
+        setSearchMode(false);
+        setActiveResult(-1);
       }
     }
     function onKeyDown(e: KeyboardEvent) {
@@ -102,6 +110,7 @@ export function ShellTopBarAndDock({
       ) {
         e.preventDefault();
         setSearchMode(true);
+        setActiveResult(-1);
         window.setTimeout(() => {
           topSearchInputRef.current?.focus();
           topSearchInputRef.current?.select();
@@ -120,16 +129,8 @@ export function ShellTopBarAndDock({
     clearSearch(true);
     const section = item.section as ParentSectionId;
     onSelectParentSection(section, { focus: true, target: item.target });
-    if (section === 'personal' && (item.target === 'pi-email' || item.dialog === 'recovery')) {
-      onSelectShellTab('contact');
-    } else if (section === 'security' && (item.target === 'device-list' || item.target === 'btn-revoke-others')) {
-      onSelectShellTab('devices');
-    } else if (section === 'data' && item.target === 'dp-activity') {
-      onSelectShellTab('activity');
-    } else if (section === 'data' && item.target === 'dp-storage-card') {
-      onSelectShellTab('storage');
-    } else if (section !== 'people' && section !== 'apps') {
-      onSelectShellTab(section);
+    if (section !== 'people' && section !== 'apps') {
+      onSelectShellTab(item.shellTab as Exclude<ShellTabId, 'removed'>);
     }
 
     if (item.dialog) {
@@ -146,6 +147,14 @@ export function ShellTopBarAndDock({
         onClick={() => document.body.classList.remove('bs-mobile-open')}
       />
 
+      {searchMode && (
+        <div
+          className="bs-search-backdrop"
+          aria-hidden="true"
+          onClick={() => closeSearchMode(true)}
+        />
+      )}
+
       <header className="bs-top">
         <div
           className={`bs-top-inner${searchMode ? ' is-searching' : ''}`}
@@ -153,18 +162,8 @@ export function ShellTopBarAndDock({
         >
           {searchMode ? (
             <>
-              <button
-                type="button"
-                className="bs-top-icon-btn"
-                aria-label="Close search"
-                title="Back"
-                onClick={() => closeSearchMode(true)}
-              >
-                <Icon name="arrow_back" />
-              </button>
-
               <div
-                className={`bs-search${searchOpen ? ' is-open' : ''}`}
+                className="bs-search is-open"
                 onClick={() => topSearchInputRef.current?.focus()}
               >
                 <Icon name="search" className="bs-search-lead-icon" />
@@ -177,58 +176,54 @@ export function ShellTopBarAndDock({
                   value={searchQuery}
                   onChange={(e) => {
                     setSearchQuery(e.target.value);
-                    setSearchOpen(Boolean(e.target.value.trim()));
                     setActiveResult(-1);
-                  }}
-                  onFocus={() => {
-                    if (searchQuery.trim()) setSearchOpen(true);
                   }}
                   onKeyDown={(e) => {
                     if (e.key === 'Escape') {
                       closeSearchMode(true);
                     } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
                       e.preventDefault();
-                      if (!searchOpen && searchQuery.trim()) setSearchOpen(true);
-                      if (matches.length > 0) {
+                      if (visibleItems.length > 0) {
                         setActiveResult((prev) =>
                           prev < 0
                             ? e.key === 'ArrowDown'
                               ? 0
-                              : matches.length - 1
-                            : (prev + (e.key === 'ArrowDown' ? 1 : -1) + matches.length) %
-                              matches.length,
+                              : visibleItems.length - 1
+                            : (prev + (e.key === 'ArrowDown' ? 1 : -1) + visibleItems.length) %
+                              visibleItems.length,
                         );
                       }
-                    } else if (e.key === 'Enter' && matches.length > 0) {
+                    } else if (e.key === 'Enter' && visibleItems.length > 0) {
                       e.preventDefault();
-                      activateSearchMatch(matches[activeResult < 0 ? 0 : activeResult]);
+                      activateSearchMatch(visibleItems[activeResult < 0 ? 0 : activeResult]);
                     }
                   }}
                 />
-                {searchQuery.length > 0 && (
-                  <button
-                    type="button"
-                    className="bs-search-close"
-                    aria-label="Clear search"
-                    title="Clear search"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      clearSearch(false);
-                      topSearchInputRef.current?.focus();
-                    }}
-                  >
-                    <Icon name="close" />
-                  </button>
-                )}
+                <button
+                  type="button"
+                  className="bs-top-icon-btn bs-search-dismiss"
+                  id="bs-search-close-btn"
+                  aria-label="Close search"
+                  title="Close search"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    closeSearchMode(true);
+                  }}
+                >
+                  <Icon name="close" />
+                </button>
               </div>
 
-              <div className={`bs-search-results${searchOpen && searchQuery.trim() ? '' : ' hidden'}`}>
-                {searchOpen && searchQuery.trim() && matches.length === 0 ? (
-                  <div style={{ padding: '10px 12px', fontSize: 12, color: 'var(--bs-muted)' }}>
+              <div className="bs-search-results" role="region" aria-label="Search results">
+                {!trimmedQuery && (
+                  <div className="bs-search-group-label">Quick access</div>
+                )}
+                {trimmedQuery && matches.length === 0 ? (
+                  <div className="bs-search-empty">
                     No matching settings found.
                   </div>
                 ) : (
-                  matches.map((item, idx) => (
+                  visibleItems.map((item, idx) => (
                     <button
                       key={`${item.title}-${idx}`}
                       type="button"
@@ -262,7 +257,7 @@ export function ShellTopBarAndDock({
                 >
                   <Icon name="menu" />
                 </button>
-                <span className="bs-top-title">
+                <span className="bs-brand-name bs-top-title">
                   Bansify <span>Account</span>
                 </span>
               </div>
@@ -274,20 +269,12 @@ export function ShellTopBarAndDock({
                   id="bs-top-search-btn"
                   aria-label="Search account settings"
                   title="Search"
-                  onClick={openSearchMode}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    openSearchMode();
+                  }}
                 >
                   <Icon name="search" />
-                </button>
-
-                <button
-                  type="button"
-                  className="bs-top-icon-btn"
-                  id="bs-top-settings-btn"
-                  aria-label="Settings"
-                  title="Settings"
-                  onClick={() => onOpenDialog({ type: 'settings' })}
-                >
-                  <Icon name="settings" />
                 </button>
 
                 <button

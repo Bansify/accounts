@@ -105,7 +105,7 @@ export function DataPrivacyTab({
         </div>
       </div>
 
-      <div className="card" id="dp-storage-card" data-shell-tab="storage">
+      <div className="card" id="dp-storage-card" data-shell-tab="data">
         <div className="card-title">
           <Icon name="cloud" /> Your Bansify data
         </div>

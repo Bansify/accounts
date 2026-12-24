@@ -109,7 +109,7 @@ export function PersonalTab({ visible, user, onOpenDialog }: PersonalTabProps) {
         </details>
       </div>
 
-      <div className="card" data-shell-tab="contact">
+      <div className="card" data-shell-tab="personal">
         <div className="card-title">Contact info</div>
         <div className="card-subtitle">Your account identifier and recovery contact methods.</div>
         <div className="setting-row" aria-label="Fixed account identifier">

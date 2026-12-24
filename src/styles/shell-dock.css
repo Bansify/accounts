@@ -110,12 +110,17 @@ body.bs-mobile-open .bs-drawer-backdrop { display: block; }
   .bs-social, .bs-card-acct { display: none !important; }
   .bs-top { top: 0; height: var(--bs-top); padding: 0; }
   .bs-top-inner {
-    height: 100%; padding: 0 10px 0 8px; gap: 4px;
-    border-radius: 0 0 20px 20px; border-left: 0; border-right: 0;
+    height: 100%; padding: 0 12px 0 8px; gap: 6px;
+    border-radius: 0 0 20px 20px;
   }
-  .bs-top-title { font-size: 17.5px; }
-  .bs-mobile-menu, .bs-top-icon-btn { width: 36px; height: 36px; }
-  .bs-search { height: 40px; padding: 0 8px 0 10px; gap: 6px; }
+  .bs-top-inner.is-searching {
+    padding: 0 8px 0 14px;
+    border-radius: 0;
+  }
+  .bs-top-title { font-size: 19px; }
+  .bs-mobile-menu, .bs-top-icon-btn { width: 38px; height: 38px; }
+  .bs-search { height: 100%; padding: 0; gap: 8px; }
+  .bs-search-results { border-radius: 0 0 20px 20px; padding: 6px 8px 10px; }
   .bs-mobile-avatar { width: 34px; height: 34px; }
   .bs-panel,
   body.bs-collapsed .bs-panel {

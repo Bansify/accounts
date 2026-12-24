@@ -5,11 +5,8 @@
 body.bs-shell-on [data-shell-tab] { display: none !important; }
 body.bs-shell-on[data-bs-tab='home'] [data-shell-tab='home'],
 body.bs-shell-on[data-bs-tab='personal'] [data-shell-tab='personal'],
-body.bs-shell-on[data-bs-tab='contact'] [data-shell-tab='contact'],
 body.bs-shell-on[data-bs-tab='security'] [data-shell-tab='security'],
-body.bs-shell-on[data-bs-tab='devices'] [data-shell-tab='devices'],
 body.bs-shell-on[data-bs-tab='activity'] [data-shell-tab='activity'],
-body.bs-shell-on[data-bs-tab='storage'] [data-shell-tab='storage'],
 body.bs-shell-on[data-bs-tab='data'] [data-shell-tab='data'] { display: block !important; }
 body.bs-shell-on[data-bs-tab='home'] .dash-header[data-shell-tab='home'] { display: flex !important; }
 
