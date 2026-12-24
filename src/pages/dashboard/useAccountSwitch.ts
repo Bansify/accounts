@@ -26,6 +26,48 @@ interface UseAccountSwitchOptions {
   ) => void;
 }
 
+interface AccountMenuController {
+  isOpen?: () => boolean;
+  close: () => void;
+  open: (state: Record<string, unknown>, opts: Record<string, unknown>) => void;
+}
+
+declare global {
+  interface Window {
+    BansifyAccountMenu?: AccountMenuController;
+    GothwadAccountMenu?: AccountMenuController;
+  }
+}
+
+let accountMenuPromise: Promise<AccountMenuController | null> | null = null;
+
+function loadAccountMenu(): Promise<AccountMenuController | null> {
+  const existing = window.BansifyAccountMenu || window.GothwadAccountMenu;
+  if (existing && typeof existing.open === 'function') {
+    return Promise.resolve(existing);
+  }
+  if (accountMenuPromise) return accountMenuPromise;
+
+  accountMenuPromise = new Promise<AccountMenuController | null>((resolve) => {
+    const script = document.createElement('script');
+    script.type = 'module';
+    script.src = '/widget/account-menu.js';
+    script.onload = () => {
+      const controller = window.BansifyAccountMenu || window.GothwadAccountMenu || null;
+      if (!controller) accountMenuPromise = null;
+      resolve(controller);
+    };
+    script.onerror = () => {
+      accountMenuPromise = null;
+      script.remove();
+      resolve(null);
+    };
+    document.head.appendChild(script);
+  });
+
+  return accountMenuPromise;
+}
+
 export function useAccountSwitch({
   userRef,
   authuserRef,
@@ -103,11 +145,11 @@ export function useAccountSwitch({
     async (anchorEl?: HTMLElement | null) => {
       if (!userRef.current) return;
       try {
-        const modUrl = '/widget/account-menu.js';
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const mod: any = await import(/* @vite-ignore */ modUrl);
-        const controller = mod?.BansifyAccountMenu || mod?.GothwadAccountMenu;
-        if (!controller || typeof controller.open !== 'function') return;
+        const controller = await loadAccountMenu();
+        if (!controller || typeof controller.open !== 'function') {
+          toast('Could not open account switcher.', 'error');
+          return;
+        }
         if (controller.isOpen?.()) {
           controller.close();
           return;
