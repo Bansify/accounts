@@ -111,8 +111,6 @@ test('userinfo uses live first-party/scoped grants: sensitive security gated, no
     const full = await nativeTokens(f);
     const r = await nativeRequest(f, '/oauth/userinfo', full.access_token);
     const info = await r.json();
-    assert.equal(info.phone_number, '+15555550123');
-    assert.equal(info.phone_number_verified, false);
     assert.equal(info.recovery_email_verified, false);
     assert.equal(info.security.has_password, true);
     assert.equal(info.security.mfa_enabled, false);

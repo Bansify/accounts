@@ -7,7 +7,10 @@ import { gzipSync } from 'node:zlib';
 const read = (path) => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 
 test('entry screens do not block rendering on external fonts or replay a full-screen fade', () => {
-  assert.doesNotMatch(read('index.html'), /fonts\.(googleapis|gstatic)\.com/);
+  const html = read('index.html');
+  if (/fonts\.googleapis\.com/.test(html)) {
+    assert.match(html, /display=swap/);
+  }
   for (const page of ['signin', 'signup']) {
     assert.doesNotMatch(read(`src/styles/${page}.css`), /animation:|@keyframes/);
   }

@@ -138,8 +138,8 @@ test('full account lifecycle: signup, pure username DB, domain switch, signin vi
   });
   assert.equal(dupRes.status, 409);
 
-  // 4. Identifier check + Signin via Phone Number (Device #2)
-  assert.equal((await (await apiCall(env, '/api/auth/check-identifier?identifier=9876543210')).json()).exists, true);
+  // 4. Identifier check + Signin via Email (Device #2)
+  assert.equal((await (await apiCall(env, '/api/auth/check-identifier?identifier=pawan@bansify.com')).json()).exists, true);
   assert.equal((await (await apiCall(env, '/api/auth/check-identifier?identifier=pawan@gmail.com')).status), 400);
 
   const wrongPw = await apiCall(env, '/api/auth/signin', {
@@ -151,7 +151,7 @@ test('full account lifecycle: signup, pure username DB, domain switch, signin vi
   const device2Res = await apiCall(env, '/api/auth/signin', {
     method: 'POST',
     headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/132.0' },
-    body: { identifier: '9876543210', password: 'SuperStrongPassword!1', remember: true },
+    body: { identifier: 'pawan@bansify.com', password: 'SuperStrongPassword!1', remember: true },
   });
   assert.equal(device2Res.status, 200);
   const device2 = await device2Res.json();

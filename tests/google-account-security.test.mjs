@@ -72,15 +72,12 @@ test('explicit password-verified linking can share Google without transferring e
   assert.equal((await owner.jar.fetch(env, '/api/auth/me')).status, 200);
 });
 
-test('Google-only users can change phone identifiers and delete their account without creating a password', async t => {
+test('Google-only users can update profile and delete their account with fresh Google reauthentication without creating a password', async t => {
   mockGoogle(t); const env = googleEnv(); const owner = await googleAccount(env);
-  assert.equal((await googlePost(env, owner.jar, 'update-profile', { phone_number: '+15550123456' })).status, 400);
-  await reauth(env, owner.jar);
-  const changed = await googlePost(env, owner.jar, 'update-profile', { phone_number: '+15550123456' });
-  assert.equal(changed.status, 200);
-  assert.equal((await googlePost(env, owner.jar, 'delete-account')).status, 400, 'A used reauthentication proof cannot be replayed');
+  assert.equal((await googlePost(env, owner.jar, 'delete-account')).status, 400, 'Reauthentication proof is required');
   await reauth(env, owner.jar);
   assert.equal((await googlePost(env, owner.jar, 'delete-account')).status, 200);
+  assert.notEqual((await googlePost(env, owner.jar, 'delete-account')).status, 200, 'A deleted account / used reauthentication proof cannot be replayed');
   assert.equal((await env.DB.prepare('SELECT COUNT(*) AS n FROM users').first()).n, 0);
 });
 

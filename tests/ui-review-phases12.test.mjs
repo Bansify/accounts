@@ -118,7 +118,6 @@ test('profile copy is accurate about optional data, mailbox uncertainty and unsu
   const personal = readFileSync('src/pages/dashboard/PersonalTab.tsx', 'utf8');
   assert.match(personal, /no\s+public\/private sharing switch/);
   assert.match(personal, /does not confirm that a Mail mailbox has been\s+created/);
-  assert.match(personal, /Phone ownership is not verified; SMS recovery is not\s+available/);
   assert.match(personal, /optional-profile/);
   const dialogs = readFileSync('src/pages/dashboard/ProfileDialogs.tsx', 'utf8');
   assert.doesNotMatch(dialogs, /It is kept private|Please select a gender/);
