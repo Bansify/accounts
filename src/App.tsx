@@ -1,5 +1,5 @@
-import { Suspense, lazy } from 'react';
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { Suspense, lazy, useEffect } from 'react';
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { RootSplashPage } from './pages/RootSplashPage.tsx';
 import { DashboardSkeleton } from './pages/dashboard/Skeletons.tsx';
 
@@ -34,9 +34,40 @@ const dashboardElement = (
   </Suspense>
 );
 
+/**
+ * index.html ships one static canonical pointing at the homepage, so every
+ * route below (/signin, /signup, /privacy, /terms) told Google it was a
+ * duplicate of https://accounts.bansify.com/. Google's URL Inspection report
+ * for /signin/ shows exactly that: userCanonical = the homepage.
+ *
+ * Keep <link rel="canonical"> self-referencing for the indexable routes, using
+ * the same trailing-slash URLs as public/sitemap.xml. App-only routes (/me,
+ * /u/*, /oauth/callback, /verify-recovery) keep the homepage canonical.
+ */
+const INDEXABLE_PATHS = new Set(['/', '/signin', '/signup', '/privacy', '/terms']);
+
+function CanonicalLink() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    const path = pathname.length > 1 ? pathname.replace(/\/+$/, '') : '/';
+    const href = INDEXABLE_PATHS.has(path)
+      ? `https://accounts.bansify.com${path === '/' ? '/' : `${path}/`}`
+      : 'https://accounts.bansify.com/';
+    let link = document.querySelector('link[rel="canonical"]');
+    if (!link) {
+      link = document.createElement('link');
+      link.setAttribute('rel', 'canonical');
+      document.head.appendChild(link);
+    }
+    link.setAttribute('href', href);
+  }, [pathname]);
+  return null;
+}
+
 export function App() {
   return (
     <BrowserRouter>
+      <CanonicalLink />
       <Suspense fallback={null}>
         <Routes>
           <Route path="/" element={<RootSplashPage />} />
