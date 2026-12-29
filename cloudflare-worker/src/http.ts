@@ -104,11 +104,12 @@ export function buildCorsHeaders(request: Request, env: Env): Headers {
     headers.set('Access-Control-Allow-Origin', origin);
     headers.set('Access-Control-Allow-Credentials', 'true');
     headers.set('Vary', 'Origin');
-    headers.set('Access-Control-Allow-Methods', 'GET, POST, PATCH, DELETE, OPTIONS');
+    headers.set('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS');
     headers.set(
       'Access-Control-Allow-Headers',
-      'Content-Type, Authorization, X-Bansify-Refresh, X-Bansify-Authuser, X-Gothwad-Refresh, X-Gothwad-Authuser',
+      'Content-Type, Authorization, X-Confirm-Vault-Wipe, X-Bansify-Refresh, X-Bansify-Authuser, X-Gothwad-Refresh, X-Gothwad-Authuser',
     );
+    headers.set('Access-Control-Expose-Headers', 'Retry-After');
     headers.set('Access-Control-Max-Age', '86400');
   }
   return headers;

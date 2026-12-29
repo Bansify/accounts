@@ -181,9 +181,12 @@ export async function issueSessionAccessToken(
 
 export async function issueOAuthAccessToken(
   env: Env,
-  opts: { userId: string; username: string; clientId: string; scopes: string[] },
+  opts: { userId: string; username: string; clientId: string; scopes: string[]; ttlSeconds?: number },
 ): Promise<string> {
   const now = Math.floor(Date.now() / 1000);
+  const ttl = Number.isFinite(opts.ttlSeconds) && (opts.ttlSeconds as number) > 0
+    ? Math.floor(opts.ttlSeconds as number)
+    : ACCESS_TOKEN_TTL_SECONDS;
   return signJwt(
     {
       token_use: 'oauth_access',
@@ -194,7 +197,7 @@ export async function issueOAuthAccessToken(
       username: opts.username,
       scope: opts.scopes.join(' '),
       iat: now,
-      exp: now + ACCESS_TOKEN_TTL_SECONDS,
+      exp: now + ttl,
       jti: randomToken().slice(0, 16),
     },
     getSigningSecret(env),

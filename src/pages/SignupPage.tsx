@@ -8,11 +8,13 @@ import { readBirthDateParts } from '../lib/birthDate.ts';
 import { redirectIfAuthed, toast } from '../lib/common.ts';
 import { BANSIFY_CONFIG } from '../lib/config.ts';
 import { SignupSteps } from './auth/SignupSteps.tsx';
+import { SignupSyncPinStep } from './auth/SignupSyncPinStep.tsx';
 
 const STEP_DESCRIPTIONS = [
   'Enter your first and last name.',
   'Choose your Bansify email address and password.',
   'Recovery information to keep your account safe.',
+  'Set a 6-digit Encryption Sync PIN (optional).',
 ];
 
 export function SignupPage() {
@@ -41,6 +43,7 @@ export function SignupPage() {
 
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [postSignup, setPostSignup] = useState<{ accountId: string; redirectUrl: string } | null>(null);
 
   const firstRef = useRef<HTMLInputElement>(null);
   const lastRef = useRef<HTMLInputElement>(null);
@@ -216,7 +219,7 @@ export function SignupPage() {
     setBusy(true);
     clearTokens();
     try {
-      const res = await api.post<{ authuser?: number }>(path, {
+      const res = await api.post<{ authuser?: number; user?: { id?: string } }>(path, {
         first_name: fName,
         last_name: lName,
         username: uName,
@@ -232,13 +235,20 @@ export function SignupPage() {
         return;
       }
 
+      const authuser = Number.isInteger(res.data?.authuser) ? Number(res.data?.authuser) : 0;
+      const defaultMe = mePathForAuthuser(authuser);
+      const next = params.get('next');
+      const redirectUrl =
+        !next || isInternalAccountHubPath(next) ? defaultMe : safeNextUrl(next, defaultMe);
+      const createdAccountId = String(res.data?.user?.id || '').trim();
+
       toast(`Account created! Welcome to Bansify, ${fName}!`);
+      if (createdAccountId) {
+        setPostSignup({ accountId: createdAccountId, redirectUrl });
+        return;
+      }
       setTimeout(() => {
-        const authuser = Number.isInteger(res.data?.authuser) ? Number(res.data?.authuser) : 0;
-        const defaultMe = mePathForAuthuser(authuser);
-        const next = params.get('next');
-        window.location.href =
-          !next || isInternalAccountHubPath(next) ? defaultMe : safeNextUrl(next, defaultMe);
+        window.location.href = redirectUrl;
       }, 600);
     } finally {
       inFlightRef.current = false;
@@ -249,7 +259,7 @@ export function SignupPage() {
   return (
     <AuthLayout
       activeTab="signup"
-      subtitle={STEP_DESCRIPTIONS[step]}
+      subtitle={postSignup ? STEP_DESCRIPTIONS[3] : STEP_DESCRIPTIONS[step]}
       subtitleId="signup-header-desc"
       subtitleNoSnippet
       containerStyle={{ maxWidth: 440 }}
@@ -257,6 +267,14 @@ export function SignupPage() {
       htmlClasses={['page-signup']}
       pageTitle="Bansify Account"
     >
+      {postSignup ? (
+        <SignupSyncPinStep
+          accountId={postSignup.accountId}
+          onComplete={() => {
+            window.location.href = postSignup.redirectUrl;
+          }}
+        />
+      ) : (
       <form
         ref={formRef}
         id="signup-form"
@@ -315,6 +333,7 @@ export function SignupPage() {
           }}
         />
       </form>
+      )}
     </AuthLayout>
   );
 }

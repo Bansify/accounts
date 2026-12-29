@@ -449,7 +449,7 @@ export function DashboardPage() {
         )}
 
       {dialog &&
-        ['password', 'delete', 'session-signout', 'google-settings'].includes(dialog.type) && (
+        ['password', 'delete', 'session-signout', 'google-settings', 'sync-pin-set', 'sync-pin-change', 'sync-pin-reset'].includes(dialog.type) && (
           <SecurityDialogs
             dialog={dialog}
             user={user}

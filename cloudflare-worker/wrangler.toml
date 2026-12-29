@@ -92,9 +92,11 @@ OAUTH_CUSTOM_SCHEMES = "true"
 #   1. JWT_SECRET          (REQUIRED) -> 40+ char random secret (signs sessions & OAuth JWTs)
 #   2. MAIL_INTERNAL_TOKEN (REQUIRED for Mail) -> Same value as Mail Worker's ACCOUNTS_INTERNAL_TOKEN
 #   3. RESEND_API_KEY      (OPTIONAL) -> Resend API key for password recovery emails
+#   4. SYNC_PIN_PEPPER     (OPTIONAL, RECOMMENDED) -> Server-side HMAC pepper for Sync PIN verifier v2
 #
 # CLI alternative:
 #   npx wrangler secret put JWT_SECRET
 #   npx wrangler secret put MAIL_INTERNAL_TOKEN
 #   npx wrangler secret put RESEND_API_KEY
+#   npx wrangler secret put SYNC_PIN_PEPPER
 # -----------------------------------------------------------------------------

@@ -7,7 +7,7 @@
 >
 > Engineering guide: [`AGENTS.md`](AGENTS.md) · Architecture: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) · Simplification Plan: [`docs/SIMPLIFICATION_PLAN.md`](docs/SIMPLIFICATION_PLAN.md)
 
-**Last updated:** 2026-12-07 - Began whole-repository contract audit; corrected account-slot documentation drift
+**Last updated:** 2026-12-28 - Implemented optional 6-digit Browser Encryption Sync PIN Web Crypto, API client, Security UI, optional post-signup step, and `/api/auth/sync-token`
 
 ---
 
@@ -24,6 +24,11 @@
 ---
 
 ## ✅ DONE (Newest First)
+
+### Browser Encryption Sync PIN — Account-Level Vault Cutover (2026-12-28)
+- **D1 Migration (`migrations/0020_sync_key_vault.sql`):** Added idempotent `sync_key_vault` and `sync_key_audit_log` tables (with `(user_id, created_at DESC)` index) to Accounts D1 and fresh bootstrap (`cloudflare-worker/src/db.ts`, `server.js`).
+- **Backend Endpoints (`cloudflare-worker/src/routes/sync-key.ts`, `cloudflare-worker/src/sync-key-security.ts`):** Mounted `/api/sync/key/status`, `/params`, `PUT /api/sync/key`, `/unlock`, `/change`, and `DELETE /api/sync/key` supporting both OAuth Bearer tokens (with non-browser CSRF exemption) and first-party Accounts session cookies, CORS exposing `Retry-After` and allowing `PUT`/`X-Confirm-Vault-Wipe`, atomic SQL attempt reservation (5→15m, 8→1h, 10→permanent lock) with salt suppression while locked, `SYNC_PIN_PEPPER` v2 HMAC verification with missing-pepper `503` and silent `v1→v2` upgrade, 4 KB body cap, KDF/token validation, hashed-IP audit logging, and edge-cache rate limits (15/min per user & IP, 3 deletes/10min per user).
+- **UI & Tests (`src/lib/syncPinApi.ts`, `SyncPinDialogs.tsx`, `tests/sync-key-vault.test.mjs`):** Cut over the Encryption Sync PIN UI to same-origin `/api/sync/key/*`, updated **Forgot / Reset Vault** to run the 2-step reset (account-level key wipe + best-effort Browser vault wipe with clear fallback notice), and added automated tests covering migration idempotency, Bearer/cookie lifecycle, atomic 5/8/10 lockout + parallel race safety, salt suppression, pepper `v1→v2` upgrade + `503`, KDF validation, wipe confirmation, IP hashing, CORS, and rate limits.
 
 ### Whole-repository contract audit: account slot count (2026-12-07)
 - Compared the implemented slot constants and account chooser limit against the current README, architecture, simplification, security, and owner-checklist documents.

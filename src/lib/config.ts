@@ -21,6 +21,12 @@ export const BANSIFY_CONFIG = {
   SSO_REDIRECT_ORIGINS: [] as string[],
 
   /**
+   * Public base URL of the Browser Sync Cloudflare Worker API.
+   * Leave empty ("") to derive `https://api.browser.<APP_DOMAIN>`.
+   */
+  BROWSER_API_URL: '',
+
+  /**
    * Root ecosystem domain used to format display emails in the UI
    * (authoritative email is always derived server-side as `username@APP_DOMAIN`).
    */
@@ -33,6 +39,13 @@ export const GOTHWAD_CONFIG = BANSIFY_CONFIG;
 export function apiUrl(path: string): string {
   const base = (BANSIFY_CONFIG.API_URL || '').replace(/\/+$/, '');
   return `${base}/api${path}`;
+}
+
+/** Builds a Browser Sync API endpoint URL, e.g. browserApiUrl('/v1/sync/key/status'). */
+export function browserApiUrl(path: string): string {
+  const fallback = `https://api.browser.${BANSIFY_CONFIG.APP_DOMAIN}`;
+  const base = (BANSIFY_CONFIG.BROWSER_API_URL || fallback).replace(/\/+$/, '');
+  return `${base}${path}`;
 }
 
 /** Formats the user's primary ecosystem email address: `username@APP_DOMAIN` */

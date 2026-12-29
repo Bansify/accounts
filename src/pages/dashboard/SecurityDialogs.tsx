@@ -7,6 +7,7 @@ import { captureView } from '../../lib/viewContext.ts';
 import { CredentialField, DialogField, securityPost } from './DialogField.tsx';
 import { GoogleSettingsDialog } from './GoogleSettingsDialog.tsx';
 import { ModalFrame } from './ModalFrame.tsx';
+import { ChangeSyncPinDialog, ResetSyncPinDialog, SetSyncPinDialog } from './SyncPinDialogs.tsx';
 import type { DialogKind } from './shellConfig.ts';
 
 interface SecurityDialogsProps {
@@ -54,6 +55,12 @@ export function SecurityDialogs({
           onDataChanged={onDataChanged}
         />
       );
+    case 'sync-pin-set':
+      return <SetSyncPinDialog user={user} onClose={onClose} />;
+    case 'sync-pin-change':
+      return <ChangeSyncPinDialog user={user} initialStatus={dialog.status} onClose={onClose} />;
+    case 'sync-pin-reset':
+      return <ResetSyncPinDialog user={user} onClose={onClose} />;
     default:
       return null;
   }

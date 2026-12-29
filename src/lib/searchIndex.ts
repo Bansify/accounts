@@ -20,6 +20,7 @@ export const SETTINGS_INDEX: SettingSearchItem[] = [
   { title: 'Recovery email', sub: 'Profile · Contact info', keywords: 'backup email address verify recovery', icon: 'mark_email_read', section: 'personal', shellTab: 'personal', dialog: 'recovery' },
   { title: 'Account email address', sub: 'Profile · Fixed identifier', keywords: 'bansify gothwad email username mailbox address', icon: 'alternate_email', section: 'personal', shellTab: 'personal', target: 'pi-email' },
   { title: 'Add or change password', sub: 'Security · Sign-in methods', keywords: 'password reset update login', icon: 'password', section: 'security', shellTab: 'security', dialog: 'password' },
+  { title: 'Encryption Sync PIN', sub: 'Security · Browser sync vault', keywords: 'sync pin browser encryption passwords autofill vault', icon: 'lock', section: 'security', shellTab: 'security', target: 'sync-pin-card' },
   { title: 'Recent security activity', sub: 'Activity · Sign-in history', keywords: 'login history events activity', icon: 'history', section: 'data', shellTab: 'activity', target: 'dp-activity' },
   { title: 'Your devices', sub: 'Security · Active sessions', keywords: 'sessions browsers computers phones device', icon: 'devices', section: 'security', shellTab: 'security', target: 'device-list' },
   { title: 'Sign out other devices', sub: 'Security · Active sessions', keywords: 'logout revoke sessions other devices', icon: 'logout', section: 'security', shellTab: 'security', target: 'btn-revoke-others' },

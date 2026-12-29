@@ -47,8 +47,15 @@ export function isUnsafeBrowserMutation(request: Request, env: Env): boolean {
   const fetchSite = request.headers.get('Sec-Fetch-Site');
   if (fetchSite && !['same-origin', 'none'].includes(fetchSite)) return true;
   if (authenticatedProxy(request, env)) return false;
-  // OAuth exchange and Bearer revocation never use browser session cookies.
+  // OAuth exchange and Bearer-only API calls never use browser session cookies.
   const path = new URL(request.url).pathname.replace(/^\/api(?=\/)/, '');
-  if (!fetchSite && (path === '/oauth/token' || (path === '/oauth/revoke' && /^Bearer [^\s]+$/i.test(request.headers.get('Authorization') || '')))) return false;
+  const hasBearer = /^Bearer [^\s]+$/i.test(request.headers.get('Authorization') || '');
+  if (
+    !fetchSite &&
+    (path === '/oauth/token' ||
+      ((path === '/oauth/revoke' || path === '/sync/key' || path.startsWith('/sync/key/')) && hasBearer))
+  ) {
+    return false;
+  }
   return true;
 }

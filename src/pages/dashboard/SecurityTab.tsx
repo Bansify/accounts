@@ -13,6 +13,7 @@ import {
   InlineTextSkeleton,
   OverviewReadinessSkeleton,
 } from './Skeletons.tsx';
+import { SyncPinCard } from './SyncPinCard.tsx';
 import type { DialogKind, ParentSectionId, ShellTabId } from './shellConfig.ts';
 
 export interface SecurityOverviewState {
@@ -246,6 +247,8 @@ export function SecurityTab({
           <Icon name="chevron_right" className="msym setting-chevron" />
         </button>
       </div>
+
+      <SyncPinCard user={user} onOpenDialog={onOpenDialog} />
 
       <div className="card" data-shell-tab="security">
         <div className="card-header-row">

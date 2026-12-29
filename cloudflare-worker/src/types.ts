@@ -78,6 +78,8 @@ export interface Env {
   GOOGLE_CLIENT_SECRET?: string;
   SSO_PROXY_TOKEN?: string;
   MAIL_INTERNAL_TOKEN?: string;
+  /** Optional server-side secret pepper for Sync PIN verifier v2 (HMAC-SHA256). */
+  SYNC_PIN_PEPPER?: string;
 }
 
 export const ACCOUNT_SLOTS = ['a', 'b', 'c', 'd', 'e'] as const;

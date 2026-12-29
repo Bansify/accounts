@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { BANSIFY_CONFIG } from '../../lib/config.ts';
+import type { SyncKeyStatus } from '../../lib/syncPinApi.ts';
 
 const domain = BANSIFY_CONFIG.APP_DOMAIN;
 
@@ -123,6 +124,9 @@ export type DialogKind =
   | { type: 'delete' }
   | { type: 'google-settings' }
   | { type: 'settings' }
+  | { type: 'sync-pin-set' }
+  | { type: 'sync-pin-change'; status?: SyncKeyStatus | null }
+  | { type: 'sync-pin-reset' }
   | {
       type: 'session-signout';
       session?: { id?: string; device_name?: string | null; browser?: string | null } | null;

@@ -109,6 +109,7 @@ async function handleWorkerRequest(req, res, url) {
       MFA_ENCRYPTION_KEY: process.env.MFA_ENCRYPTION_KEY,
       WEBAUTHN_RP_ID: process.env.WEBAUTHN_RP_ID,
       SSO_PROXY_TOKEN: process.env.SSO_PROXY_TOKEN,
+      SYNC_PIN_PEPPER: process.env.SYNC_PIN_PEPPER,
       ALLOWED_ORIGINS: allowedOrigins,
     };
 
@@ -184,6 +185,7 @@ async function ensureDevTestAccount() {
     APP_DOMAIN: process.env.APP_DOMAIN || 'bansify.com',
     DEV_MODE: 'true',
   });
+  await localDb.exec(fs.readFileSync(path.join(__dirname, 'migrations/0020_sync_key_vault.sql'), 'utf8'));
   const existing = await localDb
     .prepare('SELECT id FROM users WHERE username = ? LIMIT 1')
     .bind('test')

@@ -37,6 +37,8 @@ import { handleAuthSessionRoute } from './routes/auth-session.ts';
 import { handleAuthSwitchRoute } from './routes/auth-switch.ts';
 import { handleAuthAccountsRoute } from './routes/auth-accounts.ts';
 import { handleAuthProfileRoute } from './routes/auth-profile.ts';
+import { handleAuthSyncTokenRoute } from './routes/auth-sync-token.ts';
+import { handleSyncKeyRoute } from './routes/sync-key.ts';
 import { handleRecoveryChangeRoute } from './routes/auth-recovery-change.ts';
 import { handleGoogleRoute } from './routes/auth-google.ts';
 import { handleOAuthRoute } from './routes/oauth.ts';
@@ -93,7 +95,7 @@ export default {
         res.headers.set('Content-Security-Policy', "object-src 'none'; base-uri 'none'; frame-ancestors 'none'");
       }
       for (const cookie of newCookies) res.headers.append('Set-Cookie', cookie);
-      if (route.startsWith('/auth/') || route.startsWith('/oauth/') || route.startsWith('/mobile/')) {
+      if (route.startsWith('/auth/') || route.startsWith('/oauth/') || route.startsWith('/mobile/') || route.startsWith('/sync/')) {
         res.headers.set('Cache-Control', 'no-store');
         res.headers.set('Pragma', 'no-cache');
       }
@@ -101,7 +103,7 @@ export default {
     };
 
     try {
-      if ((route.startsWith('/auth/') || route.startsWith('/oauth/')) && isUnsafeBrowserMutation(request, env)) {
+      if ((route.startsWith('/auth/') || route.startsWith('/oauth/') || route.startsWith('/sync/')) && isUnsafeBrowserMutation(request, env)) {
         return withCors(json({ error: 'csrf_rejected', message: 'Untrusted request origin' }, 403));
       }
       // 2. Public Avatars & Health Check
@@ -109,6 +111,8 @@ export default {
       if (publicRes) return publicRes;
 
       const native = route.startsWith('/oauth/') ||
+        route === '/auth/sync-token' ||
+        route === '/sync/key' || route.startsWith('/sync/key/') ||
         route === '/apps/trusted' || route === '/.well-known/assetlinks.json';
       const db = native ? await getNativeDb(env) : await getDb(env);
 
@@ -134,6 +138,8 @@ export default {
         (await handleAuthAccountsRoute(request, db, env, route, withCors)) ??
         (await handleRecoveryChangeRoute(request, db, env, route, withCors)) ??
         (await handleAuthProfileRoute(request, db, env, route, withCors)) ??
+        (await handleAuthSyncTokenRoute(request, db, env, route, withCors)) ??
+        (await handleSyncKeyRoute(request, url, db, env, route, withCors)) ??
         (await handleOAuthRoute(request, url, db, env, route, withCors, (c) => {
           oauthCookies = c;
         })) ??

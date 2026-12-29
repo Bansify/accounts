@@ -1,10 +1,11 @@
 import { useState } from 'react';
 
 interface DataFailureBoxProps {
+  message?: string;
   onRetry: () => Promise<void> | void;
 }
 
-export function DataFailureBox({ onRetry }: DataFailureBoxProps) {
+export function DataFailureBox({ message, onRetry }: DataFailureBoxProps) {
   const [retrying, setRetrying] = useState(false);
 
   async function handleRetry() {
@@ -19,7 +20,7 @@ export function DataFailureBox({ onRetry }: DataFailureBoxProps) {
 
   return (
     <div role="alert">
-      <p className="text-sm">Could not load this information. Please try again.</p>
+      <p className="text-sm">{message || 'Could not load this information. Please try again.'}</p>
       <button
         type="button"
         className="btn btn-tonal btn-sm"

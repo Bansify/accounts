@@ -5,6 +5,7 @@
  */
 
 import { clearTokens } from './api.ts';
+import { clearCachedSyncToken } from './syncPinApi.ts';
 import {
   fetchAccounts,
   switchToAccount,
@@ -146,6 +147,7 @@ export async function redirectIfAuthed(): Promise<RedirectAuthResult> {
 
 /** Sign out ONLY the active/current-tab slot (or all accounts when `{ all: true }`). */
 export async function signOut({ all = false, slotId = null }: { all?: boolean; slotId?: string | null } = {}): Promise<void> {
+  clearCachedSyncToken();
   if (all) {
     await signOutAllAccounts();
     clearTokens();
