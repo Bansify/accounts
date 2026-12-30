@@ -5,6 +5,7 @@ import type { AccountSummary, UserProfile } from '../lib/accounts.ts';
 import { parsePageAuthuser, syncMeBrowserUrl } from '../lib/authuser.ts';
 import { getSession, toast } from '../lib/common.ts';
 import { BANSIFY_CONFIG } from '../lib/config.ts';
+import { useEntitlements } from '../lib/entitlements.ts';
 import { bindViewAccount } from '../lib/viewContext.ts';
 import { DataPrivacyTab } from './dashboard/DataPrivacyTab.tsx';
 import { HomeTab } from './dashboard/HomeTab.tsx';
@@ -209,10 +210,18 @@ export function DashboardPage() {
     }
   }, [activeSection, loadSectionData]);
 
+  const entitlements = useEntitlements(user?.id ?? null, authuser);
+  const entitlementsRef = useRef({ hasPlus: false, hasVerifiedBadge: false });
+  entitlementsRef.current = {
+    hasPlus: entitlements.hasPlus,
+    hasVerifiedBadge: entitlements.hasVerifiedBadge,
+  };
+
   const { switchAccountInPlace, openAccountSheet } = useAccountSwitch({
     userRef,
     authuserRef,
     accountsRef,
+    entitlementsRef,
     activeSection,
     activeSlot,
     setUser,
@@ -304,6 +313,7 @@ export function DashboardPage() {
 
       <ShellTopBarAndDock
         user={user}
+        hasPlus={entitlements.hasPlus || entitlements.hasVerifiedBadge}
         onSelectShellTab={selectShellTab}
         onSelectParentSection={navigateSection}
         onOpenDialog={setDialog}
@@ -312,6 +322,8 @@ export function DashboardPage() {
 
       <ShellNavPanel
         user={user}
+        hasPlus={entitlements.hasPlus}
+        hasVerifiedBadge={entitlements.hasVerifiedBadge}
         activeShellTab={shellTab}
         onSelectShellTab={selectShellTab}
         onOpenAccountSheet={openAccountSheet}
@@ -340,6 +352,7 @@ export function DashboardPage() {
           <main className="me-content" id="me-content" tabIndex={-1}>
             <ShellCardHeader
               user={user}
+              hasVerifiedBadge={entitlements.hasVerifiedBadge}
               activeSection={activeSection}
               activeShellTab={shellTab}
               onOpenAccountSheet={openAccountSheet}
@@ -350,6 +363,8 @@ export function DashboardPage() {
             <HomeTab
               visible={activeSection === 'home'}
               user={user}
+              hasPlus={entitlements.hasPlus}
+              hasVerifiedBadge={entitlements.hasVerifiedBadge}
               activity={activity}
               activityError={activityError}
               onRetryActivity={() => fetchActivityData(true)}
@@ -359,6 +374,8 @@ export function DashboardPage() {
             <PersonalTab
               visible={activeSection === 'personal'}
               user={user}
+              hasPlus={entitlements.hasPlus}
+              hasVerifiedBadge={entitlements.hasVerifiedBadge}
               onOpenDialog={setDialog}
             />
 

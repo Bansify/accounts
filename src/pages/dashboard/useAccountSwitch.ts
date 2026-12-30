@@ -10,6 +10,7 @@ interface UseAccountSwitchOptions {
   userRef: React.RefObject<UserProfile | null>;
   authuserRef: React.RefObject<number>;
   accountsRef: React.RefObject<AccountSummary[]>;
+  entitlementsRef?: React.RefObject<{ hasPlus: boolean; hasVerifiedBadge: boolean }>;
   activeSection: ParentSectionId;
   activeSlot: string | null;
   setUser: (u: UserProfile) => void;
@@ -72,6 +73,7 @@ export function useAccountSwitch({
   userRef,
   authuserRef,
   accountsRef,
+  entitlementsRef,
   activeSection,
   activeSlot,
   setUser,
@@ -160,6 +162,12 @@ export function useAccountSwitch({
             accounts: accountsRef.current,
             activeId: activeSlot,
             authuser: authuserRef.current,
+            ...(entitlementsRef?.current
+              ? {
+                  hasPlus: entitlementsRef.current.hasPlus,
+                  hasVerifiedBadge: entitlementsRef.current.hasVerifiedBadge,
+                }
+              : {}),
           },
           {
             anchorEl: anchorEl || document.querySelector('.bs-dock-avatar'),
@@ -182,7 +190,7 @@ export function useAccountSwitch({
         toast('Could not open account switcher.', 'error');
       }
     },
-    [accountsRef, activeSlot, authuserRef, navigateSection, setDialog, switchAccountInPlace, userRef],
+    [accountsRef, activeSlot, authuserRef, entitlementsRef, navigateSection, setDialog, switchAccountInPlace, userRef],
   );
 
   return { switchAccountInPlace, openAccountSheet };

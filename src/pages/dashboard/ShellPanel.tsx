@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Icon } from '../../components/Icon.tsx';
+import { VerifiedTick } from '../../components/VerifiedTick.tsx';
 import type { UserProfile } from '../../lib/accounts.ts';
 import { bansifyEmail } from '../../lib/config.ts';
 import { getTheme, toggleTheme } from '../../lib/theme.ts';
@@ -10,6 +11,8 @@ import type { ParentSectionId, ShellTabId } from './shellConfig.ts';
 
 interface ShellNavPanelProps {
   user: UserProfile;
+  hasPlus?: boolean;
+  hasVerifiedBadge?: boolean;
   activeShellTab: ShellTabId;
   onSelectShellTab: (tab: Exclude<ShellTabId, 'removed'>) => void;
   onOpenAccountSheet: (anchorEl?: HTMLElement | null) => void;
@@ -17,6 +20,7 @@ interface ShellNavPanelProps {
 
 interface ShellCardHeaderProps {
   user: UserProfile;
+  hasVerifiedBadge?: boolean;
   activeSection: ParentSectionId;
   activeShellTab: ShellTabId;
   onOpenAccountSheet: (anchorEl?: HTMLElement | null) => void;
@@ -34,6 +38,8 @@ function togglePanelCollapsed(force?: boolean) {
 
 export function ShellNavPanel({
   user,
+  hasPlus = false,
+  hasVerifiedBadge = false,
   activeShellTab,
   onSelectShellTab,
   onOpenAccountSheet,
@@ -209,9 +215,12 @@ export function ShellNavPanel({
           title="Switch or manage Bansify Account"
           onClick={(e) => onOpenAccountSheet(e.currentTarget)}
         >
-          <AvatarView user={user} className="bs-avatar" />
+          <AvatarView user={user} className="bs-avatar" plusRing={hasPlus || hasVerifiedBadge} />
           <span className="bs-profile-text">
-            <span className="bs-profile-name">{fullName}</span>
+            <span className="bs-name-with-tick">
+              <span className="bs-profile-name">{fullName}</span>
+              {hasVerifiedBadge && <VerifiedTick size={15} />}
+            </span>
             <span className="bs-profile-email">{email}</span>
           </span>
           <span
@@ -241,6 +250,7 @@ export function ShellNavPanel({
 
 export function ShellCardHeader({
   user,
+  hasVerifiedBadge = false,
   activeSection,
   activeShellTab,
   onOpenAccountSheet,
@@ -273,6 +283,7 @@ export function ShellCardHeader({
         >
           <span className="bs-card-acct-dot" />
           <span id="bs-card-acct-email">{email || fullName}</span>
+          {hasVerifiedBadge && <VerifiedTick size={14} />}
         </button>
       </div>
 
