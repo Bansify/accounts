@@ -1,4 +1,5 @@
 import { Icon } from '../../components/Icon.tsx';
+import { VerifiedTick } from '../../components/VerifiedTick.tsx';
 import type { UserProfile } from '../../lib/accounts.ts';
 import { formatBytes, formatDate, toast } from '../../lib/common.ts';
 import { bansifyEmail } from '../../lib/config.ts';
@@ -13,6 +14,8 @@ import type { DialogKind, ParentSectionId, ShellTabId } from './shellConfig.ts';
 interface HomeTabProps {
   visible: boolean;
   user: UserProfile;
+  hasPlus?: boolean;
+  hasVerifiedBadge?: boolean;
   activity: ActivityEntry[] | null;
   activityError: boolean;
   onRetryActivity: () => Promise<void> | void;
@@ -25,6 +28,8 @@ interface HomeTabProps {
 export function HomeTab({
   visible,
   user,
+  hasPlus = false,
+  hasVerifiedBadge = false,
   activity,
   activityError,
   onRetryActivity,
@@ -58,10 +63,11 @@ export function HomeTab({
   return (
     <section className={`me-section${visible ? '' : ' hidden'}`} id="section-home">
       <div className="dash-header" data-shell-tab="home">
-        <AvatarView user={user} className="avatar xl" id="home-avatar" />
+        <AvatarView user={user} className="avatar xl" id="home-avatar" plusRing={hasPlus || hasVerifiedBadge} />
         <div>
-          <h1 className="dash-title" id="home-name">
-            Welcome, {user.first_name || user.username}
+          <h1 className="dash-title bs-name-with-tick" id="home-name">
+            <span>Welcome, {user.first_name || user.username}</span>
+            {hasVerifiedBadge && <VerifiedTick size={22} />}
           </h1>
           <div className="email-chip">
             <span id="home-email" className="mono">

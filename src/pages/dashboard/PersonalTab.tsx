@@ -1,4 +1,5 @@
 import { Icon } from '../../components/Icon.tsx';
+import { VerifiedTick } from '../../components/VerifiedTick.tsx';
 import type { UserProfile } from '../../lib/accounts.ts';
 import { bansifyEmail } from '../../lib/config.ts';
 import { formatProfileBirthday } from '../../lib/profileDate.ts';
@@ -8,10 +9,12 @@ import type { DialogKind } from './shellConfig.ts';
 interface PersonalTabProps {
   visible: boolean;
   user: UserProfile;
+  hasPlus?: boolean;
+  hasVerifiedBadge?: boolean;
   onOpenDialog: (dialog: DialogKind) => void;
 }
 
-export function PersonalTab({ visible, user, onOpenDialog }: PersonalTabProps) {
+export function PersonalTab({ visible, user, hasPlus = false, hasVerifiedBadge = false, onOpenDialog }: PersonalTabProps) {
   const fullName = `${user.first_name || ''} ${user.last_name || ''}`.trim() || user.username;
   const email = bansifyEmail(user.username);
 
@@ -28,7 +31,7 @@ export function PersonalTab({ visible, user, onOpenDialog }: PersonalTabProps) {
         </div>
         <div className="photo-preview-wrap" style={{ justifyContent: 'flex-start' }}>
           <span className="avatar-photo-wrap">
-            <AvatarView user={user} className="avatar lg" id="pi-photo" />
+            <AvatarView user={user} className="avatar lg" id="pi-photo" plusRing={hasPlus || hasVerifiedBadge} />
             <button
               type="button"
               className="avatar-photo-overlay"
@@ -59,8 +62,9 @@ export function PersonalTab({ visible, user, onOpenDialog }: PersonalTabProps) {
           </span>
           <span className="setting-main">
             <span className="setting-label">Name</span>
-            <span className="setting-value" id="pi-name">
-              {fullName}
+            <span className="setting-value bs-name-with-tick" id="pi-name">
+              <span>{fullName}</span>
+              {hasVerifiedBadge && <VerifiedTick size={16} />}
             </span>
           </span>
           <Icon name="chevron_right" className="msym setting-chevron" />

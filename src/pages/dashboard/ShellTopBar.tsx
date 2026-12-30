@@ -20,6 +20,7 @@ const QUICK_SEARCH_ITEMS: SettingSearchItem[] = SETTINGS_INDEX.filter((item) =>
 
 interface ShellTopBarProps {
   user: UserProfile;
+  hasPlus?: boolean;
   onSelectShellTab: (tab: Exclude<ShellTabId, 'removed'>) => void;
   onSelectParentSection: (section: ParentSectionId, opts?: { focus?: boolean; target?: string }) => void;
   onOpenDialog: (dialog: DialogKind) => void;
@@ -38,6 +39,7 @@ function toggleShellCollapsed(force?: boolean) {
 
 export function ShellTopBarAndDock({
   user,
+  hasPlus = false,
   onSelectShellTab,
   onSelectParentSection,
   onOpenDialog,
@@ -284,7 +286,7 @@ export function ShellTopBarAndDock({
                   aria-label="Account"
                   onClick={(e) => onOpenAccountSheet(e.currentTarget)}
                 >
-                  <AvatarView user={user} className="avatar" />
+                  <AvatarView user={user} className="avatar" plusRing={hasPlus} />
                 </button>
               </div>
             </>
@@ -300,7 +302,7 @@ export function ShellTopBarAndDock({
           aria-label="Account"
           onClick={(e) => onOpenAccountSheet(e.currentTarget)}
         >
-          <AvatarView user={user} className="avatar" />
+          <AvatarView user={user} className="avatar" plusRing={hasPlus} />
         </button>
         <div className="bs-dock-divider" />
         {DOCK_APPS.map((app) => (

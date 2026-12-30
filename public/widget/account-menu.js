@@ -7,6 +7,7 @@
  */
 
 import { ACCOUNT_MENU_CSS } from './account-menu-styles.js';
+import { ACCOUNT_MENU_PLUS_CSS, fetchMenuEntitlements } from './account-menu-plus.js';
 import {
   MAX_BROWSER_ACCOUNTS,
   avatarColorFor,
@@ -103,7 +104,7 @@ class SheetOverlayController {
       this.shadow = this.hostEl;
     }
     const styleEl = document.createElement('style');
-    styleEl.textContent = ACCOUNT_MENU_CSS;
+    styleEl.textContent = ACCOUNT_MENU_CSS + ACCOUNT_MENU_PLUS_CSS;
     this.layerEl = document.createElement('div');
     this.layerEl.className = 'gw-layer';
     this.shadow.appendChild(styleEl);
@@ -117,6 +118,21 @@ class SheetOverlayController {
     this.opts = { ...nextOpts };
     this.ensureMounted();
     this.render();
+    if (
+      typeof nextState.hasPlus !== 'boolean'
+      && typeof nextState.hasVerifiedBadge !== 'boolean'
+      && this.state.user
+    ) {
+      const { appDomain } = resolveEndpoints(this.opts);
+      const slot = Number.isInteger(this.state.authuser) ? this.state.authuser : 0;
+      const expectedSlot = slot;
+      void fetchMenuEntitlements(this.opts, appDomain, slot).then((ent) => {
+        if (!this.isOpen() || (Number.isInteger(this.state.authuser) ? this.state.authuser : 0) !== expectedSlot) return;
+        if (ent.hasPlus || ent.hasVerifiedBadge) {
+          this.update({ hasPlus: ent.hasPlus, hasVerifiedBadge: ent.hasVerifiedBadge });
+        }
+      });
+    }
   }
 
   update(patchState = {}, patchOpts = null) {
@@ -297,6 +313,16 @@ if (typeof globalThis.HTMLElement !== 'undefined' && globalThis.customElements) 
         this.renderButton();
       }
 
+      setEntitlements(ent = {}) {
+        const hasVerifiedBadge = Boolean(ent?.hasVerifiedBadge);
+        const hasPlus = Boolean(ent?.hasPlus) || hasVerifiedBadge;
+        this._session = { ...this._session, hasPlus, hasVerifiedBadge };
+        this.renderButton();
+        if (BansifyAccountMenu.isOpen()) {
+          BansifyAccountMenu.update({ hasPlus, hasVerifiedBadge });
+        }
+      }
+
       async refreshSession() {
         const res = await callAccountsApi(this._options, '/auth/me', 'GET');
         if (res.ok && res.data?.authenticated && res.data.user) {
@@ -307,8 +333,14 @@ if (typeof globalThis.HTMLElement !== 'undefined' && globalThis.customElements) 
             activeId: res.data.activeId || null,
             authuser: Number.isInteger(res.data.authuser) ? res.data.authuser : 0,
           };
+          const { appDomain } = resolveEndpoints(this._options);
+          const slot = this._session.authuser;
+          void fetchMenuEntitlements(this._options, appDomain, slot).then((ent) => {
+            if (!this._session.authenticated || this._session.authuser !== slot) return;
+            this.setEntitlements(ent);
+          });
         } else {
-          this._session = { authenticated: false, user: null, accounts: [], activeId: null, authuser: 0 };
+          this._session = { authenticated: false, user: null, accounts: [], activeId: null, authuser: 0, hasPlus: false, hasVerifiedBadge: false };
         }
         this.renderButton();
         this.dispatchEvent(new CustomEvent('bansify-session', { detail: this._session, bubbles: true }));
@@ -322,15 +354,17 @@ if (typeof globalThis.HTMLElement !== 'undefined' && globalThis.customElements) 
         const signInHref = `${accountsWebOrigin}/signin?next=${encodeURIComponent(globalThis.location?.href || accountsWebOrigin)}`;
 
         if (!this._session.authenticated || !this._session.user) {
-          this._root.innerHTML = `<style>${ACCOUNT_MENU_CSS}</style>
+          this._root.innerHTML = `<style>${ACCOUNT_MENU_CSS}${ACCOUNT_MENU_PLUS_CSS}</style>
             <a class="gw-signin-pill" href="${esc(signInHref)}">Sign in</a>`;
           return;
         }
 
         const acct = normalizeMenuAccount(this._session.user, this._session.authuser, appDomain);
-        this._root.innerHTML = `<style>${ACCOUNT_MENU_CSS}</style>
-          <button type="button" class="gw-trigger" style="--gw-avatar-size:${size}px" aria-label="Account menu">
-            ${renderAvatarMarkup(acct, size - 4)}
+        const hideTriggerRing = this.hasAttribute('hide-trigger-ring');
+        const showRing = !hideTriggerRing && Boolean(this._session.hasPlus || this._session.hasVerifiedBadge || acct.hasPlus || acct.hasVerifiedBadge);
+        this._root.innerHTML = `<style>${ACCOUNT_MENU_CSS}${ACCOUNT_MENU_PLUS_CSS}</style>
+          <button type="button" class="gw-trigger${showRing ? ' has-plus-ring' : ''}" style="--gw-avatar-size:${size}px" aria-label="Account menu">
+            ${showRing ? '<span class="gw-plus-ring" aria-hidden="true"></span>' : ''}${renderAvatarMarkup(acct, size - 4)}
           </button>`;
         this._root.querySelector('.gw-trigger')?.addEventListener('click', (e) => {
           e.stopPropagation();

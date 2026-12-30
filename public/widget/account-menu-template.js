@@ -4,6 +4,8 @@
  * =============================================================================
  */
 
+import { VERIFIED_TICK_SVG } from './account-menu-plus.js';
+
 export const MAX_BROWSER_ACCOUNTS = 5;
 
 const AVATAR_PALETTE = [
@@ -80,6 +82,8 @@ export function normalizeMenuAccount(raw, idx = 0, appDomain = 'bansify.com') {
   const authuser = Number.isInteger(raw?.authuser) ? raw.authuser : idx;
   const avatarUrl = raw?.avatarUrl || raw?.avatar_url || raw?.picture || null;
   const email = String(raw?.email || (username ? `${username}@${appDomain}` : '')).trim().toLowerCase();
+  const hasVerifiedBadge = Boolean(raw?.hasVerifiedBadge || raw?.verified);
+  const hasPlus = Boolean(raw?.hasPlus || raw?.isPlus) || hasVerifiedBadge;
   return {
     id: String(raw?.id || raw?.slot || authuser),
     authuser,
@@ -90,20 +94,23 @@ export function normalizeMenuAccount(raw, idx = 0, appDomain = 'bansify.com') {
     email,
     avatarUrl: avatarUrl ? String(avatarUrl) : null,
     accountUrl: raw?.accountUrl || null,
+    hasPlus,
+    hasVerifiedBadge,
   };
 }
 
-export function renderAvatarMarkup(acct, sizePx = 40) {
+export function renderAvatarMarkup(acct, sizePx = 40, plusRing = false) {
   const bg = avatarColorFor(acct?.username || acct?.email || acct?.name);
   const label = esc(initialsFrom(acct));
   const fontSize = Math.max(13, Math.round(sizePx * 0.42));
   const url = acct?.avatarUrl || acct?.avatar_url || acct?.picture || '';
-  if (url) {
-    return `<span class="gw-avatar" style="width:${sizePx}px;height:${sizePx}px;background:${bg};font-size:${fontSize}px;">
+  const inner = url
+    ? `<span class="gw-avatar" style="width:${sizePx}px;height:${sizePx}px;background:${bg};font-size:${fontSize}px;">
       <img src="${esc(url)}" alt="" referrerpolicy="no-referrer" data-gw-avatar-img="${label}" />
-    </span>`;
-  }
-  return `<span class="gw-avatar" style="width:${sizePx}px;height:${sizePx}px;background:${bg};font-size:${fontSize}px;">${label}</span>`;
+    </span>`
+    : `<span class="gw-avatar" style="width:${sizePx}px;height:${sizePx}px;background:${bg};font-size:${fontSize}px;">${label}</span>`;
+  if (!plusRing) return inner;
+  return `<span class="gw-avatar-ring-wrap"><span class="gw-plus-ring" aria-hidden="true"></span><span class="gw-avatar-ring-inner">${inner}</span></span>`;
 }
 
 const SVG = {
@@ -152,14 +159,16 @@ export function buildAccountSheetHtml(state, opts = {}) {
   const accountRowsHtml = accounts.map((acct, index) => {
     const current = activeIndex >= 0 ? acct === normalized[activeIndex] : index === 0;
     const unread = Number(badges[acct.username] || 0);
+    const showVerified = acct.hasVerifiedBadge || (current && Boolean(state.hasVerifiedBadge || activeUser.hasVerifiedBadge));
+    const showRing = acct.hasPlus || showVerified || (current && Boolean(state.hasPlus || activeUser.hasPlus));
     const href = typeof opts.accountHref === 'function'
       ? opts.accountHref(acct)
       : `${accountsWebOrigin}/u/${acct.authuser}/me`;
     return `<div class="gw-account-row">
       <a href="${esc(href)}" class="gw-row gw-account-link" data-gw-switch="${esc(acct.id)}" data-gw-authuser="${acct.authuser}"${current ? ' aria-current="true"' : ''}>
-        ${renderAvatarMarkup(acct, 40)}
+        ${renderAvatarMarkup(acct, 40, showRing)}
         <span class="gw-acct-meta">
-          <span class="gw-acct-name">${esc(acct.name)}</span>
+          <span class="gw-acct-name-row"><span class="gw-acct-name">${esc(acct.name)}</span>${showVerified ? VERIFIED_TICK_SVG : ''}</span>
           <span class="gw-acct-email">${esc(acct.email)}</span>
         </span>
         ${unread > 0 ? `<span class="gw-badge">${unread > 99 ? '99+' : unread}</span>` : ''}

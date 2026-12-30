@@ -74,6 +74,80 @@
 }
 .avatar-photo-overlay .msym { font-size: 16px; }
 
+/* Bansify Plus animated ring & verified blue tick */
+.bs-plus-avatar-wrap {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 999px;
+  padding: 3px;
+  flex-shrink: 0;
+  isolation: isolate;
+}
+.bs-plus-avatar-wrap::before {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: 999px;
+  background: radial-gradient(circle, rgba(124, 120, 255, 0.34) 48%, transparent 72%);
+  pointer-events: none;
+  z-index: 0;
+}
+.bs-plus-avatar-wrap.is-large {
+  padding: 4px;
+}
+.bs-plus-avatar-wrap.is-large::before {
+  inset: -4px;
+}
+.bs-plus-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: conic-gradient(
+    from 0deg,
+    #4b46c8,
+    #7c78ff,
+    #38bdf8,
+    #34d399,
+    #ffb885,
+    #f472b6,
+    #7c78ff,
+    #4b46c8
+  );
+  animation: bs-plus-ring-spin 5s linear infinite;
+  pointer-events: none;
+  z-index: 1;
+}
+.bs-plus-avatar-core {
+  position: relative;
+  z-index: 2;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 999px;
+  box-shadow: 0 0 0 2px var(--bs-subcard, var(--surface, #f7f5fa));
+}
+.bs-plus-avatar-wrap.is-large .bs-plus-avatar-core {
+  box-shadow: 0 0 0 3px var(--bs-card, var(--surface, #f7f5fa));
+}
+.bs-name-with-tick {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+}
+.bs-verified-tick {
+  display: inline-block;
+  flex-shrink: 0;
+  vertical-align: middle;
+}
+@keyframes bs-plus-ring-spin {
+  to { transform: rotate(360deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bs-plus-ring { animation: none; }
+}
+
 /* ------------------------------------------------------------ spinner */
 .spinner {
   display: inline-block;
