@@ -293,3 +293,28 @@ test('KDF validation, payload size limit, and per-user rate limits enforce bound
   assert.equal(fourthDelete.status, 429);
   assert.equal((await fourthDelete.json()).error, 'rate_limited');
 });
+
+test('auto-creates missing Sync PIN tables on already-initialized D1 instead of returning 500', async () => {
+  const { env, jar, userId } = await setupFixture({ SYNC_PIN_PEPPER: PEPPER });
+  await env.DB.exec(`
+    INSERT OR IGNORE INTO auth_schema_versions (version) VALUES ('15_bansify_store_client');
+    DROP TABLE IF EXISTS sync_key_vault;
+    DROP TABLE IF EXISTS sync_key_audit_log;
+    DELETE FROM auth_schema_versions WHERE version = '20_sync_key_vault';
+  `);
+
+  const statusRes = await jar.fetch(env, '/api/sync/key/status');
+  assert.equal(statusRes.status, 200);
+  const statusJson = await statusRes.json();
+  assert.equal(statusJson.ok, true);
+  assert.equal(statusJson.exists, false);
+
+  const envelope = await createSyncKeyEnvelope({ accountId: userId, pin: '482916', iterations: 100_000 });
+  const putRes = await jar.fetch(env, '/api/sync/key', { method: 'PUT', body: envelope });
+  assert.equal(putRes.status, 200);
+
+  const verRow = await env.DB.prepare(
+    "SELECT COUNT(*) AS n FROM auth_schema_versions WHERE version = '20_sync_key_vault'",
+  ).first();
+  assert.equal(Number(verRow.n), 1);
+});

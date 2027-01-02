@@ -12,6 +12,7 @@ import {
   COOLDOWN_5_MS,
   COOLDOWN_8_MS,
   enforceSyncKeyRateLimit,
+  ensureSyncKeySchema,
   getSyncPinPepper,
   isValidEncodedToken,
   logSyncKeyAudit,
@@ -105,6 +106,20 @@ export async function handleSyncKeyRoute(
   if (auth instanceof Response) return withCors(auth);
   const { uid, cookies } = auth;
   const respond = (res: Response) => withCors(res, cookies);
+  try {
+    await ensureSyncKeySchema(db);
+  } catch (err) {
+    console.error('Sync PIN schema error:', err);
+    return respond(
+      json(
+        {
+          error: 'migration_required',
+          message: 'Sync PIN database table is not ready yet. Run migration 0020_sync_key_vault.sql and try again.',
+        },
+        503,
+      ),
+    );
+  }
   const nowMs = Date.now();
 
   // --------------------------------------------------- GET /api/sync/key/status

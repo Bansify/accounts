@@ -27,14 +27,12 @@ body.bs-collapsed .bs-profile { justify-content: center; padding: 8px; border-ra
 }
 .bs-avatar::before {
   content: ''; position: absolute; inset: 0; background-color: var(--bs-brand);
-  -webkit-mask: var(--scallop-svg) no-repeat center / contain;
-  mask: var(--scallop-svg) no-repeat center / contain; z-index: -1;
+  border-radius: 9999px; z-index: -1;
 }
 .bs-avatar img,
 .bs-dock-avatar img {
   width: 100%; height: 100%; object-fit: cover; display: block;
-  -webkit-mask: var(--scallop-svg) no-repeat center / contain;
-  mask: var(--scallop-svg) no-repeat center / contain;
+  border-radius: 9999px;
 }
 
 .bs-profile-text { min-width: 0; flex: 1; display: flex; flex-direction: column; }

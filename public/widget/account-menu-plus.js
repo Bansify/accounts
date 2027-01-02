@@ -9,7 +9,7 @@ const ENTITLEMENT_TIMEOUT_MS = 5_000;
 const entitlementCache = new Map();
 const inflightEntitlements = new Map();
 
-export const VERIFIED_TICK_SVG = `<svg class="gw-verified-tick" viewBox="0 0 24 24" width="16" height="16" role="img" aria-label="Verified"><title>Verified Bansify account</title><path fill="#1d9bf0" d="M22.25 12c0-1.43-.88-2.67-2.19-3.34.46-1.39.2-2.9-.81-3.91s-2.52-1.27-3.91-.81c-.66-1.31-1.91-2.19-3.34-2.19s-2.67.88-3.33 2.19c-1.4-.46-2.91-.2-3.92.81s-1.26 2.52-.8 3.91c-1.31.67-2.2 1.91-2.2 3.34s.89 2.67 2.2 3.34c-.46 1.39-.21 2.9.8 3.91s2.52 1.26 3.91.81c.67 1.31 1.91 2.19 3.34 2.19s2.68-.88 3.34-2.19c1.39.45 2.9.2 3.91-.81s1.27-2.52.81-3.91c1.31-.67 2.19-1.91 2.19-3.34Z"/><path fill="#ffffff" d="m10.5 16.5-4-4 1.4-1.4 2.6 2.6 5.6-5.6 1.4 1.4-7 7Z"/></svg>`;
+export const VERIFIED_TICK_SVG = `<svg class="gw-verified-tick" viewBox="0 0 24 24" width="16" height="16" shape-rendering="geometricPrecision" role="img" aria-label="Verified"><title>Verified Bansify account</title><path fill="#1d9bf0" d="M22.25 12c0-1.43-.88-2.67-2.19-3.34.46-1.39.2-2.9-.81-3.91s-2.52-1.27-3.91-.81c-.66-1.31-1.91-2.19-3.34-2.19s-2.67.88-3.33 2.19c-1.4-.46-2.91-.2-3.92.81s-1.26 2.52-.8 3.91c-1.31.67-2.2 1.91-2.2 3.34s.89 2.67 2.2 3.34c-.46 1.39-.21 2.9.8 3.91s2.52 1.26 3.91.81c.67 1.31 1.91 2.19 3.34 2.19s2.68-.88 3.34-2.19c1.39.45 2.9.2 3.91-.81s1.27-2.52.81-3.91c1.31-.67 2.19-1.91 2.19-3.34Z"/><path fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M8.25 12.25 10.75 14.75 16 9.25"/></svg>`;
 
 export const ACCOUNT_MENU_PLUS_CSS = `
 .gw-avatar-ring-wrap {
@@ -18,6 +18,7 @@ export const ACCOUNT_MENU_PLUS_CSS = `
   place-items: center;
   border-radius: 999px;
   padding: 3px;
+  line-height: 0;
   flex-shrink: 0;
   isolation: isolate;
 }
@@ -55,30 +56,41 @@ export const ACCOUNT_MENU_PLUS_CSS = `
   display: inline-grid;
   place-items: center;
   border-radius: 999px;
+  overflow: hidden;
+  line-height: 0;
   background: var(--gw-card, var(--gw-surface, #f7f5fa));
   box-shadow: 0 0 0 2px var(--gw-card, var(--gw-surface, #f7f5fa));
 }
+.gw-avatar-ring-inner .gw-avatar,
+.gw-avatar-ring-inner .gw-avatar img {
+  border-radius: 999px;
+  -webkit-mask: none;
+  mask: none;
+}
 .gw-trigger.has-plus-ring {
-  border-color: transparent;
+  border: 0;
   padding: 3px;
   width: calc(var(--gw-avatar-size, 36px) + 6px);
   height: calc(var(--gw-avatar-size, 36px) + 6px);
+  overflow: visible;
 }
 .gw-trigger.has-plus-ring .gw-avatar {
   position: relative;
   z-index: 2;
+  border-radius: 999px;
+  overflow: hidden;
   box-shadow: 0 0 0 2px var(--gw-surface, #f7f5fa);
 }
 .gw-acct-name-row {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: 5px;
   max-width: 100%;
   min-width: 0;
 }
 .gw-verified-tick {
-  width: 15px;
-  height: 15px;
+  width: 16px;
+  height: 16px;
   flex-shrink: 0;
   display: inline-block;
   vertical-align: middle;

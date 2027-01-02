@@ -265,6 +265,21 @@ body.bs-collapsed .bs-top-title {
 .bs-mobile-avatar img {
   width: 100%; height: 100%; border-radius: 9999px; object-fit: cover; display: block;
 }
+.bs-mobile-avatar:has(.bs-plus-avatar-wrap) {
+  background: transparent;
+  overflow: visible;
+}
+.bs-mobile-avatar .bs-plus-avatar-wrap {
+  width: 38px; height: 38px; padding: 2.5px;
+}
+.bs-mobile-avatar .bs-plus-avatar-core {
+  width: 100%; height: 100%;
+  background: var(--bs-subcard-low, var(--surface, #f7f5fa));
+  box-shadow: 0 0 0 1.5px var(--bs-subcard-low, var(--surface, #f7f5fa));
+}
+.bs-mobile-avatar .bs-plus-avatar-core .avatar {
+  width: 100%; height: 100%; font-size: 12px;
+}
 
 .bs-search-backdrop {
   position: fixed; inset: 0; z-index: 54;

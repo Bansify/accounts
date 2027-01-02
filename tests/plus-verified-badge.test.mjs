@@ -115,3 +115,21 @@ test('fetchMenuEntitlements caches per authuser slot and fails closed on errors'
   assert.deepEqual(failed, { hasPlus: false, hasVerifiedBadge: false, extraDriveGb: 0 });
   assert.equal(calls, 2, 'different authuser slot must fetch independently and fail closed');
 });
+
+test('account menu avatars stay circular inside the Plus ring and render the crisp verified tick', async () => {
+  const { ACCOUNT_MENU_CSS } = await import('../public/widget/account-menu-styles.js');
+  const { ACCOUNT_MENU_PLUS_CSS, VERIFIED_TICK_SVG } = await import('../public/widget/account-menu-plus.js');
+
+  const sheetAvatarMatch = ACCOUNT_MENU_CSS.match(/\.gw-sheet\s+\.gw-avatar\s*\{[^}]*\}/);
+  assert.ok(sheetAvatarMatch, 'expected .gw-sheet .gw-avatar rule');
+  assert.match(sheetAvatarMatch[0], /border-radius:\s*999px/);
+  assert.doesNotMatch(sheetAvatarMatch[0], /--gw-scallop/);
+
+  const triggerRingMatch = ACCOUNT_MENU_PLUS_CSS.match(/\.gw-trigger\.has-plus-ring\s*\{[^}]*\}/);
+  assert.ok(triggerRingMatch, 'expected .gw-trigger.has-plus-ring rule');
+  assert.match(triggerRingMatch[0], /border:\s*0\s*;/);
+
+  assert.match(VERIFIED_TICK_SVG, /fill="#1d9bf0"/);
+  assert.match(VERIFIED_TICK_SVG, /stroke-linecap="round"/);
+  assert.match(VERIFIED_TICK_SVG, /stroke-linejoin="round"/);
+});

@@ -16,6 +16,58 @@ export const COOLDOWN_8_MS = 60 * 60 * 1000;
 export const WIPE_CONFIRM_HEADER = 'X-Confirm-Vault-Wipe';
 export const WIPE_CONFIRM_VALUE = 'WIPE_MY_SYNC_VAULT';
 
+const initializedSyncDbs = new WeakMap<object, Promise<void>>();
+const SYNC_KEY_SCHEMA_STATEMENTS: string[] = [
+  `CREATE TABLE IF NOT EXISTS sync_key_vault (
+    user_id            TEXT PRIMARY KEY,
+    wrapped_key        TEXT NOT NULL,
+    salt               TEXT NOT NULL,
+    iv                 TEXT NOT NULL,
+    verifier_hash      TEXT NOT NULL,
+    version            INTEGER NOT NULL DEFAULT 1,
+    kdf_algo           TEXT NOT NULL DEFAULT 'pbkdf2-sha256',
+    kdf_iterations     INTEGER NOT NULL DEFAULT 210000,
+    verifier_version   INTEGER NOT NULL DEFAULT 1,
+    failed_attempts    INTEGER NOT NULL DEFAULT 0,
+    max_attempts       INTEGER NOT NULL DEFAULT 10,
+    locked_until       INTEGER NOT NULL DEFAULT 0,
+    permanently_locked INTEGER NOT NULL DEFAULT 0,
+    updated_at         INTEGER NOT NULL
+  )`,
+  `CREATE TABLE IF NOT EXISTS sync_key_audit_log (
+    id         TEXT PRIMARY KEY,
+    user_id    TEXT NOT NULL,
+    action     TEXT NOT NULL CHECK (action IN ('create', 'unlock_ok', 'unlock_fail', 'change_ok', 'change_fail', 'reset', 'wipe_vault')),
+    ip_hash    TEXT NOT NULL,
+    created_at INTEGER NOT NULL
+  )`,
+  `CREATE INDEX IF NOT EXISTS idx_sync_key_audit_user ON sync_key_audit_log (user_id, created_at DESC)`,
+  `INSERT OR IGNORE INTO auth_schema_versions (version) VALUES ('20_sync_key_vault')`,
+];
+
+export async function ensureSyncKeySchema(db: D1Database): Promise<void> {
+  const key = db as unknown as object;
+  let pending = initializedSyncDbs.get(key);
+  if (!pending) {
+    pending = (async () => {
+      try {
+        await db.prepare('SELECT user_id FROM sync_key_vault LIMIT 0').all();
+        await db.prepare('SELECT id FROM sync_key_audit_log LIMIT 0').all();
+        return;
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : '';
+        if (!/no such table/i.test(msg)) throw err;
+      }
+      await db.batch(SYNC_KEY_SCHEMA_STATEMENTS.map((sql) => db.prepare(sql)));
+    })().catch((err) => {
+      initializedSyncDbs.delete(key);
+      throw err;
+    });
+    initializedSyncDbs.set(key, pending);
+  }
+  await pending;
+}
+
 const TOKEN_CHARSET_RE = /^[A-Za-z0-9+/_=-]+$/;
 const encoder = new TextEncoder();
 

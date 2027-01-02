@@ -210,7 +210,7 @@ export function DashboardPage() {
     }
   }, [activeSection, loadSectionData]);
 
-  const entitlements = useEntitlements(user?.id ?? null, authuser);
+  const entitlements = useEntitlements(user?.id ?? null, authuser, user?.username);
   const entitlementsRef = useRef({ hasPlus: false, hasVerifiedBadge: false });
   entitlementsRef.current = {
     hasPlus: entitlements.hasPlus,

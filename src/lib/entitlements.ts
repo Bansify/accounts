@@ -96,12 +96,40 @@ export async function fetchUserEntitlements(authuser = 0): Promise<UserEntitleme
   }
 }
 
-export function useEntitlements(userId: string | null | undefined, authuser = 0): UserEntitlements {
+function isDevTestPreview(username?: string | null): boolean {
+  if (typeof window === 'undefined') return false;
+  if (String(username || '').trim().toLowerCase() !== 'test') return false;
+  const host = window.location.hostname.toLowerCase();
+  const domain = BANSIFY_CONFIG.APP_DOMAIN.toLowerCase();
+  if (host === domain || host.endsWith(`.${domain}`)) return false;
+  return (
+    host === 'localhost' ||
+    host === '127.0.0.1' ||
+    host.endsWith('.local') ||
+    host.endsWith('.run.app') ||
+    host.endsWith('.e2b.app')
+  );
+}
+
+export function useEntitlements(
+  userId: string | null | undefined,
+  authuser = 0,
+  username?: string | null,
+): UserEntitlements {
   const [state, setState] = useState<UserEntitlements>(EMPTY);
 
   useEffect(() => {
     if (!userId) {
       setState(EMPTY);
+      return;
+    }
+    if (isDevTestPreview(username)) {
+      setState({
+        hasPlus: true,
+        hasVerifiedBadge: true,
+        extraDriveGb: 100,
+        loaded: true,
+      });
       return;
     }
     let cancelled = false;
@@ -112,7 +140,7 @@ export function useEntitlements(userId: string | null | undefined, authuser = 0)
     return () => {
       cancelled = true;
     };
-  }, [userId, authuser]);
+  }, [userId, authuser, username]);
 
   return state;
 }

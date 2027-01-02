@@ -117,9 +117,8 @@ button, input, select, textarea { font-family: inherit; }
 }
 
 .gw-sheet .gw-avatar {
-  border-radius: 0;
-  -webkit-mask: var(--gw-scallop) no-repeat center / contain;
-  mask: var(--gw-scallop) no-repeat center / contain;
+  border-radius: 999px;
+  overflow: hidden;
 }
 
 .gw-backdrop {
@@ -305,6 +304,8 @@ button, input, select, textarea { font-family: inherit; }
 }
 .gw-acct-name {
   display: block;
+  min-width: 0;
+  flex: 0 1 auto;
   font-family: 'Space Grotesk', system-ui, sans-serif;
   font-size: 15.5px;
   font-weight: 500;

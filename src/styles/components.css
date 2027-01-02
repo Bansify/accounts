@@ -124,9 +124,21 @@
   display: inline-grid;
   place-items: center;
   border-radius: 999px;
+  overflow: hidden;
+  line-height: 0;
+  background: var(--bs-subcard, var(--surface, #f7f5fa));
   box-shadow: 0 0 0 2px var(--bs-subcard, var(--surface, #f7f5fa));
 }
+.bs-plus-avatar-core .bs-avatar::before,
+.bs-plus-avatar-core .bs-avatar img,
+.bs-plus-avatar-core .bs-dock-avatar img,
+.bs-plus-avatar-core .avatar img {
+  border-radius: 999px;
+  -webkit-mask: none;
+  mask: none;
+}
 .bs-plus-avatar-wrap.is-large .bs-plus-avatar-core {
+  background: var(--bs-card, var(--surface, #f7f5fa));
   box-shadow: 0 0 0 3px var(--bs-card, var(--surface, #f7f5fa));
 }
 .bs-name-with-tick {
