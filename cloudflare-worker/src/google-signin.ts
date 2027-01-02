@@ -45,20 +45,22 @@ export async function handleGoogleFinish(
         authuser: slotAuthuser ?? null,
       };
     });
-    return wrap(
-      json({
-        ok: true,
-        new_user: accounts.length === 0,
-        accounts,
-        max_accounts: MAX_ACCOUNTS_PER_GOOGLE,
-        can_create_account: accounts.length < MAX_ACCOUNTS_PER_GOOGLE,
-        first_name: ticket.first_name,
-        last_name: ticket.last_name,
-        google_email: ticket.provider_email,
-        add_mode: ticket.add_mode,
-        next_url: ticket.next_url,
-      }),
-    );
+    const res = json({
+      ok: true,
+      new_user: accounts.length === 0,
+      accounts,
+      max_accounts: MAX_ACCOUNTS_PER_GOOGLE,
+      can_create_account: accounts.length < MAX_ACCOUNTS_PER_GOOGLE,
+      first_name: ticket.first_name,
+      last_name: ticket.last_name,
+      google_email: ticket.provider_email,
+      add_mode: ticket.add_mode,
+      next_url: ticket.next_url,
+    });
+    for (const cookie of activeSlots.cookiesToSet) {
+      res.headers.append('Set-Cookie', cookie);
+    }
+    return wrap(res);
   }
 
   const body = await readJson(request);

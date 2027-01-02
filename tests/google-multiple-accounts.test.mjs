@@ -162,3 +162,24 @@ test('google chooser UI separates Signed in and Not signed in groups and disable
   assert.match(authCss, /\.google-limit-note/);
 });
 
+test('google status emits healed and rotated Set-Cookie headers from inspectBrowserAccounts', async t => {
+  mockGoogle(t);
+  const env = googleEnv();
+  const first = await googleAccount(env);
+  const jar = first.jar;
+
+  // Drop the signed accounts index cookie so inspectBrowserAccounts must emit a replacement Set-Cookie.
+  jar.cookies.delete('bansify_accounts');
+  await verifyGoogle(env, jar, { add: true });
+
+  const res = await jar.fetch(env, '/api/auth/google/status');
+  assert.equal(res.status, 200);
+  const setCookies = typeof res.headers.getSetCookie === 'function'
+    ? res.headers.getSetCookie()
+    : [res.headers.get('Set-Cookie') || ''];
+  assert.equal(setCookies.some(c => c.startsWith('bansify_accounts=')), true, 'Expected healed bansify_accounts Set-Cookie');
+  const data = await res.json();
+  assert.equal(data.accounts[0].signed_in, true);
+  assert.equal(data.accounts[0].authuser, 0);
+});
+

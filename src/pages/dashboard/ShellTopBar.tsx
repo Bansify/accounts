@@ -264,10 +264,25 @@ export function ShellTopBarAndDock({
                 </span>
               </div>
 
+              <button
+                type="button"
+                className="bs-search-trigger"
+                id="bs-top-search-pill"
+                aria-label="Search account settings"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  openSearchMode();
+                }}
+              >
+                <Icon name="search" className="bs-search-trigger-icon" />
+                <span className="bs-search-trigger-text">Search Bansify Account</span>
+                <kbd className="bs-search-kbd">Ctrl K</kbd>
+              </button>
+
               <div className="bs-top-actions">
                 <button
                   type="button"
-                  className="bs-top-icon-btn"
+                  className="bs-top-icon-btn bs-search-mobile-btn"
                   id="bs-top-search-btn"
                   aria-label="Search account settings"
                   title="Search"
@@ -305,29 +320,33 @@ export function ShellTopBarAndDock({
           <AvatarView user={user} className="avatar" plusRing={hasPlus} />
         </button>
         <div className="bs-dock-divider" />
-        {DOCK_APPS.map((app) => (
-          <div key={app.label} style={{ display: 'contents' }}>
-            <button
-              type="button"
-              className="bs-dock-app"
-              title={app.label}
-              aria-label={`Open ${app.label}`}
-              onClick={() => setOpenPaneApp(app)}
-            >
-              {!failedLogos[app.label] ? (
-                <img
-                  src={app.logo}
-                  alt=""
-                  loading="lazy"
-                  onError={() => setFailedLogos((prev) => ({ ...prev, [app.label]: true }))}
-                />
-              ) : (
-                <Icon name={app.icon} />
-              )}
-            </button>
-            <div className="bs-dock-divider" />
-          </div>
-        ))}
+        <div className="bs-dock-tray">
+          {DOCK_APPS.map((app) => {
+            const isOpen = openPaneApp?.label === app.label;
+            return (
+              <button
+                key={app.label}
+                type="button"
+                className={`bs-dock-app${isOpen ? ' is-active' : ''}`}
+                title={app.label}
+                aria-label={`Open ${app.label}`}
+                aria-pressed={isOpen}
+                onClick={() => setOpenPaneApp((curr) => (curr?.label === app.label ? null : app))}
+              >
+                {!failedLogos[app.label] ? (
+                  <img
+                    src={app.logo}
+                    alt=""
+                    loading="lazy"
+                    onError={() => setFailedLogos((prev) => ({ ...prev, [app.label]: true }))}
+                  />
+                ) : (
+                  <Icon name={app.icon} />
+                )}
+              </button>
+            );
+          })}
+        </div>
       </aside>
 
       {openPaneApp && (

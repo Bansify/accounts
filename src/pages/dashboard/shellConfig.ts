@@ -78,11 +78,11 @@ export interface DockAppItem {
 
 export const DOCK_APPS: DockAppItem[] = [
   { label: 'Mail', icon: 'mail', url: `https://mail.${domain}`, logo: `https://mail.${domain}/icon-192.png` },
-  { label: 'Drive', icon: 'hard_drive', url: `https://drive.${domain}`, logo: `https://drive.${domain}/icon-192.png` },
+  { label: 'Drive', icon: 'storage', url: `https://drive.${domain}`, logo: `https://drive.${domain}/icon-192.png` },
   { label: 'Meet', icon: 'videocam', url: `https://meet.${domain}`, logo: `https://meet.${domain}/icon-192.png` },
-  { label: 'Pay', icon: 'payments', url: `https://pay.${domain}`, logo: `https://pay.${domain}/icon-192.png` },
-  { label: 'AI', icon: 'auto_awesome', url: `https://ai.${domain}`, logo: `https://ai.${domain}/icon-192.png` },
-  { label: 'GitPlus', icon: 'code', url: `https://gitplus.${domain}`, logo: `https://gitplus.${domain}/icon-192.png`, hasCustomSvg: true },
+  { label: 'Pay', icon: 'account_balance', url: `https://pay.${domain}`, logo: `https://pay.${domain}/icon-192.png` },
+  { label: 'AI', icon: 'explore', url: `https://ai.${domain}`, logo: `https://ai.${domain}/icon-192.png` },
+  { label: 'GitPlus', icon: 'language', url: `https://gitplus.${domain}`, logo: `https://gitplus.${domain}/icon-192.png`, hasCustomSvg: true },
 ];
 
 export interface SocialLinkItem {

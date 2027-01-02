@@ -7,7 +7,7 @@
 >
 > Engineering guide: [`AGENTS.md`](AGENTS.md) · Architecture: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) · Simplification Plan: [`docs/SIMPLIFICATION_PLAN.md`](docs/SIMPLIFICATION_PLAN.md)
 
-**Last updated:** 2027-01-02 - Google chooser grouped Signed in / Not signed in cards, circular avatars, and disabled 5-account limit note
+**Last updated:** 2027-01-02 - Clean desktop sidebar/header layout with search pill and restored right-side app dock
 
 ---
 
@@ -24,6 +24,15 @@
 ---
 
 ## ✅ DONE (Newest First)
+
+### Desktop Sidebar/Header Redesign & Restored Right-Side App Dock (2027-01-02)
+- **Restored Right-Side App Dock & Pane (`src/styles/shell.css`, `src/styles/shell-dock.css`, `src/pages/dashboard/ShellTopBar.tsx`, `src/pages/dashboard/shellConfig.ts`):** Re-enabled `--bs-dock: 68px` on desktop (`>= 1024px`) with a grouped pill tray (`.bs-dock-tray`), active app ring + toggle-to-close, bundled `ICON_PATHS` fallback icons, and a floating rounded `.bs-pane` app preview drawer.
+- **Floating Tonal Canvas Desktop Shell (`src/styles/shell.css`, `src/styles/shell-dock.css`, `src/styles/shell-content.css`):** Unified the sidebar, header, and dock inside one seamless borderless `--bs-subcard-low` frame around a floating rounded `#dash-root` (`border-radius: 28px`) content canvas, centered the **Search Bansify Account** pill with `Ctrl K` badge (and matching floating search dropdown), removed rigid crosshair borders and duplicate desktop hamburger/title/avatar controls, and tuned tablet/mobile breakpoints cleanly.
+
+### Google Status Cookie Fix & File-Size Headroom Splits (2027-01-02)
+- **Preserve Rotated/Healed Cookies (`cloudflare-worker/src/google-signin.ts`, `tests/google-multiple-accounts.test.mjs`):** Attached `activeSlots.cookiesToSet` (`Set-Cookie` headers) to `GET /auth/google/status` responses so silently rotated slot tokens or healed `bansify_accounts` cookies are never dropped, with a dedicated regression test.
+- **Modular 500-Line Headroom Splits:** Split `public/widget/account-menu-styles.js` (`account-menu-styles-actions.js`), `public/widget/account-menu.js` (`account-menu-element.js`), `cloudflare-worker/src/routes/auth-switch.ts` (`auth-switch-slot.ts`), and `src/pages/DashboardPage.tsx` (`DashboardChromeStates.tsx`) with identical exports, DOM, API contracts, and CSS cascade order.
+- **Accurate Deployment Checklist (`TASK.md`):** Removed the stale note to add `B2_ENDPOINT` / `B2_REGION` (already set in `cloudflare-worker/wrangler.toml`) and clarified the remaining Cloudflare secret checks and App Links follow-up.
 
 ### Google Sign-In Chooser Grouping, Circular Avatars & 5-Account Limit UI (2027-01-02)
 - **Browser Session Metadata (`cloudflare-worker/src/google-signin.ts`):** Updated `GET /auth/google/status` to return `avatar_url` alongside `signed_in` and `authuser` (derived from `inspectBrowserAccounts` against the caller's own cookies) while keeping explicit account selection required on `POST /auth/google/finish`.
@@ -97,4 +106,5 @@
 
 ## 🔜 NEXT UP
 - Backblaze B2 email attachments in `Bansify/mail` (`mail/attachments/...` and `mail/staging/...` prefixes of the shared bucket).
-- Set `B2_ENDPOINT` and `B2_REGION` in `wrangler.toml`, then add the `B2_KEY_ID` and `B2_APPLICATION_KEY` Worker secrets before live verification.
+- Verify Worker secrets in Cloudflare (`B2_KEY_ID`, `B2_APPLICATION_KEY`, `TURNSTILE_SECRET_KEY` + public `TURNSTILE_SITE_KEY`, and recommended `SYNC_PIN_PEPPER`); `B2_ENDPOINT` and `B2_REGION` are already configured in `cloudflare-worker/wrangler.toml`.
+- Disable `OAUTH_CUSTOM_SCHEMES` in `cloudflare-worker/wrangler.toml` after verified HTTPS App Links ship, and run live mobile/desktop browser QA with real Google OAuth (`tools/test-google-browser.mjs` & `tools/auth-keyboard-checks.mjs`).
