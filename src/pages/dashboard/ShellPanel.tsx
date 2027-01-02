@@ -1,21 +1,14 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { Icon } from '../../components/Icon.tsx';
 import { VerifiedTick } from '../../components/VerifiedTick.tsx';
 import type { UserProfile } from '../../lib/accounts.ts';
 import { bansifyEmail } from '../../lib/config.ts';
-import { getTheme, toggleTheme } from '../../lib/theme.ts';
-import type { ThemeMode } from '../../lib/theme.ts';
-import { AvatarView } from './AvatarView.tsx';
 import { PARENT_SECTION_LABELS, SHELL_SECTIONS, findShellSection } from './shellConfig.ts';
 import type { ParentSectionId, ShellTabId } from './shellConfig.ts';
 
 interface ShellNavPanelProps {
-  user: UserProfile;
-  hasPlus?: boolean;
-  hasVerifiedBadge?: boolean;
   activeShellTab: ShellTabId;
   onSelectShellTab: (tab: Exclude<ShellTabId, 'removed'>) => void;
-  onOpenAccountSheet: (anchorEl?: HTMLElement | null) => void;
 }
 
 interface ShellCardHeaderProps {
@@ -37,22 +30,9 @@ function togglePanelCollapsed(force?: boolean) {
 }
 
 export function ShellNavPanel({
-  user,
-  hasPlus = false,
-  hasVerifiedBadge = false,
   activeShellTab,
   onSelectShellTab,
-  onOpenAccountSheet,
 }: ShellNavPanelProps) {
-  const [theme, setThemeState] = useState<ThemeMode>(() => getTheme());
-  const fullName = `${user.first_name || ''} ${user.last_name || ''}`.trim() || user.username;
-  const email = bansifyEmail(user.username);
-
-  useEffect(() => {
-    const sync = () => setThemeState(getTheme());
-    window.addEventListener('bansify-theme-change', sync);
-    return () => window.removeEventListener('bansify-theme-change', sync);
-  }, []);
 
   useEffect(() => {
     let gesture: { startX: number; startY: number; mode: 'open' | 'close' } | null = null;
@@ -160,6 +140,7 @@ export function ShellNavPanel({
           type="button"
           className="bs-collapse"
           aria-label="Collapse panel"
+          title="Collapse panel"
           onClick={() => {
             if (window.innerWidth <= 767) {
               document.body.classList.remove('bs-mobile-open');
@@ -171,6 +152,16 @@ export function ShellNavPanel({
           <Icon name="chevron_left" />
         </button>
       </div>
+
+      <button
+        type="button"
+        className="bs-rail-toggle"
+        aria-label="Expand panel"
+        title="Expand panel"
+        onClick={() => togglePanelCollapsed(false)}
+      >
+        <Icon name="chevron_right" />
+      </button>
 
       <nav className="bs-nav">
         {SHELL_SECTIONS.map((sec) => {
@@ -194,56 +185,6 @@ export function ShellNavPanel({
           );
         })}
       </nav>
-
-      <div className="bs-footer">
-        <div className="bs-divider" />
-        <div className="bs-expand-wrap">
-          <button
-            type="button"
-            className="bs-expand-btn"
-            title="Expand panel"
-            aria-label="Expand panel"
-            onClick={() => togglePanelCollapsed(false)}
-          >
-            <Icon name="chevron_right" />
-          </button>
-        </div>
-
-        <button
-          type="button"
-          className="bs-profile"
-          title="Switch or manage Bansify Account"
-          onClick={(e) => onOpenAccountSheet(e.currentTarget)}
-        >
-          <AvatarView user={user} className="bs-avatar" plusRing={hasPlus || hasVerifiedBadge} />
-          <span className="bs-profile-text">
-            <span className="bs-name-with-tick">
-              <span className="bs-profile-name">{fullName}</span>
-              {hasVerifiedBadge && <VerifiedTick size={15} />}
-            </span>
-            <span className="bs-profile-email">{email}</span>
-          </span>
-          <span
-            className="bs-theme-inline"
-            role="button"
-            tabIndex={0}
-            aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
-            onClick={(e) => {
-              e.stopPropagation();
-              toggleTheme();
-            }}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                e.stopPropagation();
-                toggleTheme();
-              }
-            }}
-          >
-            <Icon name={theme === 'dark' ? 'light_mode' : 'dark_mode'} />
-          </span>
-        </button>
-      </div>
     </aside>
   );
 }

@@ -227,7 +227,9 @@ test('9. Resilience & security invariants: 10-slot max cap, 503 JSON on DB error
           keyExpr === "'gothwad-theme'" ||
           keyExpr === '"gothwad-theme"' ||
           keyExpr === "'bs-shell-collapsed'" ||
-          keyExpr === '"bs-shell-collapsed"',
+          keyExpr === '"bs-shell-collapsed"' ||
+          keyExpr === "'bs-dock-expanded'" ||
+          keyExpr === '"bs-dock-expanded"',
         true,
         `Forbidden localStorage.setItem(${keyExpr}) found in ${file}`,
       );

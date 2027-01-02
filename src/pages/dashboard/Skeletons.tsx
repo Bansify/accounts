@@ -119,13 +119,6 @@ export function DashboardSkeleton() {
             ))}
           </nav>
         </div>
-        <div className="bs-sk-profile">
-          <ShimmerCircle size={40} />
-          <div className="sk-stack sk-flex-grow bs-sk-profile-lines">
-            <ShimmerLine width="68%" height={14} />
-            <ShimmerLine width="88%" height={11} />
-          </div>
-        </div>
       </aside>
 
       <header className="bs-sk-top" aria-hidden="true">

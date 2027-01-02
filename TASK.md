@@ -7,7 +7,7 @@
 >
 > Engineering guide: [`AGENTS.md`](AGENTS.md) · Architecture: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) · Simplification Plan: [`docs/SIMPLIFICATION_PLAN.md`](docs/SIMPLIFICATION_PLAN.md)
 
-**Last updated:** 2027-01-02 - Clean desktop sidebar/header layout with search pill and restored right-side app dock
+**Last updated:** 2027-01-02 - Mirrored expandable right-side dock and symmetrical rail toggles
 
 ---
 
@@ -26,8 +26,9 @@
 ## ✅ DONE (Newest First)
 
 ### Desktop Sidebar/Header Redesign & Restored Right-Side App Dock (2027-01-02)
-- **Restored Right-Side App Dock & Pane (`src/styles/shell.css`, `src/styles/shell-dock.css`, `src/pages/dashboard/ShellTopBar.tsx`, `src/pages/dashboard/shellConfig.ts`):** Re-enabled `--bs-dock: 68px` on desktop (`>= 1024px`) with a grouped pill tray (`.bs-dock-tray`), active app ring + toggle-to-close, bundled `ICON_PATHS` fallback icons, and a floating rounded `.bs-pane` app preview drawer.
-- **Floating Tonal Canvas Desktop Shell (`src/styles/shell.css`, `src/styles/shell-dock.css`, `src/styles/shell-content.css`):** Unified the sidebar, header, and dock inside one seamless borderless `--bs-subcard-low` frame around a floating rounded `#dash-root` (`border-radius: 28px`) content canvas, centered the **Search Bansify Account** pill with `Ctrl K` badge (and matching floating search dropdown), removed rigid crosshair borders and duplicate desktop hamburger/title/avatar controls, and tuned tablet/mobile breakpoints cleanly.
+- **Mirrored Expandable Right-Side App Dock & Pane (`src/styles/shell.css`, `src/styles/shell-dock.css`, `src/pages/dashboard/ShellTopBar.tsx`, `src/pages/dashboard/shellConfig.ts`):** Made the right-side app dock expand and collapse (`body.bs-dock-expanded`, persisted via `localStorage` `'bs-dock-expanded'`) at the exact same widths as the sidebar across desktop breakpoints (`276/72px`, `256/64px`, `236/60px`), showing **Bansify Apps** and full app labels when expanded and mirrored inner curves (`border-radius: var(--bs-radius) 0 0 var(--bs-radius)`). Added mirrored collapse chevrons in the expanded header rows and expand chevrons directly below the top icons (brand mark in sidebar, profile avatar in dock) when collapsed, with smooth transitions and `.bs-pane` shifting automatically.
+- **Content-Aligned Mobile-Style Header & Social Header Removal (`src/pages/dashboard/ShellTopBar.tsx`, `src/pages/dashboard/shellConfig.ts`, `src/styles/shell.css`, `src/styles/shell-dock.css`, `src/styles/me.css`):** Deleted `SOCIAL_LINKS`, `SocialLinkItem`, `.bs-social`, and `.bs-social-btn` completely, removed the separate wide desktop search pill, matched `.bs-top-inner` (`max-width: 796px`, `0 32px` side padding) to the exact width of `.me-content` cards below it (and synced `.bs-sk-top` / `.bs-sk-top-inner`), and standardized all viewports on the single mobile-style curved header (`[menu + title ... search icon + avatar]`, `Ctrl+K` preserved).
+- **Clean Footerless Sidebar & Symmetrical Rail Width (`src/pages/dashboard/ShellPanel.tsx`, `src/pages/DashboardPage.tsx`, `src/pages/dashboard/Skeletons.tsx`, `src/styles/shell.css`, `src/styles/shell-dock.css`, `src/styles/me.css`):** Removed the bottom account card (`.bs-profile`), theme button, expand footer (`.bs-footer`), and skeleton profile placeholder from the sidebar so navigation stays completely clean (theme remains in Search → **Theme & appearance**). Matched collapsed `--bs-rail` and `--bs-dock-rail` exactly across every desktop breakpoint (`>= 1440px`: `276/72px`, `1200–1439px`: `256/64px`, `1024–1199px`: `236/60px`, tablet `768–1023px`: `224/60px` sidebar with dock hidden, mobile `<= 767px`: `60px` top bar and `min(304px, calc(100vw - 32px))` drawer).
 
 ### Google Status Cookie Fix & File-Size Headroom Splits (2027-01-02)
 - **Preserve Rotated/Healed Cookies (`cloudflare-worker/src/google-signin.ts`, `tests/google-multiple-accounts.test.mjs`):** Attached `activeSlots.cookiesToSet` (`Set-Cookie` headers) to `GET /auth/google/status` responses so silently rotated slot tokens or healed `bansify_accounts` cookies are never dropped, with a dedicated regression test.

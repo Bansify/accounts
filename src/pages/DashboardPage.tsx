@@ -286,12 +286,8 @@ export function DashboardPage() {
       />
 
       <ShellNavPanel
-        user={user}
-        hasPlus={entitlements.hasPlus}
-        hasVerifiedBadge={entitlements.hasVerifiedBadge}
         activeShellTab={shellTab}
         onSelectShellTab={selectShellTab}
-        onOpenAccountSheet={openAccountSheet}
       />
 
       <div id="dash-root">

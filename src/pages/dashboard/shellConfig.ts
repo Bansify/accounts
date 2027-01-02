@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react';
 import { BANSIFY_CONFIG } from '../../lib/config.ts';
 import type { SyncKeyStatus } from '../../lib/syncPinApi.ts';
 
@@ -84,14 +83,6 @@ export const DOCK_APPS: DockAppItem[] = [
   { label: 'AI', icon: 'explore', url: `https://ai.${domain}`, logo: `https://ai.${domain}/icon-192.png` },
   { label: 'GitPlus', icon: 'language', url: `https://gitplus.${domain}`, logo: `https://gitplus.${domain}/icon-192.png`, hasCustomSvg: true },
 ];
-
-export interface SocialLinkItem {
-  label: string;
-  bg: string;
-  url: string;
-  viewBox?: string;
-  renderPath: () => ReactNode;
-}
 
 export const VALID_PARENT_SECTIONS: ParentSectionId[] = [
   'home',

@@ -37,6 +37,16 @@ function toggleShellCollapsed(force?: boolean) {
   }
 }
 
+function toggleDockExpanded(force?: boolean) {
+  const next = typeof force === 'boolean' ? force : !document.body.classList.contains('bs-dock-expanded');
+  document.body.classList.toggle('bs-dock-expanded', next);
+  try {
+    localStorage.setItem('bs-dock-expanded', next ? '1' : '0');
+  } catch {
+    /* ignore */
+  }
+}
+
 export function ShellTopBarAndDock({
   user,
   hasPlus = false,
@@ -87,9 +97,15 @@ export function ShellTopBarAndDock({
       if (localStorage.getItem('bs-shell-collapsed') === '1') {
         document.body.classList.add('bs-collapsed');
       }
+      if (localStorage.getItem('bs-dock-expanded') === '1') {
+        document.body.classList.add('bs-dock-expanded');
+      }
     } catch {
       /* ignore */
     }
+    return () => {
+      document.body.classList.remove('bs-dock-expanded');
+    };
   }, []);
 
   useEffect(() => {
@@ -248,7 +264,8 @@ export function ShellTopBarAndDock({
                 <button
                   type="button"
                   className="bs-mobile-menu"
-                  aria-label="Open navigation"
+                  aria-label="Toggle navigation"
+                  title="Toggle navigation"
                   onClick={() => {
                     if (window.innerWidth <= 767) {
                       document.body.classList.toggle('bs-mobile-open');
@@ -264,28 +281,13 @@ export function ShellTopBarAndDock({
                 </span>
               </div>
 
-              <button
-                type="button"
-                className="bs-search-trigger"
-                id="bs-top-search-pill"
-                aria-label="Search account settings"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  openSearchMode();
-                }}
-              >
-                <Icon name="search" className="bs-search-trigger-icon" />
-                <span className="bs-search-trigger-text">Search Bansify Account</span>
-                <kbd className="bs-search-kbd">Ctrl K</kbd>
-              </button>
-
               <div className="bs-top-actions">
                 <button
                   type="button"
                   className="bs-top-icon-btn bs-search-mobile-btn"
                   id="bs-top-search-btn"
                   aria-label="Search account settings"
-                  title="Search"
+                  title="Search (Ctrl+K)"
                   onClick={(e) => {
                     e.stopPropagation();
                     openSearchMode();
@@ -310,14 +312,37 @@ export function ShellTopBarAndDock({
       </header>
 
       <aside className="bs-dock" aria-label="Bansify apps">
+        <div className="bs-dock-head">
+          <button
+            type="button"
+            className="bs-dock-collapse"
+            aria-label="Collapse apps dock"
+            title="Collapse apps dock"
+            onClick={() => toggleDockExpanded(false)}
+          >
+            <Icon name="chevron_right" />
+          </button>
+          <span className="bs-brand-name bs-dock-title">
+            Bansify <span>Apps</span>
+          </span>
+          <button
+            type="button"
+            className="bs-dock-avatar"
+            title="Switch or manage Bansify Account"
+            aria-label="Account"
+            onClick={(e) => onOpenAccountSheet(e.currentTarget)}
+          >
+            <AvatarView user={user} className="avatar" plusRing={hasPlus} />
+          </button>
+        </div>
         <button
           type="button"
-          className="bs-dock-avatar"
-          title="Switch or manage Bansify Account"
-          aria-label="Account"
-          onClick={(e) => onOpenAccountSheet(e.currentTarget)}
+          className="bs-dock-rail-toggle"
+          aria-label="Expand apps dock"
+          title="Expand apps dock"
+          onClick={() => toggleDockExpanded(true)}
         >
-          <AvatarView user={user} className="avatar" plusRing={hasPlus} />
+          <Icon name="chevron_left" />
         </button>
         <div className="bs-dock-divider" />
         <div className="bs-dock-tray">
@@ -343,6 +368,7 @@ export function ShellTopBarAndDock({
                 ) : (
                   <Icon name={app.icon} />
                 )}
+                <span className="bs-dock-app-label">{app.label}</span>
               </button>
             );
           })}

@@ -239,25 +239,24 @@ body.dark {
   top: 0;
   bottom: 0;
   left: 0;
-  width: var(--bs-panel, 288px);
+  width: var(--bs-panel, 256px);
   background: var(--bs-subcard-low, #f1eff7);
-  border-top-right-radius: 24px;
-  border-bottom-right-radius: 24px;
-  padding: 16px;
+  border-top-right-radius: var(--bs-radius, 24px);
+  border-bottom-right-radius: var(--bs-radius, 24px);
+  padding: 14px 12px;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: flex-start;
 }
 
 body.bs-collapsed .bs-sk-panel {
-  width: var(--bs-rail, 76px);
-  padding: 16px 10px;
+  width: var(--bs-rail, 64px);
+  padding: 14px 10px;
   align-items: center;
 }
 
 body.bs-collapsed .bs-sk-nav-label,
-body.bs-collapsed .bs-sk-brand-title,
-body.bs-collapsed .bs-sk-profile-lines {
+body.bs-collapsed .bs-sk-brand-title {
   display: none;
 }
 
@@ -265,8 +264,8 @@ body.bs-collapsed .bs-sk-profile-lines {
   display: flex;
   align-items: center;
   gap: 12px;
-  height: 44px;
-  margin-bottom: 18px;
+  height: 42px;
+  margin-bottom: 14px;
 }
 
 .bs-sk-nav {
@@ -284,42 +283,33 @@ body.bs-collapsed .bs-sk-profile-lines {
   padding: 0 12px;
 }
 
-.bs-sk-profile {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 12px;
-  border-radius: 24px;
-  background: var(--bs-subcard, #eceaf3);
-}
-
 .bs-sk-top {
   position: fixed;
   top: 0;
-  left: var(--bs-panel, 288px);
-  right: 0;
+  left: var(--bs-panel, 256px);
+  right: var(--bs-dock, 64px);
   height: var(--bs-top, 64px);
-  padding: 0;
+  padding: 0 32px;
   display: flex;
   align-items: stretch;
   justify-content: center;
 }
 
 body.bs-collapsed .bs-sk-top {
-  left: var(--bs-rail, 76px);
+  left: var(--bs-rail, 64px);
 }
 
 .bs-sk-top-inner {
   width: 100%;
-  max-width: none;
+  max-width: 796px;
   height: 100%;
-  margin: 0;
-  padding: 0 16px 0 12px;
+  margin: 0 auto;
+  padding: 0 12px 0 8px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  border-radius: 0 0 24px 24px;
+  border-radius: 0 0 var(--bs-radius, 24px) var(--bs-radius, 24px);
   background: var(--bs-subcard-low, #f1eff7);
   border: 0;
 }
@@ -334,14 +324,14 @@ body.bs-collapsed .bs-sk-top {
   position: fixed;
   top: var(--bs-top, 64px);
   bottom: 0;
-  left: var(--bs-panel, 288px);
-  right: 0;
+  left: var(--bs-panel, 256px);
+  right: var(--bs-dock, 64px);
   overflow: hidden;
   padding: 0;
 }
 
 body.bs-collapsed .bs-sk-main {
-  left: var(--bs-rail, 76px);
+  left: var(--bs-rail, 64px);
 }
 
 .bs-sk-inner {
