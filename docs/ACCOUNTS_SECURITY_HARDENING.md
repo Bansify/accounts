@@ -8,7 +8,7 @@ until one consolidated checklist after the coding phases; that checklist is now 
 This work hardens the existing identity service. It is not a security certification,
 penetration test, or claim of equivalence to Google. Local tests do not establish
 production deployment, infrastructure configuration, or absence of vulnerabilities.
-Preserve five account slots (`a`..`e`, `/u/0..4`), username-only identity, domain configuration, cookie
+Preserve ten account slots (`a`..`j`, `/u/0..9`), username-only identity, domain configuration, cookie
 SSO, and separate session/OAuth token types. No paid services, R2, card requirements,
 secret disclosure, destructive migrations, or changes to other repositories.
 
@@ -107,7 +107,7 @@ identity responses; existing cookies have a documented migration/rollback path.
 - Apply additive migrations using a tested backup/rollback plan.
 - Verify deployed revision, actual headers, DEV_MODE=false, bindings, and secret
   presence without exposing secret values.
-- Exercise sign-in, refresh, revocation, recovery, MFA, OAuth, all five slots, and
+- Exercise sign-in, refresh, revocation, recovery, MFA, OAuth, all ten slots, and
   authorized proxy behavior on a controlled test account.
 - Set up available no-cost monitoring and edge abuse controls; test backup restore,
   document incident response, security contact, and dependency maintenance.

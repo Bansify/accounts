@@ -4,11 +4,11 @@
  * =============================================================================
  * Modular Worker router (< 120 lines) dispatching cleanly across cohesive
  * domain modules while preserving 100% public re-export compatibility:
- *   - `types.ts`                  - D1, R2, Env & Multi-Account (`u/0..4`) models
+ *   - `types.ts`                  - D1, R2, Env & Multi-Account (`u/0..9`) models
  *   - `db.ts`                     - Cold-start WeakMap D1 bootstrap & error isolation
  *   - `http.ts`                   - JSON/Form parsers, validators & CORS
  *   - `crypto.ts`                 - PBKDF2-SHA256, SHA-256 tokens & HS256 JWTs
- *   - `cookies.ts`                - Subdomain SSO cookies (`a`..`e`) & CSRF checks
+ *   - `cookies.ts`                - Subdomain SSO cookies (`a`..`j`) & CSRF checks
  *   - `users.ts`                  - Account lookup, profile formatting & Resend mail
  *   - `sessions.ts`               - Atomic rotation, `authuser` & multi-tab resilience
  *   - `browser-slots.ts`          - Browser slot inspection, ordering & sign-in cookies

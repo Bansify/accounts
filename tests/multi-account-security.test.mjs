@@ -11,6 +11,7 @@ import { join } from 'node:path';
 import { createHash } from 'node:crypto';
 import worker from '../cloudflare-worker/src/index.ts';
 import { BrowserJar, makeEnv, seedAccount } from './helpers/multi-account-harness.mjs';
+import { resetAuthRateLimits } from '../cloudflare-worker/src/auth-rate-limit.ts';
 
 test('7. Legacy browser (ONLY pre-existing gothwad_at/gothwad_rt/gothwad_sid cookies) -> byte-compatible /api/auth/me + OAuth + internal lookup', async () => {
   const env = makeEnv();
@@ -115,11 +116,11 @@ test('8. CSRF protection: POST /api/auth/switch and POST /api/auth/accounts/:id/
   assert.equal((await (await browser.fetch(env, '/api/auth/me')).json()).user.username, 'csrfb');
 });
 
-test('9. Resilience & security invariants: 5-slot max cap, 503 JSON on DB error (never false 401), and zero client storage tokens across src/ & public/', async () => {
+test('9. Resilience & security invariants: 10-slot max cap, 503 JSON on DB error (never false 401), and zero client storage tokens across src/ & public/', async () => {
   const env = makeEnv();
   const browser = new BrowserJar();
 
-  for (let i = 0; i < 5; i++) {
+  for (let i = 0; i < 10; i++) {
     const uname = `slotuser${i}`;
     await seedAccount(env, { username: uname, firstName: 'Slot', lastName: String(i) });
     const res = await browser.fetch(env, i === 0 ? '/api/auth/signin' : '/api/auth/signin?add=1', {
@@ -130,14 +131,15 @@ test('9. Resilience & security invariants: 5-slot max cap, 503 JSON on DB error 
     assert.equal(res.status, 200);
   }
 
-  await seedAccount(env, { username: 'slotuser6', firstName: 'Overflow', lastName: 'Six' });
-  const sixthRes = await browser.fetch(env, '/api/auth/signin?add=1', {
+  resetAuthRateLimits(env.DB, env);
+  await seedAccount(env, { username: 'slotuser10', firstName: 'Overflow', lastName: 'Eleven' });
+  const eleventhRes = await browser.fetch(env, '/api/auth/signin?add=1', {
     method: 'POST',
     origin: 'https://accounts.bansify.com',
-    body: { identifier: 'slotuser6', password: 'StrongPassword!123', remember: true, add: true },
+    body: { identifier: 'slotuser10', password: 'StrongPassword!123', remember: true, add: true },
   });
-  assert.equal(sixthRes.status, 409);
-  assert.equal((await sixthRes.json()).error, 'max_accounts_reached');
+  assert.equal(eleventhRes.status, 409);
+  assert.equal((await eleventhRes.json()).error, 'max_accounts_reached');
 
   const brokenDbEnv = {
     ...env,

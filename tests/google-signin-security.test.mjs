@@ -107,15 +107,15 @@ test('untrusted origins cannot start, finish or link Google authorization', asyn
   }
 });
 
-test('Google add-mode honors the five-slot maximum without creating another account', async t => {
+test('Google add-mode honors the ten-slot maximum without creating another account', async t => {
   mockGoogle(t); const env = googleEnv(); const jar = new GoogleJar();
-  for (let i = 0; i < 5; i++) {
+  for (let i = 0; i < 10; i++) {
     await seedAccount(env, { username: `existing${i}`, firstName: 'Existing', lastName: 'Owner' });
     assert.equal((await googlePost(env, jar, 'signin', { identifier: `existing${i}`, password: 'StrongPassword!123', add: i > 0 })).status, 200);
   }
   await verifyGoogle(env, jar, { add: true });
   assert.equal((await googlePost(env, jar, 'google/finish', onboarding())).status, 409);
-  assert.equal((await env.DB.prepare('SELECT COUNT(*) AS n FROM users').first()).n, 5);
+  assert.equal((await env.DB.prepare('SELECT COUNT(*) AS n FROM users').first()).n, 10);
 });
 
 test('expired onboarding proof cannot create an account', async t => {

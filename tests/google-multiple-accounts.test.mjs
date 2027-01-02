@@ -79,7 +79,7 @@ test('shared Google does not share security reauthentication proofs or account d
   assert.deepEqual((await status(env, plain)).accounts.map(a => a.id), [first.data.user.id]);
 });
 
-test('add-mode keeps separate browser slots and the five-session / five-per-Google maximum rejects a sixth creation', async t => {
+test('add-mode keeps separate browser slots and the five-per-Google maximum rejects a sixth creation', async t => {
   mockGoogle(t); const env = googleEnv(); const first = await googleAccount(env), second = await createSecond(env);
   const jar = first.jar;
   await verifyGoogle(env, jar, { add: true });

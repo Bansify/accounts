@@ -3,8 +3,8 @@
  * GOOGLE-STYLE MULTI-ACCOUNT URL ENGINE (`/u/0/me`, `/u/1/me`, `?authuser=0`)
  * =============================================================================
  * Mirrors Google Identity (`myaccount.google.com/u/0`, `mail.google.com/mail/u/1`):
- *   - Path routing: `/u/<0..4>/me` (or `/u/<0..4>`)
- *   - Query routing: `?authuser=<0..4|username|email>` or `?u=<0..4>`
+ *   - Path routing: `/u/<0..9>/me` (or `/u/<0..9>`)
+ *   - Query routing: `?authuser=<0..9|username|email>` or `?u=<0..9>`
  *   - Per-tab isolation: every `fetch()` from `/u/1/me` automatically attaches
  *     `X-Bansify-Authuser: 1` so multiple browser tabs work independently!
  * =============================================================================

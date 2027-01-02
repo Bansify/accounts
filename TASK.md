@@ -25,6 +25,10 @@
 
 ## ✅ DONE (Newest First)
 
+### Permanent 10-Account Browser Login Limit (`a`..`j`, `/u/0..9`) (2027-01-02)
+- Increased `ACCOUNT_SLOTS` (`cloudflare-worker/src/types.ts`), `MAX_ACCOUNTS` (`src/lib/accounts.ts`), and `MAX_BROWSER_ACCOUNTS` (`public/widget/account-menu-template.js`) from **5 (`a`..`e`, `/u/0..4`)** to **10 (`a`..`j`, `/u/0..9`)**, keeping `MAX_ACCOUNTS_PER_GOOGLE = 5` unchanged (allowing up to 10 signed-in Bansify accounts across 2 Google logins).
+- Updated multi-account/Google security tests (`tests/multi-account-security.test.mjs`, `tests/google-signin-security.test.mjs`, `tests/google-multiple-accounts.test.mjs`, `tests/security-release-readiness.test.mjs`) and all authoritative documentation (`AGENTS.md`, `README.md`, `docs/*`).
+
 ### Plus Ring, Verified Blue Tick & Circular Account Menu Avatars (2027-01-02)
 - **Shared Widget (`public/widget/account-menu-styles.js`, `account-menu-plus.js`):** Removed the scallop mask on `.gw-sheet .gw-avatar` so profile photos stay circular inside the rotating Plus ring across all Bansify apps, removed the 2px border offset on `.gw-trigger.has-plus-ring` for concentric ring symmetry, tightened `.gw-acct-name` truncation next to the badge, and upgraded `VERIFIED_TICK_SVG` with geometric precision and a crisp rounded-stroke white checkmark.
 - **Dashboard & Dev Preview (`VerifiedTick.tsx`, `components.css`, `shell-dock.css`, `shell.css`, `entitlements.ts`, `DashboardPage.tsx`):** Matched `VerifiedTick` to the widget badge, kept sidebar/dock avatars circular, prevented `.bs-mobile-avatar` from clipping the Plus ring, and enabled the Plus ring and verified badge strictly for the `test` user on non-production dev hosts so it can be previewed cleanly without affecting production entitlements.

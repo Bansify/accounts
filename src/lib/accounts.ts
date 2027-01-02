@@ -1,7 +1,7 @@
 import { trustedRedirectOrigin } from './trustedOrigins.ts';
 /**
  * =============================================================================
- * MULTI-ACCOUNT SESSIONS - Server-Side `HttpOnly` Slots (`a`..`e` / `u/0..4`)
+ * MULTI-ACCOUNT SESSIONS - Server-Side `HttpOnly` Slots (`a`..`j` / `u/0..9`)
  * =============================================================================
  */
 
@@ -9,7 +9,7 @@ import { api, clearTokens } from './api.ts';
 import { BANSIFY_CONFIG } from './config.ts';
 import { mePathForAuthuser } from './authuser.ts';
 
-export const MAX_ACCOUNTS = 5;
+export const MAX_ACCOUNTS = 10;
 
 export interface AccountSummary {
   id: string;

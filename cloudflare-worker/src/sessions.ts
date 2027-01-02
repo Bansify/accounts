@@ -3,11 +3,11 @@
  * SESSION ENGINE - Atomic Rotation, Multi-Tab Cookie Resilience & `authuser`
  * =============================================================================
  * Supports Google-style multi-account resolution across:
- *   1. Explicit `?authuser=<0..4|slot|username|email>`, `?u=<0..4>`, or
+ *   1. Explicit `?authuser=<0..9|slot|username|email>`, `?u=<0..9>`, or
  *      `X-Bansify-Authuser` header (enables independent `/u/0` & `/u/1` tabs!)
  *   2. Active browser slot cookie (`bansify_active` -> `bansify_sess_<slot>`)
  *   3. Automatic self-healing promotion if `bansify_active` slot was revoked
- *      while other browser slots (`a`..`e`) remain valid in D1
+ *      while other browser slots (`a`..`j`) remain valid in D1
  *   4. Bearer / `bansify_at` + `bansify_rt` fallback (with legacy `gothwad_*` read fallback)
  */
 

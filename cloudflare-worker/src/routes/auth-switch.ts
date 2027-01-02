@@ -1,7 +1,7 @@
 /**
  * =============================================================================
  * GOOGLE-GRADE MULTI-ACCOUNT SWITCHER ROUTES
- *   - `GET  /auth/accounts`              -> Ordered `accounts` (`authuser: 0..4`)
+ *   - `GET  /auth/accounts`              -> Ordered `accounts` (`authuser: 0..9`)
  *   - `POST /auth/switch`                -> Switch by `{ id }` OR `{ authuser }`
  *   - `GET  /auth/switch?authuser=&next=`-> First-party top-level cross-app jump
  *   - `POST /auth/accounts/:id/signout`  -> Single-slot signout without wiping all

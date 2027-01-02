@@ -6,7 +6,7 @@
 
 import { VERIFIED_TICK_SVG } from './account-menu-plus.js';
 
-export const MAX_BROWSER_ACCOUNTS = 5;
+export const MAX_BROWSER_ACCOUNTS = 10;
 
 const AVATAR_PALETTE = [
   '#9334a6', '#0b57d0', '#0d652d', '#c5221f', '#00639b', '#b06000', '#7627bb', '#185abc',

@@ -1,6 +1,6 @@
 /**
  * =============================================================================
- * BANSIFY ACCOUNTS - CORE TYPES & MULTI-ACCOUNT SESSION MODELS (`a`..`e` / `u/0..4`)
+ * BANSIFY ACCOUNTS - CORE TYPES & MULTI-ACCOUNT SESSION MODELS (`a`..`j` / `u/0..9`)
  * =============================================================================
  */
 
@@ -82,7 +82,7 @@ export interface Env {
   SYNC_PIN_PEPPER?: string;
 }
 
-export const ACCOUNT_SLOTS = ['a', 'b', 'c', 'd', 'e'] as const;
+export const ACCOUNT_SLOTS = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j'] as const;
 export type AccountSlot = (typeof ACCOUNT_SLOTS)[number];
 export const ACCOUNTS_COOKIE_NAME = 'bansify_accounts';
 export const ACTIVE_COOKIE_NAME = 'bansify_active';
