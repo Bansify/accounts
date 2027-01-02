@@ -109,9 +109,11 @@ test('Multi-account D1 summaries return real avatarUrl + avatar_url + name for A
   assert.match(expandedHtml, /https:\/\/accounts\.bansify\.com\/api\/avatars\/u3\.webp/, 'Secondary account must display real avatarUrl photo');
   assert.match(expandedHtml, />PG<\/span>/, 'Avatarless secondary account must render crisp monogram circle');
   assert.match(expandedHtml, /<span class="gw-badge">5<\/span>/, 'Unread badge pill must render cleanly');
-  assert.match(expandedHtml, /Add another account/);
-  assert.doesNotMatch(expandedHtml, /Manage accounts/);
-  assert.match(expandedHtml, /Manage your Bansify Account/);
+  assert.match(expandedHtml, /Add account/);
+  assert.doesNotMatch(expandedHtml, /Manage accounts|Manage your Bansify Account/);
+  assert.match(expandedHtml, /data-gw-manage-slot="a"/);
+  assert.match(expandedHtml, /data-gw-manage-slot="b"/);
+  assert.match(expandedHtml, /data-gw-manage-slot="c"/);
   assert.match(expandedHtml, /Privacy policy/);
   assert.match(expandedHtml, /Terms of Service/);
 
@@ -120,14 +122,29 @@ test('Multi-account D1 summaries return real avatarUrl + avatar_url + name for A
     { accountsWebOrigin: 'https://accounts.bansify.com' },
   );
   assert.doesNotMatch(collapsedHtml, /gw-hero|toggle-collapse/);
-  assert.match(collapsedHtml, /Add another account/, 'Legacy collapsed state cannot hide the account list');
+  assert.match(collapsedHtml, /Add account/, 'Legacy collapsed state cannot hide the account list');
 
   const manageHtml = buildAccountSheetHtml(
     { user: swData.user, accounts: swData.accounts, activeId: swData.activeId, authuser: 0, manageMode: true },
     { accountsWebOrigin: 'https://accounts.bansify.com' },
   );
-  assert.match(manageHtml, /data-gw-signout-slot="b"/);
-  assert.match(manageHtml, /data-gw-action="signout-all"/);
+  assert.doesNotMatch(manageHtml, /data-gw-signout-slot=/);
+  assert.match(manageHtml, /data-gw-action="signout-open"/);
+
+  const signOutHtml = buildAccountSheetHtml(
+    {
+      user: swData.user,
+      accounts: swData.accounts,
+      activeId: swData.activeId,
+      authuser: 0,
+      signOutMode: true,
+      selectedSignOutIds: ['b'],
+    },
+    { accountsWebOrigin: 'https://accounts.bansify.com' },
+  );
+  assert.match(signOutHtml, /data-gw-signout-pick="b"/);
+  assert.match(signOutHtml, /data-gw-action="signout-toggle-all"/);
+  assert.match(signOutHtml, /data-gw-action="signout-confirm"/);
 });
 
 test('Universal Account Widget supports zero-hardcode rebrand & cross-origin Pages _headers', () => {
@@ -144,8 +161,8 @@ test('Universal Account Widget supports zero-hardcode rebrand & cross-origin Pag
     { user: { username: 'pawan', name: 'Pawan' }, accounts: [], authuser: 0 },
     { accountsWebOrigin: 'https://accounts.plusworld.com', ecosystemName: 'Plus' },
   );
-  assert.match(rebrandHtml, /Manage your Plus Account/);
-  assert.match(rebrandHtml, /https:\/\/accounts\.plusworld\.com\/u\/0\/me/);
+  assert.match(rebrandHtml, /Plus Accounts/);
+  assert.match(rebrandHtml, /data-gw-manage-slot="0"[^>]*href="https:\/\/accounts\.plusworld\.com\/u\/0\/me"|href="https:\/\/accounts\.plusworld\.com\/u\/0\/me"[^>]*data-gw-manage-slot="0"/);
 
   const headersFile = readFileSync(resolve('public/_headers'), 'utf8');
   assert.match(headersFile, /\/widget\/\*/);

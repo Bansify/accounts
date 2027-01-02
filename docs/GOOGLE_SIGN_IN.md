@@ -18,7 +18,7 @@ Microsoft, Apple, a domain purchase and a future rebrand are out of scope.
   see every linked account plus **Add new account**; none is automatically selected.
   Add new opens passwordless onboarding, with Back to accounts when links exist.
   Each Gothwad account may connect up to three Google accounts in Security settings.
-  This is an Accounts product limit, not a Google restriction. The six-slot limit applies to
+  This is an Accounts product limit, not a Google restriction. The ten-slot limit applies to
   simultaneous browser sessions, not the total number of Google-linked accounts.
 - New users choose an available 3-24-character Gothwad username, enter names,
   optionally supply gender, confirm the suggested Google recovery email,
@@ -145,10 +145,10 @@ or select twice. Distinct fresh proofs may create distinct usernames for the sam
 Google identity. Duplicate usernames leave no orphan rows. The selected account's
 own local MFA is required before shared Gothwad session issuance. Shared Google
 first-factor access never shares MFA, passwords or account-bound security proofs. A factor-change race fails closed.
-Existing six-slot/add-mode/authuser, parent-domain SSO and OAuth contracts remain.
+Existing ten-slot/add-mode/authuser, parent-domain SSO and OAuth contracts remain.
 
 **Only transient Google handshake/proof cookies are host-only.** They are NOT SSO
-session cookies and do not change the parent-domain `gothwad_sess_a`-`f` contract.
+session cookies and do not change the parent-domain `bansify_sess_a`-`j` contract.
 Proofs are single-use and bound to the user, requesting session, credential snapshot,
 MFA version and expiry. Their raw values live only in HttpOnly cookies, not JS or
 WebStorage. Settings use a popup with its opener removed; polling tolerates Google
@@ -199,7 +199,7 @@ flows fail closed. Expired rows are cleaned in bounded batches when flows start.
   usable password hash, correct address and No password added / Add password state.
 - Returning chooser with one account, Add new, then both entries; select each and
   verify separate IDs/data/password state, no implicit session and per-account MFA.
-- Google email changes, six-slot add/switch and stable authuser indices after repeat
+- Google email changes, ten-slot add/switch and stable authuser indices after repeat
   selection, native login, signout/revocation and cross-app Gothwad SSO.
 - Fresh Google reauth for Add password and other settings; deny a different Google
   subject, expired/replayed proof, revoked session and changed MFA/password state.

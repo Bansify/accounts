@@ -1,7 +1,7 @@
 {
   "name": "Bansify Accounts",
   "short_name": "Bansify Accounts",
-  "description": "Bansify Account is India's unified digital identity for Bansify Mail, Drive, Meet, Pay, AI, and Notes \u2014 protected with passkeys and 2-Step Verification.",
+  "description": "Bansify Account is a unified digital identity for Bansify Mail, Drive, Meet, Pay, AI, and Notes — protected with password security, Google Sign-In, and Encryption Sync PIN.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#131314",

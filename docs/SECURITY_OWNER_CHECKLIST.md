@@ -6,7 +6,7 @@ after implementation. These actions still require owner review/approval.
 
 Related: [A-F findings](ACCOUNTS_SECURITY_HARDENING.md),
 [release/restore/incident runbook](SECURITY_RELEASE_READINESS.md),
-[passkeys](PASSKEYS.md), [SSO/OAuth migration](SSO_TRUST_AND_OAUTH.md).
+[SSO/OAuth migration](SSO_TRUST_AND_OAUTH.md).
 
 Never paste passwords, keys, tokens, cookies, backups, authenticator seeds, or
 recovery codes into chat. Use the provider's secret-management interface directly.

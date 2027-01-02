@@ -7,7 +7,7 @@
 >
 > Engineering guide: [`AGENTS.md`](AGENTS.md) · Architecture: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) · Simplification Plan: [`docs/SIMPLIFICATION_PLAN.md`](docs/SIMPLIFICATION_PLAN.md)
 
-**Last updated:** 2026-12-28 - Implemented optional 6-digit Browser Encryption Sync PIN Web Crypto, API client, Security UI, optional post-signup step, and `/api/auth/sync-token`
+**Last updated:** 2027-01-02 - Google chooser grouped Signed in / Not signed in cards, circular avatars, and disabled 5-account limit note
 
 ---
 
@@ -15,7 +15,7 @@
 
 | Step | Feature | Status |
 |------|---------|--------|
-| 1-2.8 | Core Accounts, D1 Native Auth, Multi-Account SSO (`/u/0..5`), Universal Menu (`v2.4`) | ✅ DONE |
+| 1-2.8 | Core Accounts, D1 Native Auth, Multi-Account SSO (`/u/0..9`), Universal Menu (`v2.4`) | ✅ DONE |
 | 3 | First-Party OAuth + PKCE (`Bansify/drive`, `Bansify/notes`, Browser, TWA `assetlinks.json`) | ✅ DONE |
 | 4 | **4-Phase Simplification & D1 Optimization (Passkeys/MFA/Android removed, 1 Google link, Edge rate limits, Consolidated sessions, Migration `0018`)** | ✅ **DONE (`refactor/simplify-accounts`)** |
 | 5 | Backblaze B2 profile avatars (`accounts/avatars/<userId>`), avatar removal endpoint and D1 `user_avatars` cleanup | ✅ **DONE (`feat/b2-avatars`)** |
@@ -24,6 +24,23 @@
 ---
 
 ## ✅ DONE (Newest First)
+
+### Google Sign-In Chooser Grouping, Circular Avatars & 5-Account Limit UI (2027-01-02)
+- **Browser Session Metadata (`cloudflare-worker/src/google-signin.ts`):** Updated `GET /auth/google/status` to return `avatar_url` alongside `signed_in` and `authuser` (derived from `inspectBrowserAccounts` against the caller's own cookies) while keeping explicit account selection required on `POST /auth/google/finish`.
+- **Grouped Profile Cards (`src/pages/google/GoogleChooserContent.tsx`, `src/pages/GoogleAuthPage.tsx`, `src/styles/auth.css`):** Split linked accounts into **Signed in** (`Signed in on this browser`) and **Not signed in** (`Tap to continue`) sections, rendered 44px circular avatars with `avatar_url` photo + monogram fallback, and added chevron affordances and subtle accent styling for signed-in cards.
+- **Disabled Add New Account Limit State:** Kept `#google-add-new` visible at the 5-account Google limit (`!canCreate`), disabled the button (`disabled`, `aria-disabled="true"`), and displayed the `#google-limit-note` explaining that a maximum of 5 Bansify Accounts can be linked to one Google account.
+- **Tests (`tests/google-multiple-accounts.test.mjs`):** Added backend coverage for `avatar_url`, `signed_in`, and `authuser` across signed-in vs. fresh browsers plus source assertions for the grouped chooser, circular avatar CSS, and disabled limit note.
+
+### Dead Assets, Obsolete Docs & Unused CSS Cleanup (2027-01-02)
+- **Removed `public/assets/aistudio/` (6 files, ~870 KB):** Deleted unreferenced mockup HTML files and screenshots so they are no longer deployed with Cloudflare Pages builds, and removed the obsolete `aistudio` skip from `tests/security-request-policy.test.mjs`.
+- **Removed Obsolete Docs & Legacy Scripts (20 files):** Deleted `docs/PASSKEYS.md`, `docs/AUTHENTICATOR_MFA.md`, `docs/AVATARS_R2.md`, `docs/SARVAM_MASTER_ECOSYSTEM_PLAN.md`, all 14 dated `docs/*_PROMPT.md` handoff prompts, `tools/bundle-css.js`, and `tools/dev-server.js`; cleaned dangling links across `docs/README.md`, `README.md`, `tools/README.md`, and active docs.
+- **Removed Dead CSS & Stale Copy:** Deleted unused `#passkey-error`, `.mfa-qr`, `#mfa-recovery-list`, `#btn-mfa-settings`, and `#btn-passkey-settings` selectors from `src/styles/me.css` and `src/styles/shell-content.css`, and updated `public/manifest.json` description to drop removed passkeys/2-Step Verification claims.
+
+### Circular Profile Avatars & Account Menu Sign-Out Redesign (2027-01-02)
+- **Circular Profile Photos (`src/styles/shell-content.css`):** Replaced the scallop mask on the Overview/Home hero avatar (`.dash-header .avatar`) and enforced circular clipping on `#pi-photo.avatar.lg`, keeping the decorative scallop shape strictly for non-avatar UI icons and badges.
+- **Redesigned Shared Account Menu (`public/widget/account-menu-template.js`, `account-menu.js`, `account-menu-signout.js`, `account-menu-styles.js`):** Elevated the selected account in a compact single-row `.gw-active-card`, removed the big **Manage your Bansify Account** banner, `"Active"` pills, and inline sign-out buttons, placed a pixel-aligned circular **Settings gear icon** (`data-gw-manage-slot`) beside every account (linking straight to `/u/<authuser>/me` or switching in-place inside Accounts), grouped secondary accounts under **Switch account**, placed **Add account** and **Sign out** side-by-side in a clean rounded action bar, and kept the select-then-sign-out view (checkbox selection, Select all / Clear selection, Cancel, and confirmation).
+- **Focus, Sign-Out Hardening & Dashboard Hygiene (`account-menu-signout.js`, `useAccountSwitch.ts`, `DashboardDialogs.tsx`, `DashboardPage.tsx`):** Added Tab focus trap and trigger focus restore on menu close, switched sign-out checkboxes to in-place DOM updates to preserve keyboard focus, added `onSignOutAccounts` + partial API failure error recovery (no silent reload), removed dead `onEditAvatar`, extracted `DashboardDialogs.tsx` to keep `DashboardPage.tsx` well under 500 lines, and synced `HANDOVER.md`, `README.md`, `docs/SSO_TRUST_AND_OAUTH.md`, and `docs/GOOGLE_SIGN_IN.md` to the permanent 10-account (`a`..`j`, `/u/0..9`) limit.
+- **Tests (`tests/universal-account-menu-ui.test.mjs`, `tests/universal-account-widget.test.mjs`):** Updated widget UI/integration assertions for the new active-card hierarchy, select-then-sign-out controls, `onSignOutAccounts`, partial sign-out failure recovery, and circular Overview hero avatar CSS.
 
 ### Permanent 10-Account Browser Login Limit (`a`..`j`, `/u/0..9`) (2027-01-02)
 - Increased `ACCOUNT_SLOTS` (`cloudflare-worker/src/types.ts`), `MAX_ACCOUNTS` (`src/lib/accounts.ts`), and `MAX_BROWSER_ACCOUNTS` (`public/widget/account-menu-template.js`) from **5 (`a`..`e`, `/u/0..4`)** to **10 (`a`..`j`, `/u/0..9`)**, keeping `MAX_ACCOUNTS_PER_GOOGLE = 5` unchanged (allowing up to 10 signed-in Bansify accounts across 2 Google logins).
@@ -45,7 +62,7 @@
 
 ### Vite + React + TypeScript Frontend Migration & Audit (2026-12-17)
 - **Full React + TypeScript SPA (`src/`):** Migrated all routes (`/`, `/signin`, `/signup`, `/signin/google`, `/me`, `/u/0..5/*`, `/privacy`, `/terms`, `/verify-recovery`, `/oauth/callback`, and `/authorize` fallback) to modular Vite + React 19 + React Router 7 + TypeScript components preserving 100% identical DOM IDs, ARIA/keyboard semantics, inert step handling, multi-account tab isolation, OAuth PKCE/consent UX, and Google onboarding.
-- **Modular Stylesheets & Static Assets (`src/styles/`, `public/`):** Migrated CSS modules to `src/styles/*` preserving exact cascade order via `src/styles/index.css` and `tools/bundle-css.js` validation; moved static assets (`_headers`, `_redirects`, `.well-known/assetlinks.json`, icons, `manifest.json`, `robots.txt`, `sitemap.xml`, `sw.js`, `js/theme-init.js`, `widget/*`) to `public/` and removed legacy `web/`.
+- **Modular Stylesheets & Static Assets (`src/styles/`, `public/`):** Migrated CSS modules to `src/styles/*` preserving exact cascade order via `src/styles/index.css`; moved static assets (`_headers`, `_redirects`, `.well-known/assetlinks.json`, icons, `manifest.json`, `robots.txt`, `sitemap.xml`, `sw.js`, `js/theme-init.js`, `widget/*`) to `public/` and removed legacy `web/`.
 - **Deep Contract, Cookie-Rotation, UI & Domain-Agnostic Audit:** Fixed `PhotoEditorDialog.tsx` photo removal to call `DELETE /api/auth/avatar` (and enabled `DELETE` in Worker CORS preflights) so Backblaze B2/R2/D1 blobs and edge cache are properly cleared; preserved `session.newCookies` across OAuth (`/oauth/authorizations`, `/oauth/revoke`), profile/session/avatar (`/auth/sessions*`, `/auth/activity`, `/auth/avatar`, `/auth/export`, `/auth/update-profile`, `/auth/delete-account`), password-change, recovery-change, and Google method endpoints so concurrent expired-access rotations never drop fresh `HttpOnly` cookies; added dashboard modal floating-label CSS in `src/styles/me.css`; fixed the Calendar subdomain typo in `src/lib/apps.ts`; wired `.bs-pane-head` app logo error fallback in `ShellTopBar.tsx`; eliminated double sticky headers by moving `<ShellCardHeader />` inside the scrollable `<main className="me-content">` flow (and scrolling `.me-body` to top on section navigation) while unifying `.bs-top-inner` into a single floating pill containing the menu button, inline settings search, and circular profile avatar; kept Light/Dark theme selection in `SettingsDialog.tsx` via search (`Theme & appearance`) alongside the sidebar switcher; fixed `/auth/bot-config` `credentials: 'same-origin'` + safe JSON parsing and centered themed `.bot-check-dialog` modal styling in `src/lib/botCheck.ts` + `src/styles/components.css`; moved `ShellNavPanel` outside `#dash-root` (`z-index: 10`) so the mobile drawer (`z-index: 60`) paints cleanly above `.bs-drawer-backdrop` (`z-index: 59`) with left-edge swipe support; and removed remaining hardcoded domain literals across UI/legal components via `BANSIFY_CONFIG.APP_DOMAIN`.
 - **Instant Navigation & Shimmer Skeletons (`Skeletons.tsx`, `me.css`, `RootSplashPage.tsx`, `DashboardPage.tsx`):** Replaced the blocking brand splash screen with direct React Router transitions (`/` -> `/me` -> `/signin` or active dashboard), paired with compositor-friendly (`transform`-based, reduced-motion aware) shimmer skeletons for the dashboard shell (`DashboardSkeleton`) and async data panels (Home activity, Security overview/devices/activity/apps, People sharing, and Connected apps).
 - **Development-Only Local Preview Seed (`server.js`):** Configured `server.js` (`!IS_PROD`, `DEV_MODE !== 'false'`, excluding CI/Cloudflare/custom DB paths) to preserve `SameSite=None; Secure; Partitioned` cookies on AI Studio `GET` requests and ensure a local `test` / `test` account in `.local-d1.sqlite` without touching production Worker or Vite bundle code.
@@ -62,7 +79,7 @@
 
 ### 4-Phase Accounts Simplification & D1 Free-Tier Optimization (2026-12-10)
 - **Phase 1 - D1 Read/Write Bleed Fix & Documentation:**
-  - Documented [`docs/SIMPLIFICATION_PLAN.md`](docs/SIMPLIFICATION_PLAN.md) and deferred R2 avatar plan [`docs/AVATARS_R2.md`](docs/AVATARS_R2.md).
+  - Documented [`docs/SIMPLIFICATION_PLAN.md`](docs/SIMPLIFICATION_PLAN.md) (R2 avatar plan later superseded by Backblaze B2).
   - Removed cold-start D1 DDL/seed writes in `db.ts` and `native-db.ts`, eliminated duplicate `fetchProfile()` on `GET /auth/me`, added short-TTL `caches.default` identity cache (`edge-cache.ts`), amortized `account_activity` trimming, and fixed external font links on entry HTML.
 - **Phase 2 - Passkeys, TOTP MFA, Native Android App & Mobile API Removal:**
   - Deleted Passkeys (`@simplewebauthn/server`), Authenticator TOTP MFA (`otpauth`, `jsqr`, `qrcode-generator`), native `android/`, `.github/workflows/build-twa.yml`, and custom `/api/mobile/*` endpoints while keeping static `/.well-known/assetlinks.json` for `bansifywrap` TWA apps and `/oauth/*` PKCE intact.

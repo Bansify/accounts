@@ -41,14 +41,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .modal .input { max-width: 100%; font-size: 16px; }
 .modal-actions { position: sticky; bottom: -24px; background: var(--surface); padding: 12px 0; border-top: 1px solid var(--border); z-index: 2; flex-wrap: wrap; }
 .modal [aria-invalid='true'] { outline: 2px solid var(--danger); outline-offset: -2px; }
-.dialog-error, #passkey-error, #google-method-error { color: var(--danger); font-size: 14px; padding: 8px 0; }
+.dialog-error, #google-method-error { color: var(--danger); font-size: 14px; padding: 8px 0; }
 .discard-changes { border: 1px solid var(--border-strong); border-radius: 12px; padding: 16px; margin: 16px 0 4px; }
 .discard-changes .btn { margin: 4px; }
 .confirmation-check { display: flex; align-items: flex-start; gap: 12px; font-size: 14px; line-height: 1.5; padding: 12px 0; }
 .confirmation-check input { min-width: 24px; width: 24px; height: 24px; margin: 0; accent-color: var(--accent); }
-.mfa-qr { background: white; color: black; width: min(240px, 100%); margin: 12px auto; }
-.mfa-qr svg { display: block; width: 100%; height: auto; }
-#mfa-recovery-list { white-space: pre-wrap; overflow-wrap: anywhere; user-select: all; font: 16px/1.7 var(--mono); padding: 16px; background: var(--bg-panel); border-radius: 12px; }
 #security-readiness p { margin-bottom: 8px; }
 .current-session { border: 2px solid var(--accent-border); background: var(--accent-soft); }
 .device { min-width: 0; }

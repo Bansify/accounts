@@ -24,13 +24,27 @@ export async function handleGoogleFinish(
   if (request.method === 'GET') {
     const linked = await db
       .prepare(
-        `SELECT u.id, u.username, p.first_name, p.last_name
+        `SELECT u.id, u.username, p.first_name, p.last_name, p.avatar_url
            FROM users u JOIN profiles p ON p.id = u.id
           WHERE u.google_sub = ? ORDER BY u.created_at, u.id`,
       )
       .bind(ticket.subject)
-      .all();
-    const accounts = linked.results || [];
+      .all<{ id: string; username: string; first_name?: string | null; last_name?: string | null; avatar_url?: string | null }>();
+    const activeSlots = await inspectBrowserAccounts(request, db, env);
+    const activeByUserId = new Map<string, number>();
+    activeSlots.validSlots.forEach((slot, idx) => {
+      if (!activeByUserId.has(slot.userId)) {
+        activeByUserId.set(slot.userId, idx);
+      }
+    });
+    const accounts = (linked.results || []).map((row) => {
+      const slotAuthuser = activeByUserId.get(String(row.id));
+      return {
+        ...row,
+        signed_in: slotAuthuser !== undefined,
+        authuser: slotAuthuser ?? null,
+      };
+    });
     return wrap(
       json({
         ok: true,

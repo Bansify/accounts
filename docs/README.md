@@ -11,7 +11,6 @@ tracks next work. Historical test counts and dated audits are not current releas
 | [Setup](SETUP.md) | Pages, Worker, dedicated D1 and private configuration |
 | [Architecture](ARCHITECTURE.md) | Runtime modules, identity and cookie contracts |
 | [Simplification plan](SIMPLIFICATION_PLAN.md) | 4-phase D1 optimization & architecture simplification plan |
-| [Avatars R2 plan](AVATARS_R2.md) | Deferred R2 bucket migration guide for `user_avatars` |
 | [Google sign-in](GOOGLE_SIGN_IN.md) | Passwordless onboarding, explicit single linking, setup and limitations |
 | [Session startup](SESSION_STARTUP_PERFORMANCE.md) | Identity/bootstrap performance and remaining verification |
 | [Entry performance](AUTH_ENTRY_PERFORMANCE.md) | Entry bundles, fonts and local measurement limits |
@@ -26,34 +25,12 @@ tracks next work. Historical test counts and dated audits are not current releas
 | [Owner checklist](SECURITY_OWNER_CHECKLIST.md) | Single operational approval/checklist |
 | [Release readiness](SECURITY_RELEASE_READINESS.md) | Local gates, incident/restore work and production limits |
 | [Security findings](ACCOUNTS_SECURITY_HARDENING.md) | Threat findings and implementation decisions |
-| [Authenticator MFA](AUTHENTICATOR_MFA.md) | Enrollment, recovery codes and enforcement |
-| [Passkeys](PASSKEYS.md) | WebAuthn setup, verification and device limitations |
 | [SSO trust](SSO_TRUST_AND_OAUTH.md) | Shared-cookie trust, origins and token boundaries |
 | [OAuth](OAUTH.md) | Consumer integration and PKCE contracts |
 | [Mail contract](MAIL_INTERNAL.md) | Worker URLs, cookie forwarding and internal lookup |
 | [Store OAuth](STORE_OAUTH.md) | Web/Android callbacks and registration |
+| [First-party native OAuth](NATIVE_ACCOUNTS.md) | Migration 14, native API contract, bot controls and release keys |
+| [Drive startup audit](DRIVE_STARTUP_AUDIT.md) | Dated Drive startup audit reference |
+| [Archived session history](TASK_HISTORY.md) | Archived completed session logs |
 
-## Dated sibling-repository handoffs
-
-Keep these specifications/audits for their distinct migration or repair detail,
-but re-read the target repository before applying them. They do not authorize
-changes outside Accounts or establish current production failures.
-
-- Mail: [D1 migration](MAIL_D1_MIGRATION_PROMPT.md),
-  [account menu](MAIL_UNIVERSAL_ACCOUNT_MENU_PROMPT.md), [startup](MAIL_STARTUP_PERFORMANCE_PROMPT.md).
-- Store: [D1 migration](STORE_D1_MIGRATION_PROMPT.md),
-  [account menu](STORE_UNIVERSAL_ACCOUNT_MENU_PROMPT.md), [startup](STORE_STARTUP_PERFORMANCE_PROMPT.md),
-  [web auth](STORE_WEB_AUTH_FIX_PROMPT.md), [Android auth](STOREAPP_AUTH_FIX_PROMPT.md),
-  [post-merge hotfix findings](STORE_HOTFIX_PROMPT.md).
-- Drive: [SSO/vault specification](DRIVE_SSO_UPGRADE_PROMPT.md),
-  [startup audit](DRIVE_STARTUP_AUDIT.md), [repair handoff](DRIVE_STARTUP_REPAIR_PROMPT.md).
-- [Archived session history](TASK_HISTORY.md).
-
-Superseded Mail bootstrap/session-repair instructions have been removed; use the
-Mail contract above. The old founding roadmap and duplicate hybrid-cloud plan
-have been consolidated into PLAN.md and the architecture/migration guides.
-
-- [First-party OAuth and Android Accounts backend](NATIVE_ACCOUNTS.md): migration 14, native API contract, bot controls, release keys and review-only operations.
-
-- [Accounts Android agent prompt](ACCOUNTS_ANDROID_AGENT_PROMPT.md): copy-paste native integration task with secure OAuth/storage and a separate cross-app broker research gate.
-- [Sarvam master ecosystem plan](SARVAM_MASTER_ECOSYSTEM_PLAN.md): 10-phase multi-repo and Cloudflare execution plan across all `Bansify/*` applications.
+Obsolete removed-feature docs (`PASSKEYS.md`, `AUTHENTICATOR_MFA.md`, `AVATARS_R2.md`, `SARVAM_MASTER_ECOSYSTEM_PLAN.md`) and dated cross-app prompt files (`*_PROMPT.md`) have been removed to keep the repository lean.

@@ -8,6 +8,7 @@
 
 import { ACCOUNT_MENU_CSS } from './account-menu-styles.js';
 import { ACCOUNT_MENU_PLUS_CSS, fetchMenuEntitlements } from './account-menu-plus.js';
+import { executeSelectedSignOut, syncSignOutSelectionUI } from './account-menu-signout.js';
 import {
   MAX_BROWSER_ACCOUNTS,
   avatarColorFor,
@@ -87,7 +88,19 @@ class SheetOverlayController {
     this.layerEl = null;
     this.state = { user: null, accounts: [], activeId: null, authuser: 0 };
     this.opts = {};
-    this._onKeyDown = (e) => { if (e.key === 'Escape') this.close(); };
+    this._busy = false;
+    this._lastFocusedEl = null;
+    this._onKeyDown = (e) => {
+      if (e.key === 'Escape') { this.close(); return; }
+      if (e.key !== 'Tab' || !this.layerEl?.querySelectorAll) return;
+      const items = [...this.layerEl.querySelectorAll('a[href], button:not(:disabled), input:not(:disabled), [tabindex]:not([tabindex="-1"])')];
+      if (!items.length) return;
+      const active = this.shadow?.activeElement || globalThis.document?.activeElement;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (e.shiftKey && (active === first || !items.includes(active))) { e.preventDefault(); last.focus?.(); }
+      else if (!e.shiftKey && active === last) { e.preventDefault(); first.focus?.(); }
+    };
   }
 
   isOpen() {
@@ -114,10 +127,20 @@ class SheetOverlayController {
   }
 
   open(nextState = {}, nextOpts = {}) {
-    this.state = { ...this.state, ...nextState };
+    if (!this.isOpen()) {
+      this._lastFocusedEl = nextOpts.anchorEl || globalThis.document?.activeElement || null;
+    }
+    this._busy = false;
+    this.state = {
+      ...this.state,
+      ...nextState,
+      signOutMode: false,
+      selectedSignOutIds: [],
+    };
     this.opts = { ...nextOpts };
     this.ensureMounted();
     this.render();
+    this.layerEl?.querySelector?.('[data-gw-action="close"]')?.focus?.();
     if (
       typeof nextState.hasPlus !== 'boolean'
       && typeof nextState.hasVerifiedBadge !== 'boolean'
@@ -143,11 +166,18 @@ class SheetOverlayController {
 
   close() {
     if (!this.hostEl) return;
+    const restoreEl = this._lastFocusedEl;
+    this._lastFocusedEl = null;
+    this._busy = false;
     this.hostEl.remove();
     this.hostEl = null;
     this.shadow = null;
     this.layerEl = null;
     globalThis.window?.removeEventListener?.('keydown', this._onKeyDown);
+    if (restoreEl && (restoreEl.isConnected !== false)) {
+      const target = restoreEl.shadowRoot?.querySelector?.('.gw-trigger') || restoreEl;
+      target.focus?.();
+    }
     this.opts.onClose?.();
   }
 
@@ -156,7 +186,7 @@ class SheetOverlayController {
     this.layerEl.setAttribute('data-theme', detectHostTheme(this.opts.theme));
     const anchorRect = this.opts.anchorEl?.getBoundingClientRect?.();
     if (anchorRect && (anchorRect.width > 0 || anchorRect.height > 0) && globalThis.innerWidth) {
-      const maxTop = Math.max(12, (globalThis.innerHeight || 800) - 440);
+      const maxTop = Math.max(12, (globalThis.innerHeight || 800) - 480);
       const maxRight = Math.max(12, globalThis.innerWidth - 412);
       const top = Math.max(12, Math.min(Math.round(anchorRect.bottom + 10), maxTop));
       const right = Math.max(12, Math.min(Math.round(globalThis.innerWidth - anchorRect.right), maxRight));
@@ -184,12 +214,20 @@ class SheetOverlayController {
       });
     });
 
-    this.layerEl.querySelector('[data-gw-action="manage-account"]')?.addEventListener('click', (e) => {
-      if (typeof this.opts.onManageAccount === 'function') {
-        e.preventDefault();
-        this.close();
-        this.opts.onManageAccount();
-      }
+    this.layerEl.querySelectorAll('[data-gw-manage-slot]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) return;
+        const slotId = btn.getAttribute('data-gw-manage-slot');
+        const list = normalizedAccounts();
+        const target = list.find((a) => a.id === slotId) || null;
+        if (typeof this.opts.onManageAccount === 'function') {
+          e.preventDefault();
+          this.close();
+          this.opts.onManageAccount(target);
+        } else {
+          this.close();
+        }
+      });
     });
 
     const addBtn = this.layerEl.querySelector('[data-gw-action="add-account"]');
@@ -215,32 +253,91 @@ class SheetOverlayController {
       }
     });
 
-    this.layerEl.querySelectorAll('[data-gw-signout-slot]').forEach((btn) => {
-      btn.addEventListener('click', async (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        const slotId = btn.getAttribute('data-gw-signout-slot');
-        const { appDomain } = resolveEndpoints(this.opts);
-        const accounts = (this.state.accounts || []).map((a, i) => normalizeMenuAccount(a, i, appDomain));
-        const target = accounts.find((a) => a.id === slotId) || null;
-        this.close();
-        if (typeof this.opts.onSignOutAccount === 'function') {
-          await this.opts.onSignOutAccount(slotId, target);
-          return;
-        }
-        await callAccountsApi(this.opts, `/auth/accounts/${encodeURIComponent(slotId)}/signout`, 'POST', {});
-        globalThis.location?.reload?.();
+    const normalizedAccounts = () => {
+      const { appDomain } = resolveEndpoints(this.opts);
+      const raw = Array.isArray(this.state.accounts) ? this.state.accounts : [];
+      const list = raw.map((a, i) => normalizeMenuAccount(a, i, appDomain));
+      if (list.length === 0 && this.state.user) {
+        list.push(normalizeMenuAccount(this.state.user, this.state.authuser ?? 0, appDomain));
+      }
+      return list;
+    };
+
+    const showError = (msg) => {
+      const errEl = this.layerEl?.querySelector('[data-gw-error]');
+      if (errEl) {
+        errEl.textContent = msg;
+        errEl.hidden = false;
+      }
+      this.opts.onError?.(msg);
+    };
+
+    const syncSignOut = () => {
+      syncSignOutSelectionUI(this.layerEl, normalizedAccounts(), this.state.selectedSignOutIds, this._busy);
+    };
+
+    this.layerEl.querySelector('[data-gw-action="signout-open"]')?.addEventListener('click', () => {
+      const list = normalizedAccounts();
+      const defaultSelected = this.state.activeId && list.some((a) => a.id === this.state.activeId)
+        ? [this.state.activeId]
+        : (list[0] ? [list[0].id] : []);
+      this.update({ signOutMode: true, selectedSignOutIds: defaultSelected });
+    });
+
+    this.layerEl.querySelector('[data-gw-action="signout-cancel"]')?.addEventListener('click', () => {
+      if (this._busy) return;
+      this.update({ signOutMode: false, selectedSignOutIds: [] });
+    });
+
+    this.layerEl.querySelectorAll('[data-gw-signout-pick]').forEach((input) => {
+      input.addEventListener('change', () => {
+        const slotId = input.getAttribute('data-gw-signout-pick');
+        if (!slotId) return;
+        const next = new Set(Array.isArray(this.state.selectedSignOutIds) ? this.state.selectedSignOutIds : []);
+        if (input.checked) next.add(slotId);
+        else next.delete(slotId);
+        this.state = { ...this.state, selectedSignOutIds: [...next] };
+        // Sync rows and labels in place so keyboard focus stays on the toggled checkbox.
+        syncSignOut();
       });
     });
 
-    this.layerEl.querySelector('[data-gw-action="signout-all"]')?.addEventListener('click', async () => {
-      this.close();
-      if (typeof this.opts.onSignOutAll === 'function') {
-        await this.opts.onSignOutAll();
-        return;
-      }
-      await callAccountsApi(this.opts, '/auth/signout', 'POST', {});
-      globalThis.location?.reload?.();
+    this.layerEl.querySelector('[data-gw-action="signout-toggle-all"]')?.addEventListener('click', () => {
+      const list = normalizedAccounts();
+      const selected = new Set(Array.isArray(this.state.selectedSignOutIds) ? this.state.selectedSignOutIds : []);
+      const allSelected = list.length > 0 && list.every((a) => selected.has(a.id));
+      this.state = { ...this.state, selectedSignOutIds: allSelected ? [] : list.map((a) => a.id) };
+      syncSignOut();
+    });
+
+    this.layerEl.querySelector('[data-gw-action="signout-confirm"]')?.addEventListener('click', async () => {
+      if (this._busy) return;
+      const list = normalizedAccounts();
+      const selected = new Set(Array.isArray(this.state.selectedSignOutIds) ? this.state.selectedSignOutIds : []);
+      const chosen = list.filter((a) => selected.has(a.id));
+      await executeSelectedSignOut({
+        chosen,
+        totalCount: list.length,
+        accounts: this.state.accounts,
+        opts: this.opts,
+        callApi: callAccountsApi,
+        onClose: () => this.close(),
+        onBusyChange: (busy) => {
+          this._busy = busy;
+          syncSignOut();
+        },
+        onClearError: () => {
+          const errEl = this.layerEl?.querySelector('[data-gw-error]');
+          if (errEl) { errEl.textContent = ''; errEl.hidden = true; }
+        },
+        onShowError: showError,
+        onPartialFailure: (remaining, failedIds) => {
+          if (remaining) {
+            this.state = { ...this.state, accounts: remaining, selectedSignOutIds: failedIds };
+            this.render();
+          }
+        },
+      });
     });
 
     this.layerEl.querySelectorAll('[data-gw-extra]').forEach((el) => {
@@ -260,13 +357,11 @@ class SheetOverlayController {
 
     this.layerEl.querySelectorAll('[data-gw-switch]').forEach((row) => {
       row.addEventListener('click', async (e) => {
-        if (e.target?.closest?.('[data-gw-signout-slot]')) return;
         if (e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) return;
         e.preventDefault();
         const slotId = row.getAttribute('data-gw-switch');
-        const { appDomain } = resolveEndpoints(this.opts);
-        const accounts = (this.state.accounts || []).map((a, i) => normalizeMenuAccount(a, i, appDomain));
-        const target = accounts.find((a) => a.id === slotId);
+        const list = normalizedAccounts();
+        const target = list.find((a) => a.id === slotId);
         if (!target) return;
         this.close();
         if (typeof this.opts.onSwitchAccount === 'function') {

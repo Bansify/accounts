@@ -84,7 +84,6 @@ Cloudflare routing instead of assuming `worker/` is the only valid project root.
 
 ## Next action
 
-Use [the standalone repair prompt](DRIVE_STARTUP_REPAIR_PROMPT.md) in the Drive
-repository. Keep Accounts deployment and app-specific repairs separate. Add
+Keep Accounts deployment and app-specific Drive repairs separate. Add
 frontend failure-path tests; the current nine green tests do not establish
 correct browser startup or production vault availability.

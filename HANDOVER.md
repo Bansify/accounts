@@ -162,7 +162,7 @@ results. No manual production migration/deployment or secret/DNS changes are inc
 
 ## Preserve these boundaries
 
-- Existing parent-domain HttpOnly six-slot cookies, `/u/0..5`, per-tab authuser,
+- Existing parent-domain HttpOnly ten-slot cookies (`a`..`j`), `/u/0..9`, per-tab authuser,
   OAuth/session separation, live revocation, MFA, and explicit Google linking.
 - Passwordless Google onboarding and fresh verification for sensitive settings.
 - English only; files at most 500 lines; no browser-storage credentials or secrets.

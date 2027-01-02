@@ -159,10 +159,9 @@ node tools/generate-store-oauth-sql.mjs > Store-OAuth-Setup.sql
 
 Reads `APP_DOMAIN` from `cloudflare-worker/wrangler.toml` and prints ready-to-run, idempotent Cloudflare D1 SQL for `bansify-store` (web + Android `bansifystore://`), `gothwad-mail`, `gothwad-meet`, `gothwad-chat`, and `gothwad-drive`.
 
-## 4. `dev-server.js` - Standalone Static + Proxy Dev Server
+## 4. Single-Process Local Preview
 
-- Quick single-process preview: `npm start` (`node --experimental-strip-types server.js` on port `3000`)
-- Split Wrangler preview: `cd cloudflare-worker && npx wrangler dev` (`:8787`) + `node tools/dev-server.js` (`:3000`)
+- Single-process preview: `npm start` (`node --experimental-strip-types server.js` on port `3000`)
 
 ## Entry UI browser regression
 
@@ -183,7 +182,6 @@ production, real provider tokens or actual email delivery.
 
 ## Vite production build
 
-`npm run build` runs `vite build` to output the production SPA into `dist/` and runs
-`tools/bundle-css.js` to validate all modular stylesheets under `src/styles/`. Do not
+`npm run build` runs `vite build` to output the production SPA into `dist/`. Do not
 hand-edit generated `dist/assets/` outputs. See [entry performance](../docs/AUTH_ENTRY_PERFORMANCE.md)
 for hashed assets, cache policy, and measurement limits.

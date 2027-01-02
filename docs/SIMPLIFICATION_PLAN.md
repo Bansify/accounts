@@ -8,7 +8,7 @@
 
 - **D1 Database (`accounts` / `392aacf8-1b43-490a-9519-ced4daf5a40f`):**
   - `1,118,208` bytes (`~1.12 MB`), `31` tables + `62` indexes (`93` SQLite B-trees, `4,096`-byte page size).
-  - `59` users, `6` avatars in D1 (`100,327` bytes - R2 migration deferred; see [`docs/AVATARS_R2.md`](AVATARS_R2.md)).
+  - `59` users, `6` avatars in D1 (`100,327` bytes - later migrated to Backblaze B2).
   - Dead/unpurged rows: `109/109` (`100%`) `oauth_auth_codes`, `161/259` (`62%`) `auth_refresh_tokens`, `66/146` (`45%`) `oauth_refresh_tokens`, `111` `user_sessions`, `316` `account_activity`.
 - **Live 3-Day D1 Telemetry (`d1AnalyticsAdaptiveGroups` & `d1QueriesAdaptiveGroups`):**
   - Peak day: `49,390` read queries (`136,776` rows read) and `6,060` write queries (`13,555` rows written) on `2026-12-08`; `171,850` rows read on `2026-12-09`.
@@ -30,7 +30,7 @@
 ## Execution Phases
 
 1. **Phase 1 - Documentation & Zero-Breaking-Change D1 Read/Write Bleed Fix**
-   - Document this plan and [`docs/AVATARS_R2.md`](AVATARS_R2.md).
+   - Document this plan (R2 avatar plan later superseded by Backblaze B2).
    - Eliminate cold-start D1 DDL/seed writes on already-initialized D1 databases while preserving empty-DB test initialization.
    - Remove duplicate `fetchProfile()` call on `GET /auth/me`, avoid redundant per-slot profile scans on single-slot checks, add short-TTL edge caching (`caches.default`) with mutation invalidation, and optimize refresh/activity cleanup (`DELETE` instead of retaining dead tokens).
    - Fix the baseline external-font test regression on `web/signin/index.html` and `web/signup/index.html`.

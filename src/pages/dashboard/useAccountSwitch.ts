@@ -1,8 +1,9 @@
 import { useCallback, useRef } from 'react';
-import { addAccountHref, switchToAccount } from '../../lib/accounts.ts';
+import { addAccountHref, signOutAccount, switchToAccount } from '../../lib/accounts.ts';
 import type { AccountSummary, UserProfile } from '../../lib/accounts.ts';
 import { mePathForAuthuser } from '../../lib/authuser.ts';
 import { signOut, toast } from '../../lib/common.ts';
+import { clearCachedSyncToken } from '../../lib/syncPinApi.ts';
 import { bindViewAccount } from '../../lib/viewContext.ts';
 import type { DialogKind, ParentSectionId, ShellTabId } from './shellConfig.ts';
 
@@ -177,12 +178,43 @@ export function useAccountSwitch({
             onSwitchAccount: (target: { id?: string; authuser?: number; username?: string }) =>
               switchAccountInPlace(target, true),
             onSignOutAccount: (slotId?: string) => signOut({ slotId: slotId || activeSlot }),
-            onSignOutAll: () => signOut({ all: true }),
-            onEditAvatar: () => {
-              navigateSection('personal', { shellTab: 'personal' });
-              setDialog({ type: 'photo' });
+            onSignOutAccounts: async (slotIds: string[]) => {
+              clearCachedSyncToken();
+              let removed = 0;
+              let failed = 0;
+              let lastOk: { signedOutAll?: boolean; authuser?: number } | null = null;
+              for (const id of slotIds) {
+                const out = await signOutAccount(id);
+                if (out.ok) {
+                  removed += 1;
+                  lastOk = out;
+                } else {
+                  failed += 1;
+                }
+              }
+              if (failed > 0) {
+                toast(
+                  removed > 0
+                    ? `Signed out of ${removed} account(s), but ${failed} could not be signed out.`
+                    : 'Could not sign out of the selected accounts.',
+                  'error',
+                );
+                if (removed === 0) return;
+              }
+              if (lastOk?.signedOutAll) {
+                window.location.href = '/signin?choose=1';
+              } else {
+                window.location.href = mePathForAuthuser(lastOk?.authuser ?? 0);
+              }
             },
-            onManageAccount: () => navigateSection('home', { shellTab: 'home' }),
+            onSignOutAll: () => signOut({ all: true }),
+            onManageAccount: (acct?: { id?: string; authuser?: number; username?: string }) => {
+              if (acct && (acct.id !== activeSlot || acct.authuser !== authuserRef.current)) {
+                void switchAccountInPlace(acct, true).then(() => navigateSection('home', { shellTab: 'home' }));
+                return;
+              }
+              navigateSection('home', { shellTab: 'home' });
+            },
             onError: (msg: string) => toast(msg, 'error'),
           },
         );
@@ -190,7 +222,7 @@ export function useAccountSwitch({
         toast('Could not open account switcher.', 'error');
       }
     },
-    [accountsRef, activeSlot, authuserRef, entitlementsRef, navigateSection, setDialog, switchAccountInPlace, userRef],
+    [accountsRef, activeSlot, authuserRef, entitlementsRef, navigateSection, switchAccountInPlace, userRef],
   );
 
   return { switchAccountInPlace, openAccountSheet };

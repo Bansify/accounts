@@ -182,10 +182,9 @@ into chat. Secret values belong only in the provider's secret-management UI.
   - **169/169 tests**, build, strict Worker typecheck, dry-run, actual local
     workerd/D1, and synthetic Chromium checks passed; production-dependency audits
     reported no known vulnerabilities. No production release was performed.
-  - Details: [Authenticator MFA](AUTHENTICATOR_MFA.md).
-- Phase 3B: passkeys implemented locally with pinned WebAuthn verification,
-  identity-host RP/origin, required user verification, guarded enrollment/removal,
-  single-use challenges, and atomic session issuance. [Details](PASSKEYS.md).
+  - Note: Authenticator MFA was later removed during the Phase 2 simplification.
+- Phase 3B: passkeys were implemented locally (later removed during Phase 2
+  simplification).
 - Phase 4: exact origin/redirect allowlists, authenticated headerless proxies,
   cookie-only browser session responses, and grant/password-bound OAuth credential
   revocation are implemented. Mail/Store source was audited read-only; deployed

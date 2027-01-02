@@ -7,16 +7,13 @@ import { getSession, toast } from '../lib/common.ts';
 import { BANSIFY_CONFIG } from '../lib/config.ts';
 import { useEntitlements } from '../lib/entitlements.ts';
 import { bindViewAccount } from '../lib/viewContext.ts';
+import { DashboardDialogs } from './dashboard/DashboardDialogs.tsx';
 import { DataPrivacyTab } from './dashboard/DataPrivacyTab.tsx';
 import { HomeTab } from './dashboard/HomeTab.tsx';
 import { PeopleTab, AppsTab } from './dashboard/PeopleAppsTabs.tsx';
 import { PersonalTab } from './dashboard/PersonalTab.tsx';
-import { PhotoEditorDialog } from './dashboard/PhotoEditorDialog.tsx';
-import { ProfileDialogs } from './dashboard/ProfileDialogs.tsx';
-import { SecurityDialogs } from './dashboard/SecurityDialogs.tsx';
 import { SecurityTab } from './dashboard/SecurityTab.tsx';
 import {
-  SettingsDialog,
   ShellCardHeader,
   ShellNavPanel,
   ShellTopBarAndDock,
@@ -445,40 +442,13 @@ export function DashboardPage() {
         </footer>
       </div>
 
-      {dialog && dialog.type === 'photo' && (
-        <PhotoEditorDialog
-          user={user}
-          onClose={() => setDialog(null)}
-          onUserUpdated={handleUserUpdated}
-          onDataChanged={handleDataChanged}
-        />
-      )}
-
-      {dialog &&
-        ['name', 'dob', 'gender', 'recovery', 'disconnect-app'].includes(dialog.type) && (
-          <ProfileDialogs
-            dialog={dialog}
-            user={user}
-            onClose={() => setDialog(null)}
-            onUserUpdated={handleUserUpdated}
-            onDataChanged={handleDataChanged}
-          />
-        )}
-
-      {dialog &&
-        ['password', 'delete', 'session-signout', 'google-settings', 'sync-pin-set', 'sync-pin-change', 'sync-pin-reset'].includes(dialog.type) && (
-          <SecurityDialogs
-            dialog={dialog}
-            user={user}
-            onClose={() => setDialog(null)}
-            onUserUpdated={handleUserUpdated}
-            onDataChanged={handleDataChanged}
-          />
-        )}
-
-      {dialog && dialog.type === 'settings' && (
-        <SettingsDialog user={user} onClose={() => setDialog(null)} />
-      )}
+      <DashboardDialogs
+        dialog={dialog}
+        user={user}
+        onClose={() => setDialog(null)}
+        onUserUpdated={handleUserUpdated}
+        onDataChanged={handleDataChanged}
+      />
     </>
   );
 }

@@ -12,8 +12,7 @@ required by the core stack. Provider quotas still apply.
   backed directly on `users` with stateless signed PKCE/ticket cookies).
 - Ten HttpOnly parent-domain account slots (`a`..`j`), `/u/0..9` per-tab routing and the
   shared Universal Account Menu in `public/widget/`.
-- Username-only primary identities, profile/avatars (`user_avatars` D1 + edge cache,
-  with optional R2 migration documented in [Avatars R2 plan](docs/AVATARS_R2.md)),
+- Username-only primary identities, profile/avatars (Backblaze B2 with D1 `user_avatars` + edge cache fallback),
   consolidated device session revocation, export, account deletion, and OAuth 2.0
   with S256 PKCE for web/TWA/native apps (`/.well-known/assetlinks.json` is static).
 - In-memory/Edge Cache auth rate limiting and single-query profile loading for
@@ -111,5 +110,5 @@ configuration alone does not establish delivery.
 
 English only; files at most 500 lines; APP_DOMAIN-driven configuration; dedicated
 Accounts data; no browser-storage credentials; additive idempotent migrations;
-PBKDF2 at most 100,000 iterations; preserve OAuth/session and six-slot cookie
+PBKDF2 at most 100,000 iterations; preserve OAuth/session and ten-slot cookie
 contracts. Do not change sibling applications or deploy without authorization.

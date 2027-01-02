@@ -44,8 +44,8 @@ npm run build
 ```
 
 Vite writes content-hashed code-split assets into `dist/assets/` and updates the
-entry references in `dist/index.html`. Existing CSS cascade order in `src/styles/index.css`
-is preserved and validated by `tools/bundle-css.js`.
+entry references in `dist/index.html`. Existing CSS cascade order is preserved
+in `src/styles/index.css`.
 
 `npm start` serves the Express + Vite middleware dev server with live HMR/transform
 behavior; `npm run build` produces the production bundle in `dist/`. No production

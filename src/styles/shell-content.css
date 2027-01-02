@@ -41,9 +41,13 @@ body.bs-shell-on .dash-header .avatar {
   position: relative; width: 56px !important; height: 56px !important;
   font-family: var(--font-display) !important; font-size: 22px !important;
   font-weight: 500 !important; background: var(--bs-brand) !important;
-  color: #ffffff !important; border-radius: 0 !important; flex: 0 0 auto !important;
-  -webkit-mask: var(--scallop-svg) no-repeat center / contain;
-  mask: var(--scallop-svg) no-repeat center / contain;
+  color: #ffffff !important; border-radius: 9999px !important; flex: 0 0 auto !important;
+  overflow: hidden !important;
+  -webkit-mask: none !important;
+  mask: none !important;
+}
+body.bs-shell-on .dash-header .avatar img {
+  width: 100%; height: 100%; object-fit: cover; border-radius: 9999px; display: block;
 }
 body.bs-shell-on .dash-title {
   font-family: var(--font-display) !important; font-size: 22px !important; font-weight: 500 !important;
@@ -234,10 +238,6 @@ body.bs-shell-on .setting-row[data-dialog='recovery'] .setting-icon,
 body.bs-shell-on .device-icon { color: var(--on-card-peach) !important; }
 body.bs-shell-on .setting-row[data-dialog='recovery'] .setting-icon::before,
 body.bs-shell-on .device-icon::before { background-color: var(--card-peach); }
-body.bs-shell-on #btn-mfa-settings .setting-icon,
-body.bs-shell-on #btn-passkey-settings .setting-icon { color: var(--on-card-mint) !important; }
-body.bs-shell-on #btn-mfa-settings .setting-icon::before,
-body.bs-shell-on #btn-passkey-settings .setting-icon::before { background-color: var(--card-mint); }
 
 body.bs-shell-on .activity-icon {
   width: 40px !important; height: 40px !important; border-radius: 9999px !important;
@@ -290,7 +290,7 @@ body.bs-shell-on .stat-label { font-size: 12px !important; color: var(--bs-muted
 body.bs-shell-on .stat-value { font-family: var(--font-display) !important; font-size: 15.5px !important; font-weight: 500 !important; color: var(--bs-ink) !important; margin-top: 2px !important; font-variant-numeric: tabular-nums; }
 body.bs-shell-on #home-stat-username { font-family: var(--mono) !important; font-size: 13px !important; }
 
-body.bs-shell-on #pi-photo.avatar.lg { width: 76px !important; height: 76px !important; font-family: var(--font-display) !important; font-size: 26px !important; font-weight: 500 !important; background: var(--bs-brand) !important; color: #ffffff !important; }
+body.bs-shell-on #pi-photo.avatar.lg { width: 76px !important; height: 76px !important; font-family: var(--font-display) !important; font-size: 26px !important; font-weight: 500 !important; background: var(--bs-brand) !important; color: #ffffff !important; border-radius: 9999px !important; overflow: hidden !important; -webkit-mask: none !important; mask: none !important; }
 body.bs-shell-on .modal { background: var(--bs-subcard) !important; border: 1px solid var(--bs-border) !important; border-radius: 24px !important; padding: 22px !important; color: var(--bs-ink) !important; }
 body.bs-shell-on .modal-actions { background: var(--bs-subcard) !important; border-top: 1px solid var(--bs-subborder) !important; }
 body.bs-shell-on .modal-title { font-family: var(--font-display) !important; font-size: 20px !important; font-weight: 500 !important; color: var(--bs-ink) !important; }

@@ -5,13 +5,8 @@ import { safeNextUrl } from '../lib/accounts.ts';
 import { isInternalAccountHubPath, mePathForAuthuser } from '../lib/authuser.ts';
 import { bansifyEmail } from '../lib/config.ts';
 import { googleApi } from '../lib/googleAuth.ts';
-
-interface GoogleLinkedAccount {
-  id: string;
-  username: string;
-  first_name?: string;
-  last_name?: string;
-}
+import { GoogleChooserContent } from './google/GoogleChooserContent.tsx';
+import type { GoogleLinkedAccount } from './google/GoogleChooserContent.tsx';
 
 interface GoogleStatusResponse {
   next_url?: string;
@@ -187,62 +182,17 @@ export function GoogleAuthPage() {
           finish({ action: 'select', account_id: submitter.value }, `select:${submitter.value}`);
         }}
       >
-        <div className="chooser-list" id="google-account-list" aria-label="Linked Bansify accounts">
-          {accounts.map((account) => {
-            const name =
-              `${account.first_name || ''} ${account.last_name || ''}`.trim() || account.username;
-            const busyThis = busyAction === `select:${account.id}`;
-            return (
-              <button
-                key={account.id}
-                type="submit"
-                name="account_id"
-                value={account.id}
-                className="chooser-row"
-                disabled={Boolean(busyAction)}
-                aria-busy={busyThis ? 'true' : undefined}
-              >
-                <span className="acct-plus" aria-hidden="true">
-                  {name.slice(0, 1).toUpperCase()}
-                </span>
-                <span className="chooser-meta">
-                  <span className="chooser-name">
-                    {busyThis ? 'Signing in...' : name}
-                  </span>
-                  <span className="chooser-email">{bansifyEmail(account.username)}</span>
-                </span>
-              </button>
-            );
-          })}
-        </div>
-
-        <button
-          type="button"
-          className={`chooser-row chooser-add${canCreate ? '' : ' is-disabled'}`}
-          id="google-add-new"
-          aria-disabled={canCreate ? 'false' : 'true'}
-          title={
-            canCreate
-              ? ''
-              : `Maximum ${maxPerGoogle} Bansify Accounts per Google account reached`
-          }
-          onClick={() => {
-            if (!canCreate) {
-              showError(
-                'You can create or link up to 5 Bansify Accounts per Google account. Choose an existing account above.',
-              );
-              return;
-            }
-            if (inFlightRef.current) return;
+        <GoogleChooserContent
+          accounts={accounts}
+          maxPerGoogle={maxPerGoogle}
+          canCreate={canCreate}
+          busyAction={busyAction}
+          onAddNew={() => {
+            if (!canCreate || inFlightRef.current) return;
             showOnboarding();
             setTimeout(() => firstRef.current?.focus({ preventScroll: true }), 0);
           }}
-        >
-          <span className="acct-plus" aria-hidden="true">
-            +
-          </span>
-          <span>Add new account</span>
-        </button>
+        />
       </form>
 
       <form

@@ -9,10 +9,6 @@
 
 > **100% Cloudflare D1 Native:** OAuth client registry (`ecosystem_apps`) lives inside the **`gothwad-accounts-db`** D1 SQLite database on Cloudflare Workers (NOT in Bansify Store's database, and NO Supabase is used anywhere).
 
-**Handoff prompts for sibling repos:**
-[Web Store prompt](STORE_WEB_AUTH_FIX_PROMPT.md) ·
-[Android Store prompt](STOREAPP_AUTH_FIX_PROMPT.md)
-
 ---
 
 ## 1. Why Exact Callback Registration Matters

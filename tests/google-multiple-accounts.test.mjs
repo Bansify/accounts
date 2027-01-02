@@ -1,6 +1,7 @@
 /** Multiple Bansify accounts per verified Google subject, with 1 Google link per Bansify account. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { expiredProofCookie, googleEnv, GoogleJar, mockGoogle, googleAccount, googlePost, verifyGoogle, reauth, onboarding } from './helpers/google-harness.mjs';
 
 const status = async (env, jar) => (await jar.fetch(env, '/api/auth/google/status')).json();
@@ -109,3 +110,55 @@ test('add-mode keeps separate browser slots and the five-per-Google maximum reje
   assert.equal(sixthCreate.status, 409);
   assert.equal((await sixthCreate.json()).error, 'google_account_limit');
 });
+
+test('google status annotates avatar_url, signed_in and authuser per browser slot', async t => {
+  mockGoogle(t);
+  const env = googleEnv();
+  const first = await googleAccount(env);
+  const second = await createSecond(env);
+  const third = await createSecond(env, 'googlethird');
+
+  const avatarUrl = `https://accounts.bansify.com/api/avatars/${first.data.user.id}?v=1`;
+  await env.DB.prepare('UPDATE profiles SET avatar_url = ? WHERE id = ?').bind(avatarUrl, first.data.user.id).run();
+
+  // Browser jar has first (slot 0) and third (slot 1) signed in; second is not signed in here.
+  const jar = first.jar;
+  await verifyGoogle(env, jar, { add: true });
+  assert.equal((await select(env, jar, third.data.user.id)).status, 200);
+  await verifyGoogle(env, jar, { add: true });
+
+  const data = await status(env, jar);
+  const byId = new Map(data.accounts.map(a => [a.id, a]));
+  assert.equal(byId.get(first.data.user.id).signed_in, true);
+  assert.equal(byId.get(first.data.user.id).authuser, 0);
+  assert.equal(byId.get(first.data.user.id).avatar_url, avatarUrl);
+  assert.equal(byId.get(third.data.user.id).signed_in, true);
+  assert.equal(byId.get(third.data.user.id).authuser, 1);
+  assert.equal(byId.get(second.data.user.id).signed_in, false);
+  assert.equal(byId.get(second.data.user.id).authuser, null);
+
+  // A fresh browser sees all three as not signed in.
+  const freshJar = new GoogleJar();
+  await verifyGoogle(env, freshJar);
+  const freshData = await status(env, freshJar);
+  assert.equal(freshData.accounts.every(a => a.signed_in === false && a.authuser === null), true);
+});
+
+test('google chooser UI separates Signed in and Not signed in groups and disables Add new at limit', () => {
+  const chooser = readFileSync('src/pages/google/GoogleChooserContent.tsx', 'utf8');
+  const authCss = readFileSync('src/styles/auth.css', 'utf8');
+
+  assert.match(chooser, /'Signed in'/);
+  assert.match(chooser, /'Signed in on this browser'/);
+  assert.match(chooser, /'Not signed in'/);
+  assert.match(chooser, /'Tap to continue'/);
+  assert.match(chooser, /id="google-add-new"/);
+  assert.match(chooser, /disabled=\{!canCreate\}/);
+  assert.match(chooser, /id="google-limit-note"/);
+  assert.match(chooser, /Maximum \{maxPerGoogle\} Bansify Accounts can be linked to one Google account\./);
+  assert.match(chooser, /className="google-chooser-avatar"/);
+  assert.match(authCss, /\.google-chooser-avatar[\s\S]*?border-radius:\s*9999px/);
+  assert.match(authCss, /\.google-chooser-avatar[\s\S]*?mask:\s*none/);
+  assert.match(authCss, /\.google-limit-note/);
+});
+
